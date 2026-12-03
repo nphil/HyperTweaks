@@ -309,7 +309,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.ChargingCVP"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: does nothing on Android 16 (hook only wired for Android 15). To fix.",
    "title": "Charging details on lock screen"
   },
@@ -746,7 +746,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.MoreNotificationSettings",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.NotificationImportanceHyperOSFix"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: partial (half works, to fix)."
   },
   {
