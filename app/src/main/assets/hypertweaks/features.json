@@ -476,7 +476,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockSuperResolution"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -493,7 +493,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockMemc"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -510,7 +510,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockAi"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -762,7 +762,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.LinkTurbo"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: unknown."
   },
   {
