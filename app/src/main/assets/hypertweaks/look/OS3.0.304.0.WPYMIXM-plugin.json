@@ -1,0 +1,252 @@
+{
+ "table_id": "OS3.0.304.0.WPYMIXM-plugin",
+ "os_build": "OS3.0.304.0.WPYMIXM",
+ "package": "miui.systemui.plugin",
+ "version_code": 171050400,
+ "apks": [
+  {
+   "path": "/product/app/MIUISystemUIPlugin/MIUISystemUIPlugin.apk",
+   "size": 30181818,
+   "sha256": "34b99e0415db4d59710fad6cc6a015ed7fcae25d5e528c4ed7fe84bb1ee2f474"
+  }
+ ],
+ "canaries": [
+  {
+   "name": "miuix_theme_radius_common",
+   "id": "0x7f0708e8",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_radius_big",
+   "id": "0x7f0708e6",
+   "value": "36dp"
+  },
+  {
+   "name": "miuix_theme_radius_demi_big",
+   "id": "0x7f0708e9",
+   "value": "24dp"
+  },
+  {
+   "name": "miuix_theme_radius_medium",
+   "id": "0x7f0708ea",
+   "value": "20dp"
+  },
+  {
+   "name": "miuix_theme_radius_small",
+   "id": "0x7f0708ec",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_radius_tiny",
+   "id": "0x7f0708ed",
+   "value": "8dp"
+  },
+  {
+   "name": "miuix_theme_padding_horizontal_common",
+   "id": "0x7f0708e4",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_content_padding_horizontal_common",
+   "id": "0x7f0708d7",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_content_total_padding_horizontal",
+   "id": "0x7f0708db",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_horizontal",
+   "id": "0x7f0708dc",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_vertical",
+   "id": "0x7f0708dd",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_font_size_body2",
+   "id": "0x7f070881",
+   "value": "14sp"
+  },
+  {
+   "name": "miuix_font_size_subtitle",
+   "id": "0x7f070888",
+   "value": "14sp"
+  },
+  {
+   "name": "miuix_appcompat_action_bar_default_height",
+   "id": "0x7f070667",
+   "value": "56dp"
+  },
+  {
+   "name": "miuix_appcompat_dialog_max_width",
+   "id": "0x7f070735",
+   "value": "368dp"
+  }
+ ],
+ "entries": [
+  {
+   "name": "miuix_font_size_headline1",
+   "id": "0x7f070886",
+   "type": "dimen",
+   "ours": "16sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "17sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_dialog_bg_corner_radius",
+   "id": "0x7f070702",
+   "type": "dimen",
+   "ours": "28dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0708e6"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_button_height",
+   "id": "0x7f0706e5",
+   "type": "dimen",
+   "ours": "40dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "50dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_button_bg_corner_radius",
+   "id": "0x7f0706e2",
+   "type": "dimen",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0708e8"
+    }
+   ]
+  },
+  {
+   "name": "miuix_font_size_title4",
+   "id": "0x7f07088e",
+   "type": "dimen",
+   "ours": "24sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "18sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_font_size_body1",
+   "id": "0x7f070880",
+   "type": "dimen",
+   "ours": "14sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "16sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_dialog_panel_horizontal_padding",
+   "id": "0x7f070740",
+   "type": "dimen",
+   "ours": "24dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "36dp"
+    }
+   ]
+  },
+  {
+   "name": "miui_volume_blur_bg_radius",
+   "id": "0x7f0705f8",
+   "type": "dimen",
+   "ours": "23dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "32dp"
+    }
+   ]
+  },
+  {
+   "name": "miui_volume_bg_radius",
+   "id": "0x7f0705f6",
+   "type": "dimen",
+   "ours": "30dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "18dp"
+    }
+   ]
+  },
+  {
+   "name": "miui_volume_bg_radius_expanded",
+   "id": "0x7f0705f7",
+   "type": "dimen",
+   "ours": "30dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "20dp"
+    }
+   ]
+  },
+  {
+   "name": "miui_volume_button_size",
+   "id": "0x7f0705f9",
+   "type": "dimen",
+   "ours": "48dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "41dp"
+    }
+   ]
+  },
+  {
+   "name": "qs_wordless_mode_padding_horizontal",
+   "id": "0x7f070b2e",
+   "type": "dimen",
+   "ours": "24dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "16dp"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000030010000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "12.8dp"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000054010000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "16dp"
+    }
+   ]
+  }
+ ],
+ "missing": [
+  "miuix_preference_item_min_height",
+  "miuix_preference_item_padding_top",
+  "miuix_preference_item_padding_bottom",
+  "miuix_recyclerview_card_group_radius",
+  "miuix_recyclerview_card_group_margin_start",
+  "miuix_recyclerview_card_group_margin_end"
+ ]
+}

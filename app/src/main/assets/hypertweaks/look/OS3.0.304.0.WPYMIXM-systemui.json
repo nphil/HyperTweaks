@@ -1,0 +1,297 @@
+{
+ "table_id": "OS3.0.304.0.WPYMIXM-systemui",
+ "os_build": "OS3.0.304.0.WPYMIXM",
+ "package": "com.android.systemui",
+ "version_code": 202501210,
+ "apks": [
+  {
+   "path": "/system_ext/priv-app/MiuiSystemUI/MiuiSystemUI.apk",
+   "size": 64042047,
+   "sha256": "97cc97af6a5d3443bf5741953392e25ab6be7bbc2d1b98e80955a94f8d5ed728"
+  }
+ ],
+ "canaries": [
+  {
+   "name": "miuix_theme_radius_common",
+   "id": "0x7f0712d0",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_radius_big",
+   "id": "0x7f0712ce",
+   "value": "36dp"
+  },
+  {
+   "name": "miuix_theme_radius_demi_big",
+   "id": "0x7f0712d1",
+   "value": "24dp"
+  },
+  {
+   "name": "miuix_theme_radius_medium",
+   "id": "0x7f0712d2",
+   "value": "20dp"
+  },
+  {
+   "name": "miuix_theme_radius_small",
+   "id": "0x7f0712d4",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_radius_tiny",
+   "id": "0x7f0712d5",
+   "value": "8dp"
+  },
+  {
+   "name": "miuix_theme_padding_horizontal_common",
+   "id": "0x7f0712cc",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_content_padding_horizontal_common",
+   "id": "0x7f0712bf",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_content_total_padding_horizontal",
+   "id": "0x7f0712c3",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_horizontal",
+   "id": "0x7f0712c4",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_vertical",
+   "id": "0x7f0712c5",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_preference_icon_width",
+   "id": "0x7f071252",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_preference_icon_height",
+   "id": "0x7f07124e",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_preference_category_height",
+   "id": "0x7f071231",
+   "value": "32dp"
+  },
+  {
+   "name": "miuix_font_size_body2",
+   "id": "0x7f0711f1",
+   "value": "14sp"
+  }
+ ],
+ "entries": [
+  {
+   "name": "miuix_preference_item_min_height",
+   "id": "0x7f071256",
+   "type": "dimen",
+   "ours": "72dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "56dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_item_padding_top",
+   "id": "0x7f07125c",
+   "type": "dimen",
+   "ours": "16dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "14dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_item_padding_bottom",
+   "id": "0x7f071257",
+   "type": "dimen",
+   "ours": "16dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "14dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_font_size_headline1",
+   "id": "0x7f0711f6",
+   "type": "dimen",
+   "ours": "16sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "17sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_recyclerview_card_group_radius",
+   "id": "0x7f071292",
+   "type": "dimen",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "16dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_recyclerview_card_group_margin_start",
+   "id": "0x7f07128c",
+   "type": "dimen",
+   "ours": "16dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "12dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_recyclerview_card_group_margin_end",
+   "id": "0x7f07128b",
+   "type": "dimen",
+   "ours": "16dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "12dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_dialog_bg_corner_radius",
+   "id": "0x7f071057",
+   "type": "dimen",
+   "ours": "28dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0712ce"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_button_height",
+   "id": "0x7f07103a",
+   "type": "dimen",
+   "ours": "40dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "50dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_button_bg_corner_radius",
+   "id": "0x7f071037",
+   "type": "dimen",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0712d0"
+    }
+   ]
+  },
+  {
+   "name": "miuix_font_size_title4",
+   "id": "0x7f0711fe",
+   "type": "dimen",
+   "ours": "24sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "18sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_font_size_body1",
+   "id": "0x7f0711f0",
+   "type": "dimen",
+   "ours": "14sp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "16sp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_dialog_panel_horizontal_padding",
+   "id": "0x7f071095",
+   "type": "dimen",
+   "ours": "24dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "36dp"
+    }
+   ]
+  },
+  {
+   "name": "notification_container_blur_radius",
+   "id": "0x7f071470",
+   "type": "dimen",
+   "ours": "25dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "100dp"
+    }
+   ]
+  },
+  {
+   "name": "shade_blur_max_radius",
+   "id": "0x7f071819",
+   "type": "dimen",
+   "ours": "25dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "100dp"
+    }
+   ]
+  },
+  {
+   "name": "shade_panel_width",
+   "id": "0x7f071825",
+   "type": "dimen",
+   "ours": "600dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "412dp"
+    },
+    {
+     "config": "4000000000000000000000000000000000000000000000000000000000000000e803000000000000000000000000000000000000000000000000000000000000",
+     "stock": "474dp"
+    },
+    {
+     "config": "400000000000000000000000000000000000000000000000000000000000d0020000e80300000000000000000000000000000000000000000000000000000000",
+     "stock": "474dp"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000020030000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "392dp"
+    }
+   ]
+  }
+ ],
+ "missing": []
+}
