@@ -76,6 +76,8 @@ include(
     ":library:core",
     ":library:provision",
     ":library:common",
+    // HYPERTWEAKS: pure-Java feature registry (host-testable)
+    ":library:features",
     ":library:processor",
     ":library:hidden-api",
 )

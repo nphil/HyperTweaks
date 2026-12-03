@@ -22,6 +22,19 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
+      - name: Hook-key list is up to date
+        run: python3 tools/hypertweaks/scan_hooks.py check
+      - name: Feature registry tests
+        env:
+          GIT_ACTOR: ${{ github.actor }}
+          GIT_TOKEN: ${{ github.token }}
+        run: ./gradlew :library:features:test
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: HyperTweaks-test-reports
+          path: library/features/build/reports/tests/test
+          if-no-files-found: ignore
       - name: Build release
         env:
           GIT_ACTOR: ${{ github.actor }}

@@ -36,6 +36,7 @@ import androidx.annotation.XmlRes;
 import androidx.core.view.MenuProvider;
 import androidx.preference.Preference;
 
+import com.sevtinge.hyperceiler.hypertweaks.FeatureFilter;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFuncHintHelper.FuncHintRule;
@@ -79,6 +80,8 @@ public class DashboardFragment extends SettingsPreferenceFragment {
     @Override
     public void onCreatePreferencesAfter(Bundle bundle, String s) {
         super.onCreatePreferencesAfter(bundle, s);
+        // HYPERTWEAKS: show only the registry's allowed rows (runs after initPrefs).
+        FeatureFilter.apply(this);
         int xmlResId = getPreferenceScreenResId();
         // 先查缓存
         if (sQuickRestartCache.containsKey(xmlResId)) {

@@ -15,11 +15,13 @@ import androidx.preference.PreferenceScreen;
 
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
-import com.sevtinge.hyperceiler.home.HomePageFragment;
+import com.sevtinge.hyperceiler.features.Feature;
+import com.sevtinge.hyperceiler.features.FeatureVisibility;
+import com.sevtinge.hyperceiler.features.Section;
 import com.sevtinge.hyperceiler.hooker.home.HomeOS4EntryVisibility;
+import com.sevtinge.hyperceiler.hypertweaks.FeatureRuntime;
 import com.sevtinge.hyperceiler.libhook.utils.api.ThreadPoolManager;
 import com.sevtinge.hyperceiler.prefs.LayoutPreference;
-import com.sevtinge.hyperceiler.prefs.PreferenceHeader;
 import com.sevtinge.hyperceiler.search.data.AppDatabase;
 import com.sevtinge.hyperceiler.search.data.ModDao;
 import com.sevtinge.hyperceiler.search.data.ModEntity;
@@ -43,6 +45,9 @@ public class SearchHelper {
     public static final int MARK_COLOR_VIBRANT = Color.parseColor("#277af7");
     private static final String ANDROID_NS = "http://schemas.android.com/apk/res/android";
     private static final String APP_NS = "http://schemas.android.com/apk/res-auto";
+
+    // HYPERTWEAKS: what the index being built may contain; set by scanFeatures.
+    private static FeatureVisibility sVisibility;
 
     private static final Set<Integer> REGISTERED = Collections.synchronizedSet(new HashSet<>());
 
@@ -73,13 +78,8 @@ public class SearchHelper {
         Resources res = getLocaleResources(context);
         List<ModEntity> entities = new ArrayList<>();
 
-        int headersXmlResId = HomePageFragment.getHomeHeadersResourceId();
-        if (headersXmlResId == 0) {
-            AndroidLog.e(TAG, "Home headers xml not found!");
-            return;
-        }
-
-        scanHeaders(res, headersXmlResId, entities);
+        // HYPERTWEAKS: index the registry's visible features, not upstream's per-app headers.
+        scanFeatures(context, res, entities);
 
         AppDatabase.getInstance(context).runInTransaction(() -> {
             dao.deleteAll();
@@ -88,46 +88,22 @@ public class SearchHelper {
         });
     }
 
-    private static void scanHeaders(Resources res, int headersXmlResId, List<ModEntity> entities) {
+    // HYPERTWEAKS: replaces scanHeaders. Only rows the registry shows are searchable.
+    private static void scanFeatures(Context context, Resources res, List<ModEntity> entities) {
         GROUP_PACKAGE_MAP.clear();
         GROUP_ICON_MAP.clear();
-        try (XmlResourceParser xml = res.getXml(headersXmlResId)) {
-            int eventType = xml.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG && isPreferenceHeaderTag(xml.getName())) {
-                    String fragment = xml.getAttributeValue(ANDROID_NS, "fragment");
-                    String titleAttr = xml.getAttributeValue(ANDROID_NS, "title");
-                    String summaryAttr = xml.getAttributeValue(ANDROID_NS, "summary");
-                    String inflatedXmlAttr = xml.getAttributeValue(APP_NS, "inflatedXml");
-                    String iconAttr = xml.getAttributeValue(ANDROID_NS, "icon");
-
-                    String groupTitle = resolveStringRef(res, titleAttr);
-                    String packageName = resolveStringRef(res, summaryAttr);
-                    if (packageName == null) packageName = summaryAttr;
-                    int inflatedXml = resolveResId(inflatedXmlAttr);
-                    int iconResId = resolveResId(iconAttr);
-
-                    if (groupTitle != null && packageName != null) {
-                        GROUP_PACKAGE_MAP.put(groupTitle, packageName);
-                    }
-                    if (groupTitle != null && iconResId > 0) {
-                        GROUP_ICON_MAP.put(groupTitle, iconResId);
-                    }
-
-                    if (inflatedXml > 0) {
-                        String frag = fragment != null ? fragment : DashboardFragment.class.getName();
-                        scanEntryXml(res, frag, inflatedXml, groupTitle, groupTitle, entities);
-                    } else if (fragment != null) {
-                        int xmlResId = getXmlResIdFromFragment(fragment);
-                        if (xmlResId > 0) {
-                            scanEntryXml(res, fragment, xmlResId, groupTitle, groupTitle, entities);
-                        }
-                    }
+        FeatureRuntime runtime = FeatureRuntime.get(context);
+        sVisibility = runtime.visibility();
+        for (Section section : runtime.registry().sections()) {
+            String groupTitle = runtime.sectionTitle(res, section.id());
+            for (Feature feature : runtime.registry().inSection(section.id())) {
+                if (feature.isAppSurface() || sVisibility.stateOf(feature) != FeatureVisibility.State.VISIBLE) {
+                    continue;
                 }
-                eventType = xml.next();
+                String fragment = feature.screen().fragment() != null
+                    ? feature.screen().fragment() : DashboardFragment.class.getName();
+                scanEntryXml(res, fragment, runtime.xmlResId(feature.screen().xml()), groupTitle, groupTitle, entities);
             }
-        } catch (Throwable t) {
-            AndroidLog.e(TAG, "Failed to scan home headers", t);
         }
     }
 
@@ -161,7 +137,9 @@ public class SearchHelper {
 
                         String modTitle = resolveStringRef(res, titleAttr);
                         boolean isHidden = HomeOS4EntryVisibility.isHidden(
-                            xmlResId, keyAttr, "false".equals(isVisibleAttr), isHyperOSVersion(4f));
+                            xmlResId, keyAttr, "false".equals(isVisibleAttr), isHyperOSVersion(4f))
+                            // HYPERTWEAKS: a row the registry hides or disables is not searchable.
+                            || (keyAttr != null && sVisibility.stateOfKey(keyAttr) != FeatureVisibility.State.VISIBLE);
 
                         if (childFragment != null) {
                             int childXml = getXmlResIdFromFragment(childFragment);
@@ -251,10 +229,6 @@ public class SearchHelper {
         return isPreferenceCategoryTag(tag)
             || isLayoutPreferenceTag(tag)
             || isContainerTag(tag);
-    }
-
-    private static boolean isPreferenceHeaderTag(String tag) {
-        return "header".equals(tag) || isTagOrSubclass(tag, PreferenceHeader.class);
     }
 
     private static boolean isPreferenceScreenTag(String tag) {

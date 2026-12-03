@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Section pages. The ids match the section ids in assets/hypertweaks/features.json. -->
+    <string name="hypertweaks_section_home">Home screen and gestures</string>
+    <string name="hypertweaks_section_statusbar">Status bar, Control Center and lock screen</string>
+    <string name="hypertweaks_section_look">Look and theme</string>
+    <string name="hypertweaks_section_display">Display and performance</string>
+    <string name="hypertweaks_section_apps">Apps</string>
+    <string name="hypertweaks_section_system">System and permissions</string>
+    <string name="hypertweaks_section_status">Status and safety</string>
+
+    <string name="hypertweaks_untested_note">Not yet tested on this tablet.</string>
+    <string name="hypertweaks_needs_os">Needs %1$s.</string>
+    <string name="hypertweaks_section_empty">Nothing in this section is tested yet. Turn on \"Show untested features\" under Status and safety to see what is available.</string>
+
+    <string name="hypertweaks_show_untested_title">Show untested features</string>
+    <string name="hypertweaks_show_untested_summary">Features that have not been checked on this tablet stay hidden and switched off until you turn this on. Turning it off switches them off again and remembers your choices.</string>
+    <string name="hypertweaks_status_safe_mode">Safe mode</string>
+    <string name="hypertweaks_status_diagnostics">Launcher diagnostics</string>
+</resources>

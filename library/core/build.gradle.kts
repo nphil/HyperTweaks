@@ -37,6 +37,8 @@ java {
 dependencies {
     // api(projects.library.hook)
     api(projects.library.common)
+    // HYPERTWEAKS: feature registry model
+    api(projects.library.features)
     api(projects.library.provision)
     api(libs.appiconloader)
 }

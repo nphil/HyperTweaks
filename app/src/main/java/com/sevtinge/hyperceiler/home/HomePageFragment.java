@@ -534,7 +534,8 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         // 预加载所有需要图标的 header，全部完成后再刷新列表
         List<String> packageNames = new ArrayList<>();
         for (Header h : displayHeaders) {
-            if (h.fragment != null && !TextUtils.isEmpty(h.summary) && h.id != R.id.various) {
+            // HYPERTWEAKS: section headers have no package summary, so only package headers load icons.
+            if (h.fragment != null && !TextUtils.isEmpty(h.summary)) {
                 packageNames.add(h.summary.toString());
             }
         }

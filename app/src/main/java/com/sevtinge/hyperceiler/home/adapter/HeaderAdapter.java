@@ -273,8 +273,8 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
     }
 
     private void setIconAndTitle(HeaderViewHolder holder, Header header) {
-        long id = header.id;
-        if (holder == null || id == R.id.various || TextUtils.isEmpty(header.summary)) return;
+        // HYPERTWEAKS: section headers have no summary (package) and so no package icon to load.
+        if (holder == null || TextUtils.isEmpty(header.summary)) return;
         // 快速滚动时跳过异步图标加载，停止后会通过 notifyDataSetChanged 重新 bind
         if (mIsScrolling) return;
         String packageName = header.summary.toString();
@@ -284,9 +284,7 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
             // 检查 ViewHolder 是否已被复用
             if (holder.getBindingAdapterPosition() != RecyclerView.NO_POSITION) {
                 holder.icon.setImageDrawable(info.icon());
-                if (id != R.id.system_framework) {
-                    holder.title.setText(info.label());
-                }
+                holder.title.setText(info.label());
             }
         });
     }

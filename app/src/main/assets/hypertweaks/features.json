@@ -1,0 +1,818 @@
+{
+ "sections": [
+  {
+   "id": "home",
+   "title": "hypertweaks_section_home",
+   "order": 1
+  },
+  {
+   "id": "statusbar",
+   "title": "hypertweaks_section_statusbar",
+   "order": 2
+  },
+  {
+   "id": "look",
+   "title": "hypertweaks_section_look",
+   "order": 3
+  },
+  {
+   "id": "display",
+   "title": "hypertweaks_section_display",
+   "order": 4
+  },
+  {
+   "id": "apps",
+   "title": "hypertweaks_section_apps",
+   "order": 5
+  },
+  {
+   "id": "system",
+   "title": "hypertweaks_section_system",
+   "order": 6
+  },
+  {
+   "id": "status",
+   "title": "hypertweaks_section_status",
+   "order": 7
+  }
+ ],
+ "features": [
+  {
+   "id": "home_drawer_blur",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_drawer_blur_super",
+    "home_drawer_blur_super_radius",
+    "drawer_background_blur_degree",
+    "home_drawer_blur_super_bg_color"
+   ],
+   "screen": {
+    "xml": "home_drawer",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeDrawerSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.drawer.AllAppsContainerViewSuperBlur"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works.",
+   "title": "App drawer blur"
+  },
+  {
+   "id": "home_recent_memory_info",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_recent_show_memory_info"
+   ],
+   "screen": {
+    "xml": "home_recent",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeRecentSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.recent.MemInfoShow"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works. Opens the screen because the launcher screen shows it on tablets only.",
+   "kind": "screen",
+   "title": "Memory info in recents"
+  },
+  {
+   "id": "home_recent_real_memory",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_recent_show_real_memory"
+   ],
+   "screen": {
+    "xml": "home_recent",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeRecentSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.recent.RealMemory"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works. Opens the screen because the launcher screen disables it on HyperOS 4.",
+   "kind": "screen",
+   "title": "Real memory in recents"
+  },
+  {
+   "id": "home_recent_card_animation",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_recent_modify_animation"
+   ],
+   "screen": {
+    "xml": "home_recent",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeRecentSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.recent.RemoveCardAnim"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "home_recent_corner_size",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "task_view_corners"
+   ],
+   "screen": {
+    "xml": "home_recent",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeRecentSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.recent.RecentResource"
+   ],
+   "status": "untested",
+   "note": "Audit: fails on the pad (to fix).",
+   "title": "Recents card corner size"
+  },
+  {
+   "id": "home_open_animation_rate",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_animation_open_rate_enable",
+    "home_animation_open_rate"
+   ],
+   "screen": {
+    "xml": "home_animation",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeAnimationSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4"
+   ],
+   "status": "untested",
+   "os": {
+    "min": 4
+   },
+   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "title": "App open animation speed"
+  },
+  {
+   "id": "home_recents_animation_rate",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_animation_recents_enable",
+    "home_animation_recents_rate"
+   ],
+   "screen": {
+    "xml": "home_animation",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeAnimationSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4"
+   ],
+   "status": "untested",
+   "os": {
+    "min": 4
+   },
+   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "title": "Recents animation speed"
+  },
+  {
+   "id": "home_dock_unlock_style",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "home_dock_bg_custom_enable",
+    "home_dock_unlock_style"
+   ],
+   "screen": {
+    "xml": "home_dock",
+    "fragment": "com.sevtinge.hyperceiler.hooker.home.HomeDockSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeDockWindow",
+    "com.sevtinge.hyperceiler.libhook.rules.home.dock.DockGlassClient"
+   ],
+   "status": "untested",
+   "os": {
+    "min": 4
+   },
+   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "title": "Dock style"
+  },
+  {
+   "id": "statusbar_battery_detail",
+   "section": "statusbar",
+   "target": "com.android.systemui",
+   "keys": [
+    "system_ui_statusbar_battery_detail_enable",
+    "system_ui_statusbar_battery_detail_content",
+    "system_ui_statusbar_battery_detail_temp_source",
+    "system_ui_statusbar_battery_detail_custom_temp_path",
+    "system_ui_statusbar_battery_detail_hide_unit",
+    "system_ui_statusbar_battery_detail_at_right",
+    "system_ui_statusbar_battery_detail_temp_decimal",
+    "system_ui_statusbar_battery_detail_positive",
+    "system_ui_statusbar_battery_detail_fix_current_ratio",
+    "system_ui_statusbar_battery_detail_single_row",
+    "system_ui_statusbar_battery_detail_reverse_order",
+    "system_ui_statusbar_battery_detail_in_charge",
+    "system_ui_statusbar_battery_detail_update_spacing",
+    "system_ui_statusbar_battery_detail_font_size",
+    "system_ui_statusbar_battery_detail_bold",
+    "system_ui_statusbar_battery_detail_align",
+    "system_ui_statusbar_battery_detail_fixed_width",
+    "system_ui_statusbar_battery_detail_left_margin",
+    "system_ui_statusbar_battery_detail_right_margin",
+    "system_ui_statusbar_battery_detail_vertical_offset"
+   ],
+   "screen": {
+    "xml": "system_ui_status_bar_battery_detail",
+    "fragment": "com.sevtinge.hyperceiler.hooker.systemui.statusbar.BatteryDetailIndicatorSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery.BatteryDetailIndicator"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works.",
+   "title": "Battery details in status bar"
+  },
+  {
+   "id": "statusbar_network_speed",
+   "section": "statusbar",
+   "target": "com.android.systemui",
+   "keys": [
+    "system_ui_statusbar_network_speed_all_status_enable",
+    "system_ui_statusbar_network_speed_font_size_enable",
+    "system_ui_statusbar_network_speed_font_size",
+    "system_ui_statusbar_network_speed_font_style",
+    "system_ui_statusbar_network_speed_sec_unit",
+    "system_ui_statusbar_network_speed_hide",
+    "system_ui_statusbar_network_speed_hide_all",
+    "system_ui_statusbar_network_speed_hide_slow",
+    "system_ui_statusbar_network_speed_update_spacings",
+    "system_ui_statusbar_network_speed_style",
+    "system_ui_statusbar_network_speed_swap_places",
+    "system_ui_statusbar_network_speed_icon",
+    "system_ui_statusbar_network_speed_align",
+    "system_ui_statusbar_network_speed_fixedcontent_width",
+    "system_ui_statusbar_network_speed_spacing_margin",
+    "system_ui_statusbar_network_speed_left_margin",
+    "system_ui_statusbar_network_speed_right_margin",
+    "system_ui_statusbar_network_speed_vertical_offset"
+   ],
+   "screen": {
+    "xml": "system_ui_status_bar_network_speed_indicator",
+    "fragment": "com.sevtinge.hyperceiler.hooker.systemui.statusbar.NetworkSpeedIndicatorSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NetworkSpeedSec",
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NetworkSpeedSpacing",
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeed",
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeedStyle"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works.",
+   "title": "Network speed in status bar"
+  },
+  {
+   "id": "control_center_classic",
+   "section": "statusbar",
+   "target": "com.android.systemui",
+   "keys": [
+    "system_control_center_unlock_old"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ControlCenterStyle",
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.ControlCenterStyle"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "lockscreen_charging_details",
+   "section": "statusbar",
+   "target": "com.android.systemui",
+   "keys": [
+    "system_ui_lock_screen_show_charging_cv",
+    "system_ui_lock_screen_show_spacing_value",
+    "system_ui_lock_screen_show_spacing",
+    "system_ui_show_battery_temperature",
+    "system_ui_show_charging_c_more"
+   ],
+   "screen": {
+    "xml": "system_ui_lock_screen",
+    "fragment": "com.sevtinge.hyperceiler.hooker.systemui.LockScreenSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.ChargingCVP"
+   ],
+   "status": "untested",
+   "note": "Audit: does nothing on Android 16 (hook only wired for Android 15). To fix.",
+   "title": "Charging details on lock screen"
+  },
+  {
+   "id": "look_background_blur",
+   "section": "look",
+   "target": "system",
+   "keys": [
+    "system_framework_background_blur_supported"
+   ],
+   "screen": {
+    "xml": "framework_display",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.DisplaySettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.BackgroundBlur"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "look_third_party_themes",
+   "section": "look",
+   "target": "system",
+   "keys": [
+    "system_framework_allow_third_theme"
+   ],
+   "screen": {
+    "xml": "framework_display",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.DisplaySettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowThirdTheme",
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.ThemeProvider"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "look_force_dark_all_apps",
+   "section": "look",
+   "target": "system",
+   "keys": [
+    "system_framework_allow_all_dark_mode"
+   ],
+   "screen": {
+    "xml": "framework_display",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.DisplaySettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.AllDarkMode"
+   ],
+   "status": "untested",
+   "note": "Audit: upstream returns early on international builds, so it does nothing."
+  },
+  {
+   "id": "theme_manager_download_more",
+   "section": "look",
+   "target": "com.android.thememanager",
+   "keys": [
+    "theme_manager_allow_download_more"
+   ],
+   "screen": {
+    "xml": "theme_manager"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowDownloadMore"
+   ],
+   "status": "untested",
+   "note": "Audit: fails (Theme Manager is obfuscated on Global)."
+  },
+  {
+   "id": "theme_manager_local_import",
+   "section": "look",
+   "target": "com.android.thememanager",
+   "keys": [
+    "theme_manager_restore_local_import"
+   ],
+   "screen": {
+    "xml": "theme_manager"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.thememanager.RestoreLocalThemeImport"
+   ],
+   "status": "untested",
+   "note": "Audit: fails (Theme Manager is obfuscated on Global)."
+  },
+  {
+   "id": "theme_manager_no_ads",
+   "section": "look",
+   "target": "com.android.thememanager",
+   "keys": [
+    "various_theme_disable_ads"
+   ],
+   "screen": {
+    "xml": "theme_manager"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.thememanager.DisableThemeAdNew"
+   ],
+   "status": "untested",
+   "note": "Audit: partial."
+  },
+  {
+   "id": "theme_manager_ai_wallpaper",
+   "section": "look",
+   "target": "com.android.thememanager",
+   "keys": [
+    "theme_manager_unlock_ai_wallpaper"
+   ],
+   "screen": {
+    "xml": "theme_manager"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.thememanager.UnlockAIWallPaper"
+   ],
+   "status": "untested",
+   "note": "Audit: unknown."
+  },
+  {
+   "id": "display_max_refresh_rate",
+   "section": "display",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_develop_max_fps"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockMaxFps"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "display_frame_rate_list",
+   "section": "display",
+   "target": "com.xiaomi.misettings",
+   "keys": [
+    "mi_settings_show_fps"
+   ],
+   "screen": {
+    "xml": "mi_settings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.misettings.ShowMoreFpsList"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "display_ai_picture_sr",
+   "section": "display",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_ai_image_unlock_sr"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockSuperResolution"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "display_ai_picture_memc",
+   "section": "display",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_ai_image_unlock_memc"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockMemc"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "display_ai_picture_ai",
+   "section": "display",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_ai_image_unlock_ai"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockAi"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "display_speed_mode",
+   "section": "display",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_develop_speed_mode"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.EnableSpeedMode"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "camera_lab_options",
+   "section": "apps",
+   "target": "com.android.camera",
+   "keys": [
+    "camera_settings_lab_options"
+   ],
+   "screen": {
+    "xml": "camera_new",
+    "fragment": "com.sevtinge.hyperceiler.hooker.CameraNewFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.camera.EnableLabOptions"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "camera_4k60",
+   "section": "apps",
+   "target": "com.android.camera",
+   "keys": [
+    "camera_unlock_4k60"
+   ],
+   "screen": {
+    "xml": "camera_new",
+    "fragment": "com.sevtinge.hyperceiler.hooker.CameraNewFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.camera.Unlock4k60"
+   ],
+   "status": "untested",
+   "note": "Audit: unknown."
+  },
+  {
+   "id": "camera_eye_tracking",
+   "section": "apps",
+   "target": "com.android.camera",
+   "keys": [
+    "camera_settings_track_eyes"
+   ],
+   "screen": {
+    "xml": "camera_new",
+    "fragment": "com.sevtinge.hyperceiler.hooker.CameraNewFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.camera.UnlockTrackEyes"
+   ],
+   "status": "dropped",
+   "note": "The camera classes it patches are absent on the pad."
+  },
+  {
+   "id": "sound_recorder_no_ai_watermark",
+   "section": "apps",
+   "target": "com.android.soundrecorder",
+   "keys": [
+    "sound_recorder_disable_ai_watermark"
+   ],
+   "screen": {
+    "xml": "soundrecorder"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.DisableAiWatermark"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "sound_recorder_scenes",
+   "section": "apps",
+   "target": "com.android.soundrecorder",
+   "keys": [
+    "sound_recorder_unlock_recording_scene"
+   ],
+   "screen": {
+    "xml": "soundrecorder"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockRecordingScene"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "sound_recorder_ai",
+   "section": "apps",
+   "target": "com.android.soundrecorder",
+   "keys": [
+    "sound_recorder_unlock_ai"
+   ],
+   "screen": {
+    "xml": "soundrecorder"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockAIMode"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "remote_controller_no_ads",
+   "section": "apps",
+   "target": "com.duokan.phone.remotecontroller",
+   "keys": [
+    "remotecontroller_disable_ad"
+   ],
+   "screen": {
+    "xml": "remotecontroller"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.remotecontroller.DisableAd"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_esc_key",
+   "section": "system",
+   "target": "system",
+   "keys": [
+    "mipad_input_restore_esc"
+   ],
+   "screen": {
+    "xml": "various_mipad",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.MiPadSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_unknown_sources",
+   "section": "system",
+   "target": "system",
+   "keys": [
+    "system_framework_bypass_unknown_sources_restrictions"
+   ],
+   "screen": {
+    "xml": "framework_other",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.OtherSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.others.BypassUnknownSourcesRestrictions"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_more_vpn_types",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_more_vpn_types"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.MoreVpnTypes"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_overlay_permission_shortcut",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_permission_show_app_up"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManageOverlayPermission"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_accessibility_permission_shortcut",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_permission_accessibility"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission"
+   ],
+   "status": "untested",
+   "note": "Audit: likely works."
+  },
+  {
+   "id": "system_more_notification_settings",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_more_notification_settings"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.MoreNotificationSettings",
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.NotificationImportanceHyperOSFix"
+   ],
+   "status": "untested",
+   "note": "Audit: partial (half works, to fix)."
+  },
+  {
+   "id": "system_linkturbo",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_linkturbo"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.LinkTurbo"
+   ],
+   "status": "untested",
+   "note": "Audit: unknown."
+  },
+  {
+   "id": "settings_entry",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "settings_icon",
+    "settings_icon_mode"
+   ],
+   "surface": "app",
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.HyperCeilerSettings"
+   ],
+   "status": "untested",
+   "note": "The HyperTweaks row in Xiaomi Settings. Its controls sit on the app Settings page, which is not filtered."
+  },
+  {
+   "id": "system_usb_mode_chooser",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_usb_mode_choose"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.UsbModeChoose"
+   ],
+   "status": "dropped",
+   "note": "The screen it patches does not exist on the pad."
+  },
+  {
+   "id": "guided_access_tile",
+   "section": "system",
+   "target": "com.android.systemui",
+   "keys": [
+    "system_framework_guided_access_tile"
+   ],
+   "screen": {
+    "xml": "framework_other",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.OtherSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.tiles.GuidedAccessTile"
+   ],
+   "status": "dropped",
+   "note": "Hook default is on and it needs the separate Guided Access switch, which is not used. Written off explicitly."
+  }
+ ]
+}

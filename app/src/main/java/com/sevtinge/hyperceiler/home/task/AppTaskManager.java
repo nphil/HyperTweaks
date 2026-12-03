@@ -9,6 +9,7 @@ import android.os.Looper;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.common.utils.shell.ShellInit;
 import com.sevtinge.hyperceiler.home.manager.PageDecorator;
+import com.sevtinge.hyperceiler.hypertweaks.FeatureRuntime;
 import com.sevtinge.hyperceiler.libhook.utils.pkg.CheckModifyUtils;
 import com.sevtinge.hyperceiler.search.SearchHelper;
 import com.sevtinge.hyperceiler.ui.HomePageActivity;
@@ -57,6 +58,15 @@ public class AppTaskManager {
             public void execute() {
                 // 提前初始化语言，保证首屏渲染就是正确的语言
                 LanguageHelper.init(context);
+            }
+        });
+
+        // HYPERTWEAKS: hidden means off. Bring the stored settings in line with the registry.
+        runner.addTask(new Task("FeatureReconcile", true, "attachBaseContext") {
+            @Override
+            public void execute() {
+                FeatureRuntime runtime = FeatureRuntime.get(context);
+                runtime.reconcileAsync(runtime.showUntested());
             }
         });
 

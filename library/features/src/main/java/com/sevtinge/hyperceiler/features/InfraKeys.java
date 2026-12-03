@@ -1,0 +1,20 @@
+package com.sevtinge.hyperceiler.features;
+
+/**
+ * Preference keys that belong to the module's own machinery (hook switch, safe mode, debug and
+ * logging), not to a user feature. They are never hidden by the registry and never reset.
+ */
+public final class InfraKeys {
+    private InfraKeys() {
+    }
+
+    public static boolean isInfra(String key) {
+        String k = FeatureRegistry.stripPrefix(key);
+        return k.equals("allow_hook")
+            || k.equals("log_level_v2")
+            || k.startsWith("framework_")
+            || k.startsWith("debug_")
+            || k.startsWith("development_")
+            || k.endsWith("_safe_mode_enable");
+    }
+}

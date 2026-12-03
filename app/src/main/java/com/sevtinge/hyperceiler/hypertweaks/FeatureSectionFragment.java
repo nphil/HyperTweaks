@@ -1,0 +1,165 @@
+package com.sevtinge.hyperceiler.hypertweaks;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+
+import androidx.annotation.NonNull;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreference;
+
+import com.sevtinge.hyperceiler.R;
+import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
+import com.sevtinge.hyperceiler.dashboard.SettingsPreferenceFragment;
+import com.sevtinge.hyperceiler.diagnostics.HookDiagnosticsActivity;
+import com.sevtinge.hyperceiler.features.Feature;
+import com.sevtinge.hyperceiler.features.FeatureStatus;
+import com.sevtinge.hyperceiler.features.FeatureVisibility;
+import com.sevtinge.hyperceiler.home.SubSettingLauncher;
+import com.sevtinge.hyperceiler.home.safemode.SafeModeFragment;
+import com.sevtinge.hyperceiler.search.SearchHelper;
+
+/**
+ * One section of the home page. It lists the registry's features for that section: a feature with a
+ * single plain switch is drawn as that switch (text taken from upstream's own screen), anything
+ * else opens the upstream screen, which hides the rows the registry does not allow.
+ */
+public class FeatureSectionFragment extends SettingsPreferenceFragment {
+    /** Header extra naming the section id. */
+    public static final String ARG_SECTION = "hypertweaks_section";
+    private static final String STATUS_SECTION = "status";
+    private static final String PREFIX = "prefs_key_";
+
+    @Override
+    public int getPreferenceScreenResId() {
+        return 0;
+    }
+
+    @Override
+    public void onCreatePreferencesBefore(Bundle savedInstanceState, String rootKey) {
+        super.onCreatePreferencesBefore(savedInstanceState, rootKey);
+        Context context = getPrefContext();
+        PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(context);
+        setPreferenceScreen(screen);
+
+        String sectionId = requireArguments().getString(ARG_SECTION);
+        if (STATUS_SECTION.equals(sectionId)) {
+            buildStatus(screen, context);
+        } else {
+            buildFeatures(screen, context, sectionId);
+        }
+    }
+
+    private void buildFeatures(PreferenceScreen screen, Context context, String sectionId) {
+        FeatureRuntime runtime = FeatureRuntime.get(context);
+        FeatureVisibility visibility = runtime.visibility();
+        boolean any = false;
+        for (Feature feature : runtime.registry().inSection(sectionId)) {
+            FeatureVisibility.State state = visibility.stateOf(feature);
+            if (feature.isAppSurface() || state == FeatureVisibility.State.HIDDEN) {
+                continue;
+            }
+            Preference row = runtime.kindOf(feature) == Feature.Kind.SWITCH
+                ? switchRow(runtime, context, feature)
+                : screenRow(runtime, context, feature);
+            if (state == FeatureVisibility.State.DISABLED_OS) {
+                row.setEnabled(false);
+                row.setSummary(getString(R.string.hypertweaks_needs_os, feature.os().describe()));
+            }
+            screen.addPreference(row);
+            any = true;
+        }
+        if (!any) {
+            Preference empty = new Preference(context);
+            empty.setPersistent(false);
+            empty.setSelectable(false);
+            empty.setSummary(R.string.hypertweaks_section_empty);
+            screen.addPreference(empty);
+        }
+    }
+
+    private SwitchPreference switchRow(FeatureRuntime runtime, Context context, Feature feature) {
+        ScreenXml.Row text = runtime.screenXml(feature.screen().xml()).row(feature.primaryKey());
+        if (text == null) {
+            throw new IllegalStateException("Registry key missing from its screen: " + feature.primaryKey());
+        }
+        SwitchPreference row = new SwitchPreference(context);
+        row.setKey(PREFIX + feature.primaryKey());
+        row.setTitle(text.title);
+        row.setSummary(withStatusNote(text.summary, feature));
+        row.setDefaultValue(text.defaultValue);
+        return row;
+    }
+
+    private Preference screenRow(FeatureRuntime runtime, Context context, Feature feature) {
+        Preference row = new Preference(context);
+        row.setKey("hypertweaks_feature_" + feature.id());
+        row.setPersistent(false);
+        row.setTitle(feature.title());
+        row.setSummary(withStatusNote(null, feature));
+        row.setOnPreferenceClickListener(p -> {
+            SubSettingLauncher launcher = new SubSettingLauncher(requireContext())
+                .setTitleText(feature.title())
+                .setIsSecondLayerPage(true);
+            String fragment = feature.screen().fragment();
+            if (fragment != null) {
+                launcher.setDestination(fragment);
+            } else {
+                launcher.setDestination(DashboardFragment.class.getName())
+                    .setInflatedXml(runtime.xmlResId(feature.screen().xml()));
+            }
+            launcher.launch();
+            return true;
+        });
+        return row;
+    }
+
+    private CharSequence withStatusNote(CharSequence summary, Feature feature) {
+        if (feature.status() != FeatureStatus.UNTESTED) {
+            return summary;
+        }
+        String note = getString(R.string.hypertweaks_untested_note);
+        return summary == null || summary.length() == 0 ? note : summary + "\n" + note;
+    }
+
+    private void buildStatus(PreferenceScreen screen, Context context) {
+        FeatureRuntime runtime = FeatureRuntime.get(context);
+
+        SwitchPreference showUntested = new SwitchPreference(context);
+        showUntested.setKey(PREFIX + FeatureRuntime.SHOW_UNTESTED_KEY);
+        showUntested.setTitle(R.string.hypertweaks_show_untested_title);
+        showUntested.setSummary(R.string.hypertweaks_show_untested_summary);
+        showUntested.setDefaultValue(false);
+        showUntested.setOnPreferenceChangeListener((p, value) -> {
+            runtime.reconcileAsync((Boolean) value);
+            SearchHelper.initIndex(context.getApplicationContext(), true);
+            return true;
+        });
+        screen.addPreference(showUntested);
+
+        Preference safeMode = new Preference(context);
+        safeMode.setKey("hypertweaks_status_safe_mode");
+        safeMode.setPersistent(false);
+        safeMode.setTitle(R.string.hypertweaks_status_safe_mode);
+        safeMode.setOnPreferenceClickListener(p -> {
+            new SubSettingLauncher(requireContext())
+                .setDestination(SafeModeFragment.class.getName())
+                .setTitleRes(R.string.hypertweaks_status_safe_mode)
+                .setIsSecondLayerPage(true)
+                .launch();
+            return true;
+        });
+        screen.addPreference(safeMode);
+
+        Preference diagnostics = new Preference(context);
+        diagnostics.setKey("hypertweaks_status_diagnostics");
+        diagnostics.setPersistent(false);
+        diagnostics.setTitle(R.string.hypertweaks_status_diagnostics);
+        diagnostics.setOnPreferenceClickListener(p -> {
+            startActivity(new Intent(requireContext(), HookDiagnosticsActivity.class));
+            return true;
+        });
+        screen.addPreference(diagnostics);
+    }
+}
