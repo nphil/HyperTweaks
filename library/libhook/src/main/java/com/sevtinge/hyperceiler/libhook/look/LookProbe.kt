@@ -36,7 +36,6 @@ object LookProbe {
     private val seen: MutableMap<Resources, Target> = Collections.synchronizedMap(WeakHashMap())
     private val before = ArrayList<WeakReference<Resources>>()
     private var dir: File? = null
-    private var observer: FileObserver? = null
     private val log = StringBuilder()
 
     @JvmStatic
@@ -134,12 +133,21 @@ object LookProbe {
         }
     }
 
+    /** Polls the ping file's modification time (a FileObserver is not delivered inside SystemUI). */
     private fun watchPing(dir: File) {
-        observer = object : FileObserver(dir, CLOSE_WRITE or CREATE or ATTRIB) {
-            override fun onEvent(event: Int, path: String?) {
-                if (path == "ht-look-probe-ping") Handler(Looper.getMainLooper()).post { readback() }
+        val ping = File(dir, "ht-look-probe-ping")
+        var last = ping.lastModified()
+        val h = Handler(Looper.getMainLooper())
+        h.post(object : Runnable {
+            override fun run() {
+                val m = ping.lastModified()
+                if (m != last) {
+                    last = m
+                    readback()
+                }
+                h.postDelayed(this, 1000)
             }
-        }.also { it.startWatching() }
+        })
     }
 
     private fun note(s: String) {
