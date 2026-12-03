@@ -48,8 +48,8 @@ public final class LookVerifier {
                         PrefsBridge.putByApp(key, record);
                     }
                     Log.i(TAG, surface + " record " + (record.isEmpty() ? "empty" : "stored"));
-                } catch (Throwable t) {
-                    Log.w(TAG, "could not store the record", t);
+                } catch (Throwable err) {
+                    Log.w(TAG, "could not store the record", err);
                 }
             }
         }, "hypertweaks-look-verify");
