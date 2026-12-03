@@ -2,6 +2,7 @@ package com.sevtinge.hyperceiler.hypertweaks;
 
 import android.content.Context;
 import android.os.Build;
+import android.util.Log;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.features.look.LookGate;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
  * No table for this OS build, or any digest that differs, stores an empty record: nothing is applied.
  */
 public final class LookVerifier {
+    private static final String TAG = "HyperTweaks.LookVerify";
     private static final String[] SURFACES = {"settings"};
 
     private LookVerifier() {
@@ -37,11 +39,17 @@ public final class LookVerifier {
                         record = v == null ? "" : v;
                     }
                 } catch (Throwable noTableOrUnreadable) {
+                    Log.w(TAG, "verify failed", noTableOrUnreadable);
                     record = "";
                 }
                 String key = LookSwitches.recordKey(surface);
-                if (!record.equals(PrefsBridge.getString(key, ""))) {
-                    PrefsBridge.putByApp(key, record);
+                try {
+                    if (!record.equals(PrefsBridge.getString(key, ""))) {
+                        PrefsBridge.putByApp(key, record);
+                    }
+                    Log.i(TAG, surface + " record " + (record.isEmpty() ? "empty" : "stored"));
+                } catch (Throwable t) {
+                    Log.w(TAG, "could not store the record", t);
                 }
             }
         }, "hypertweaks-look-verify");
