@@ -18,8 +18,4 @@
     <color name="miuix_default_color_container_list_solid_dark">@android:color/system_surface_container_dark</color>
     <color name="miuix_design_default_color_surface_variant_dark">@android:color/system_surface_dark</color>
 
-    <!-- HYPERTWEAKS: rows of the kit's multi-choice dialogs. Background and text come from the same palette
-         (container vs on-surface), so contrast holds for any ColorBlendr palette, light and dark. -->
-    <color name="ht_dialog_item_bg">@android:color/system_surface_container_high_light</color>
-    <color name="ht_dialog_item_text">@android:color/system_on_surface_light</color>
 </resources>

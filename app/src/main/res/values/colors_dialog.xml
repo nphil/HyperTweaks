@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: rows of the kit's multi-choice dialogs. Background and text come from the same palette
+     (container vs on-surface), so contrast holds for any ColorBlendr palette. Light here, dark in values-night. -->
+<resources>
+    <color name="ht_dialog_item_bg">@android:color/system_surface_container_high_light</color>
+    <color name="ht_dialog_item_text">@android:color/system_on_surface_light</color>
+</resources>
