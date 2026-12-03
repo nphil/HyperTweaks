@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: was color_tertiary, which the palette turns into a pale accent colour (unreadable under the white row text); now a surface colour. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/color_tertiary" />
+    <solid android:color="@color/ht_dialog_item_bg" />
     <corners android:radius="@dimen/custom_order_item_bg_radius" />
 </shape>
