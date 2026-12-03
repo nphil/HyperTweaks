@@ -1,230 +1,66 @@
 # HyperTweaks
 
-HyperTweaks is a personal fork of [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) (an LSPosed/libxposed module for HyperOS) with its own app identity, so it installs **side by side** with the original HyperCeiler.
+HyperTweaks is an LSPosed / Vector module for Xiaomi HyperOS, trimmed down to a short allowlist of system tweaks that have been checked on one device. It is a fork of [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler); almost all of the hook code is the HyperCeiler authors' work.
 
-- **Primary target:** Xiaomi Pad 8 Pro (`25091RP04G`), HyperOS 3, Android 16.
-- **App name:** HyperTweaks. **Application ID:** `net.nateshome.hypertweaks`. Its Settings-app entry, content provider authorities, permissions, broadcast actions, system property names and prefs/database file names are all renamed so they do not collide with HyperCeiler's.
-- **Kotlin/Java package names are intentionally unchanged** (`com.sevtinge.hyperceiler.*`). Renaming them would make merging upstream fixes painful; only the Android application ID differs.
-- **Credit:** all the real work is by the HyperCeiler authors and contributors. Upstream: <https://github.com/ReChronoRain/HyperCeiler>.
-- **License:** AGPL-3.0 is kept (see `LICENSE`, `MIT_License.md` and `THIRD_PARTY_NOTICES.md`). Source for this fork is in this repository.
+- **Target device:** Xiaomi Pad 8 Pro (`25091RP04G`), HyperOS 3.0, Android 16.
+- **App name / ID:** HyperTweaks, `net.nateshome.hypertweaks`.
+- **Personal project.** It is built for one tablet. You may fork it or try it on your own device, at your own risk. There is no support and no promise it works on any other device or OS version.
 
-Everything below is the original HyperCeiler README.
+## How it differs from HyperCeiler
 
----
+- **Allowlist.** HyperCeiler exposes about a thousand switches. HyperTweaks shows only the features listed in its feature registry (`app/src/main/assets/hypertweaks/features.json`). Everything else is hidden.
+- **Hidden means off.** Hidden features are written off in the stored settings, so a switch you cannot see cannot keep running.
+- **Verified vs untested.** Each feature has a status. Only `verified` features show by default; `untested` ones sit behind a "Show untested" switch that is off; `dropped` ones never show.
+- **No network.** The upstream notice, update and contributor fetches are removed and the app does not request the `INTERNET` permission.
+- **Installs next to HyperCeiler.** Package name, provider, permissions, prefs and system properties are renamed. Kotlin/Java package names are unchanged (`com.sevtinge.hyperceiler.*`) so upstream fixes keep merging.
 
-<div align="center">
+## Safety
 
-<img src="\imgs\icon.webp" width="160" height="160" style="display: block; margin: 0 auto;" alt="icon" />
+- **Boot-loop guard.** If the tablet fails to finish booting twice in a row, HyperTweaks switches its system-level tweaks off by itself. The app shows that the guard tripped and lets you re-arm it.
+- **OS gate.** Outside the verified range (so far Android 16 / HyperOS 3.0) the app opens normally but says the tweaks are unverified, and the tweaks stay off until that OS has been checked.
+- **Safe mode.** Upstream's safe mode is kept: repeated crashes of SystemUI, Home, Settings or Security Center skip that app's hooks.
+- **Hook status.** Each feature reports per app whether its hooks attached, did nothing (`no-op`), failed, are off or are waiting. The Status page lists failures first.
+- **No hook for modified apps.** Hooks are skipped for Home, Camera and Security Center if they are not Xiaomi-signed.
 
-# HyperCeiler
+Design details: [docs/hypertweaks/DESIGN.md](docs/hypertweaks/DESIGN.md).
 
-### Make HyperOS Great Again!
+## Features
 
-简体中文&nbsp;&nbsp;|&nbsp;&nbsp;[繁體中文](/README_zh-HK.md)&nbsp;&nbsp;|&nbsp;&nbsp;[English](/README_en-US.md)&nbsp;&nbsp;|&nbsp;&nbsp;[Українська](/README_uk_UA.md)&nbsp;&nbsp;|&nbsp;&nbsp;[Português (Brasil)](/README_pt-BR.md)&nbsp;&nbsp;|&nbsp;&nbsp;[日本語](/README_ja-JP.md)
+Verified on the Pad 8 Pro (HyperOS 3.0.304.0):
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/6302?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-6302" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/repositories/6302" alt="ReChronoRain%2FHyperCeiler | Trendshift" width="250" height="55"/>
-  </a>
-  <a href="https://trendshift.io/repositories/6302?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-6302" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/6302/daily?language=Java" alt="ReChronoRain%2FHyperCeiler | Trendshift" width="250" height="55"/>
-  </a>
-  <a href="https://trendshift.io/repositories/6302?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-6302" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/trendshift/repositories/6302/weekly?language=Java" alt="ReChronoRain%2FHyperCeiler | Trendshift" width="250" height="55"/>
-  </a>
-</p>
+| Feature | Where |
+|---|---|
+| HyperTweaks entry in Settings | Settings |
+| AI image engine: super resolution, MEMC, AI image enhancement | Display |
+| Camera lab options (extra "Experimental features" tab) | Camera |
+| Network acceleration (LinkTurbo) | Wi-Fi |
 
-</div>
+Everything else in the registry (recents memory info, status bar battery detail and network speed, Control Center, refresh-rate options, Sound Recorder, Remote Controller, system and permission shortcuts, Theme Manager options and so on) is **untested**: the hook attaches or is a no-op, but the visible effect has not been confirmed. A few entries are `dropped` because the target screen or class does not exist on this tablet (USB mode chooser, camera eye tracking, Guided Access tile). Three entries only apply on HyperOS 4.
 
-## 当前支持的版本
+## Install
 
-Android 15-16 的 HyperOS
+You need a rooted device with LSPosed or Vector.
 
-## 使用前说明
+1. Get the APK from a [GitHub Actions](https://github.com/nphil/HyperTweaks/actions/workflows/hypertweaks_build.yml) run (artifact `HyperTweaks-release`). It is unsigned; zipalign and sign it with your own key, and always use the same key so updates install over each other.
+2. Install the APK.
+3. In LSPosed / Vector, enable HyperTweaks and tick only the apps you want hooked (the system framework plus the apps the verified features need).
+4. Do not enable HyperCeiler and HyperTweaks for the same app: the same hooks would apply twice. Disable HyperCeiler for those apps first.
+5. Restart the hooked apps or reboot.
 
-请在 [LSPosed](https://github.com/LSPosed/LSPosed/releases) 中启用 HyperCeiler，然后在 HyperCeiler 应用内启用对应的功能，重启作用域（需要 Root 权限）。
+## Rollback
 
-本模块<b>不支持</b>`修改较多的第三方 Xiaomi HyperOS ROM`、`修改较多的系统软件`，以及`部分国际 Xiaomi HyperOS ROM`。
+- Disable HyperTweaks in LSPosed / Vector and reboot. Re-enable HyperCeiler if you used it before.
+- If the device will not boot: the boot-loop guard should turn the system-level tweaks off after two failed boots. If it does not, boot into Magisk safe mode (modules disabled) or recovery, then disable the module.
+- Keep a backup before any HyperOS update. After a major update the OS gate keeps tweaks off until they are re-verified.
 
-目前 HyperCeiler 是基于 Android 16 的 Xiaomi HyperOS 3.0 的手机端设备进行适配，覆盖不是很完整，需要不断测试和改进。
+## Build
 
-提交反馈前请注意是否已有相同反馈，避免给开发者造成困扰。花相同精力看相同反馈是一件很浪费时间的事情。
+Builds run on GitHub Actions (`.github/workflows/hypertweaks_build.yml`, branch `hypertweaks`, JDK 25): hook-key list check, feature registry tests, then `./gradlew :app:assembleRelease`. A local build will not work: upstream's dependencies (`fan.miuix:*`) are on GitHub Packages and only the workflow's token can read them.
 
-HyperCeiler 已停止维护 Android 11-13 的 MIUI ROM 和 Android 13/14 的 HyperOS 1.0/2.0 ROM。
+## Credit
 
-> Android 11-12 的 MIUI ROM 请使用[此版本](https://github.com/ReChronoRain/Cemiuiler/releases/tag/1.3.130)。
->
-> Android 13 的 MIUI ROM 和 HyperOS 1.0 ROM 请使用[此版本](https://github.com/Xposed-Modules-Repo/com.sevtinge.hyperceiler/releases/download/3866-2.5.156_20250118/HyperCeiler_2.5.156_20250118_3866_release_miui.apk)。
->
-> Android 14 的 HyperOS 1.0/2.0 已归档，从 2.6.162 版本开始将移除对 Android 14 的支持。
+HyperTweaks exists because of [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) by ReChronoRain and its contributors (see the [contributors list](https://github.com/ReChronoRain/HyperCeiler/graphs/contributors)). Please report upstream problems there and support them, not here. The launcher gesture work uses code from HyperLauncher with its author's permission.
 
-## 项目规划
+## License
 
-Xiaomi HyperOS 3 or 4 将是本项目的一个终点，就目前来说，小米官方有选择性的根据 Xposed 的功能调整了自己的（反人类）功能，模块的功能也随着系统的更新在逐渐减少。
-
-也是一步步看着澎湃从没 Root 不能用到变得差不多能用的样子（小米平板除外）
-
-未来本模块会深度适配 HyperOS 3.0 及以上版本（但不保证功能上都能用），HyperOS 2 会在后续维护中归档（因为变化差距大）
-
-## 作用域包含的应用
-
-<details>
-    <summary>点击展开折叠的内容</summary>
-
-| 应用名                | 包名                                 |
-|:-------------------|:-----------------------------------|
-| 系统框架               | system                             |
-| 系统界面               | com.android.systemui               |
-| 系统桌面               | com.miui.home                      |
-| 系统更新               | com.android.updater                |
-| Joyose             | com.xiaomi.joyose                  |
-| 小米设置               | com.xiaomi.misettings              |
-| 安全服务 (手机管家、平板管家)   | com.miui.securitycenter            |
-| 壁纸                 | com.miui.miwallpaper               |
-| 传送门                | com.miui.contentextension          |
-| 弹幕通知               | com.xiaomi.barrage                 |
-| 电话                 | com.android.incallui               |
-| 电话服务               | com.android.phone                  |
-| 电量与性能              | com.miui.powerkeeper               |
-| 短信                 | com.android.mms                    |
-| 截屏                 | com.miui.screenshot                |
-| 日历                 | com.android.calendar               |
-| 笔记                 | com.miui.notes                     |
-| 浏览器                | com.android.browser                |
-| 鲁班（MTB）            | com.xiaomi.mtb                     |
-| 屏幕录制               | com.miui.screenrecorder            |
-| 权限管理服务             | com.lbe.security.miui              |
-| 设置                 | com.android.settings               |
-| 搜狗输入法小米版           | com.sohu.inputmethod.sogou.xiaomi  |
-| 天气                 | com.miui.weather2                  |
-| 互联互通服务 (投屏)        | com.milink.service                 |
-| 外部存储设备             | com.android.externalstorage        |
-| 息屏与锁屏编辑 (万象息屏)     | com.miui.aod                       |
-| 文件管理               | com.android.fileexplorer           |
-| 系统服务组件             | com.miui.securityadd               |
-| 下载管理               | com.android.providers.downloads.ui |
-| 下载管理程序             | com.android.providers.downloads    |
-| 相册                 | com.miui.gallery                   |
-| 小米创作               | com.miui.creation                  |
-| 小米互传               | com.miui.mishare.connectivity      |
-| 小米相册-编辑            | com.miui.mediaeditor               |
-| 小米云服务              | com.miui.cloudservice              |
-| 小米智能卡              | com.miui.tsmclient                 |
-| 小米钱包                | com.mipay.wallet                   |
-| 讯飞输入法小米版           | com.iflytek.inputmethod.miui       |
-| 应用包管理组件            | com.miui.packageinstaller          |
-| 应用商店               | com.xiaomi.market                  |
-| 智能助理               | com.miui.personalassistant         |
-| 主题商店 (主题壁纸、壁纸与个性化) | com.android.thememanager           |
-| 系统安全组件             | com.miui.guardprovider             |
-| 相机                 | com.android.camera                 |
-| 小爱翻译               | com.xiaomi.aiasst.vision           |
-| 小米澎湃 AI 引擎         | com.xiaomi.aicr                    |
-| 小爱视觉               | com.xiaomi.scanner                 |
-| NFC 服务             | com.android.nfc                    |
-| 音质音效               | com.miui.misound                   |
-| 备份                 | com.miui.backup                    |
-| 小米换机               | com.miui.huanji                    |
-| MiTrustService     | com.xiaomi.trustservice            |
-| HTML 查看器           | com.android.htmlviewer             |
-| 通话管理               | com.android.server.telecom         |
-| 万能遥控               | com.duokan.phone.remotecontroller  |
-| Analytics          | com.miui.analytics                 |
-| 小米社区               | com.xiaomi.vipaccount              |
-| 语音唤醒               | com.miui.voicetrigger              |
-| 录音机                | com.android.soundrecorder          |
-| LPA                | com.miui.euicc                     |
-| 小米SIM卡激活服务         | com.xiaomi.simactivate.service     |
-| 跨屏协同服务             | com.xiaomi.mirror                  |
-
-</details>
-
-> 与 LSPosed 中推荐的作用域相同
-
-## 交流 & 反馈群组
-
-加入我们所创建的群组以反馈问题或是了解最新情况。
-
-[![badge_trguild]][trguild_url]
-[![badge_tcguild]][tcguild_url]
-[![badge_telegram]][telegram_url]
-
-## 为 HyperCeiler 贡献翻译
-
-我们使用了 Hosted Weblate 进行项目翻译同步，您可以在[这里](https://hosted.weblate.org/engage/hyperceiler/)为 HyperCeiler 项目贡献翻译。
-
-<a href="https://hosted.weblate.org/engage/hyperceiler/">
-<img src="https://hosted.weblate.org/widget/hyperceiler/multi-auto.svg" alt="翻译状态" />
-</a>
-
-> 注：当新语言翻译进度大于或等于 85% 时，将会进入合并流程，如果已添加的语言，翻译进度小于或等于源文本的 30%，将会暂时被移除，直到重新满足翻译进度大于或等于 85%。
-
-## 感谢
-
-> HyperCeiler 使用了以下开源项目的部分或全部内容，感谢这些项目的开发者提供的大力支持（排名顺序不分先后）。
-
-- [「Accompanist」 by Android Open Source Project, Google Inc.](https://google.github.io/accompanist)
-- [「Android」 by Android Open Source Project, Google Inc.](https://source.android.google.cn/license)
-- [「AndroidHiddenApiBypass」 by LSPosed](https://github.com/LSPosed/AndroidHiddenApiBypass)
-- [「AndroidX」 by Android Open Source Project, Google Inc.](https://github.com/androidx/androidx)
-- [「AutoSEffSwitch」 by HChenX](https://github.com/HChenX/AutoSEffSwitch)
-- [「AntiAntiDefraud」 by MinaMichita](https://github.com/MinaMichita/AntiAntiDefraud)
-- [「AutoNFC」 by GSWXXN](https://github.com/GSWXXN/AutoNFC)
-- [「BypassSignCheck」 by Weverses](https://github.com/Weverses/BypassSignCheck)
-- [「CorePatch」 by LSPosed](https://github.com/LSPosed/CorePatch)
-- [「CustoMIUIzer」 by MonwF](https://github.com/MonwF/customiuizer)
-- [「CustoMIUIzerMod」 by liyafe1997](https://github.com/liyafe1997/CustoMIUIzerMod)
-- [「ClipboardList」 by HChenX](https://github.com/HChenX/ClipboardList)
-- [「DexKit」 by LuckyPray](https://github.com/LuckyPray/DexKit)
-- [「Disable app link verify」 by tehcneko](https://github.com/Xposed-Modules-Repo/io.github.tehcneko.applinkverify)
-- [「DisableFlagSecure」 by LSPosed](https://github.com/LSPosed/DisableFlagSecure)
-- [「DisableLogRequest」 by QueallyTech](https://github.com/QueallyTech/DisableLogRequest)
-- [「EzXHelper」 by KyuubiRan](https://github.com/KyuubiRan/EzXHelper)
-- [「EzHookTool」 by lingqiqi5211](https://github.com/lingqiqi5211/EzHookTool)
-- [「FixMiuiMediaControlPanel」 by qqlittleice](https://github.com/qqlittleice/FixMiuiMediaControlPanel)
-- [「FocusNotifLyric」 by wuyou-123](https://github.com/wuyou-123/FocusNotifLyric)
-- [「ForegroundPin」 by HChenX](https://github.com/HChenX/ForegroundPin)
-- [「FuckNFC」 by xiaowine](https://github.com/xiaowine/FuckNFC)
-- [「Gson」 by Android Open Source Project, Google Inc.](https://github.com/google/gson)
-- [「XiaomiHelper」 by HowieHChen](https://github.com/HowieHChen/XiaomiHelper)
-- [「HideMiuiClipboardDialog」 by zerorooot](https://github.com/zerorooot/HideMiuiClipboardDialog)
-- [「HyperFocusApi」 by ghhccghk](https://github.com/ghhccghk/HyperFocusApi)
-- [「HyperSmartCharge」 by buffcow](https://github.com/buffcow/HyperSmartCharge)
-- [「HyperStar」 by YunZiA](https://github.com/YunZiA/HyperStar)
-- [「Kotlin」 by JetBrains](https://github.com/JetBrains/kotlin)
-- [「MaxFreeForm」 by YifePlayte](https://github.com/YifePlayte/MaxFreeForm)
-- [「MediaControlOpt」 by YuKongA](https://github.com/YuKongA/MediaControlOpt)
-- [「MiuiFeature」 by MoralNorm](https://github.com/moralnorm/miui_feature)
-- [「MiuiHomeR」 by qqlittleice](https://github.com/qqlittleice/MiuiHome_R)
-- [「MIUI IME Unlock」 by RC1844](https://github.com/RC1844/MIUI_IME_Unlock)
-- [「MIUIQOL」 by chsbuffer](https://github.com/chsbuffer/MIUIQOL)
-- [「MiuiXXL」 by Wine-Network](https://github.com/Wine-Network/Miui_XXL)
-- [「HyperOSXXL」 by YuKongA](https://github.com/YuKongA/HyperOS_XXL)
-- [「MIUI 通知修复」 by tehcneko](https://github.com/Xposed-Modules-Repo/io.github.tehcneko.miuinotificationfix)
-- [「ModemPro」 by Weverse](https://github.com/Weverses/ModemPro)
-- [「NoStorageRestrict」 by DanGLES3](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict)
-- [「PortalHook」 by Haocen2004](https://github.com/Haocen2004/PortalHook)
-- [「PinningApp」 by HChenX](https://github.com/HChenX/PinningApp)
-- [「RemoveMiuiSystemSelfProtection」 by gfbjngjibn](https://github.com/gfbjngjibn/RemoveMiuiSystemSelfProtection)
-- [「SettingsDontThroughTheList」 by weixiansen574](https://github.com/weixiansen574/settingsdontthroughthelist)
-- [「StarVoyager」 by hosizoraru](https://github.com/hosizoraru/StarVoyager)
-- [「SuperLyric」 by HChenX](https://github.com/HChenX/SuperLyric)
-- [「WINI」 by ouhoukyo](https://github.com/ouhoukyo/WINI)
-- [「WOMMO」 by YifePlayte](https://github.com/YifePlayte/WOMMO)
-- [「Woobox For MIUI」 by hosizoraru](https://github.com/hosizoraru/WooBoxForMIUI)
-- [「Woobox For MIUI」 by Simplicity-Team](https://github.com/Simplicity-Team/WooBoxForMIUI)
-- [「Xposed」 by rovo89, Tungstwenty](https://github.com/rovo89/XposedBridge)
-- [「XposedBridge」 by rovo89](https://github.com/rovo89/XposedBridge)
-- [「.xlDownload」 by Kr328](https://github.com/Kr328/.xlDownload)
-
-[trguild_url]: https://t.me/cemiuiler_release
-
-[badge_trguild]: https://img.shields.io/badge/TG-频道-4991D3?style=for-the-badge&logo=telegram
-
-[tcguild_url]: https://t.me/cemiuiler_canary
-
-[badge_tcguild]: https://img.shields.io/badge/TGCI-频道-4991D3?style=for-the-badge&logo=telegram
-
-[telegram_url]: https://t.me/cemiuiler
-
-[badge_telegram]: https://img.shields.io/badge/dynamic/json?style=for-the-badge&color=2CA5E0&label=Telegram&logo=telegram&query=%24.data.totalSubs&url=https%3A%2F%2Fapi.spencerwoo.com%2Fsubstats%2F%3Fsource%3Dtelegram%26queryKey%3Dcemiuiler
+GNU AGPL-3.0, as upstream. See [LICENSE](LICENSE), [MIT_License.md](MIT_License.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Source for this fork is in this repository.
