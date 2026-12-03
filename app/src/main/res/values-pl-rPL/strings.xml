@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s awarii(rie)</string>
     <string name="notification_content_message">Kliknij, aby wyświetlić szczegóły</string>
     <string name="notification_view">Wyświetl</string>
-    <string name="tip_default">Rada: Oto domyślna rada. Jeśli to widzisz, oznacza to, że wystąpił problem z HyperTweaksem. Prosimy o terminowe i skuteczne zgłoszenie tego deweloperowi.</string>
     <string name="headtip_warn_not_offical_rom">Źródło ROM-u, którego używasz, może nie być oficjalnym ROM-em Xiaomi, a niektóre funkcje mogą nie działać. Skontaktuj się ze swoim dostawcą, aby uzyskać więcej informacji.</string>
     <string name="headtip_warn_unsupport_xposed">Obecnie uzywany framework Xposed moze powodowac nieprawidlowe dzialanie niektorych funkcji. Jesli napotkasz takie problemy, sprobuj uzyc innej wersji frameworka Xposed i sprawdz, czy problem nadal wystepuje.</string>
     <string name="headtip_warn_unsupport_sysver">Obecne urządzenie działa na wersji systemu, która nie jest (w pełni) dostosowana, co może powodować nieprawidłowości w funkcjonalności HyperTweaks.</string>

@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s đã bị văng nhiều lần</string>
     <string name="notification_content_message">Nhấp để xem chi tiết</string>
     <string name="notification_view">Xem</string>
-    <string name="tip_default">Mẹo: Đây là mẹo mặc định. Nếu bạn có thể nhìn thấy tôi, điều đó có nghĩa là có vấn đề với HyperTweaks. Vui lòng báo cáo cho nhà phát triển kịp thời và hiệu quả.</string>
     <string name="headtip_warn_not_offical_rom">Nguồn ROM bạn đang sử dụng có thể không phải là ROM chính thức của Xiaomi và một số tính năng có thể không hoạt động. Vui lòng liên hệ với nhà cung cấp của bạn để biết thêm chi tiết.</string>
     <string name="headtip_warn_unsupport_xposed">1$s đang sử dụng API Xposed %2$d, nhưng HyperTweaks yêu cầu API %3$d trở lên. Các tính năng của mô-đun đã bị tắt. Nhấn để xem chi tiết.</string>
     <string name="headtip_warn_unsupport_sysver">Thiết bị hiện tại đang chạy trên phiên bản hệ thống chưa được điều chỉnh (hoàn toàn), điều này có thể dẫn đến những bất thường trong chức năng của HyperTweaks.</string>

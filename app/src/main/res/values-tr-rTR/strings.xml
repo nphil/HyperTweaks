@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s birçok kez çöktü</string>
     <string name="notification_content_message">Ayrıntıları görmek için tıklayın</string>
     <string name="notification_view">Gör</string>
-    <string name="tip_default">İpucu: İşte ipucu. Beni görebiliyorsanız, HyperTweaks ile ilgili bir sorun var demektir. Lütfen bunu zamanında ve etkili bir şekilde geliştiriciye bildirin.</string>
     <string name="headtip_warn_not_offical_rom">Şu anki kullandığınız ROM\'un kaynağı resmi Xiaomi ROM\'u olmayabilir, ve bazı özellikler çalışmayabilir. Lütfen detaylı bilgi için tedarikçiniz ile iletişime geçin.</string>
     <string name="headtip_warn_unsupport_xposed">Su anda kullandiginiz Xposed cercevesi bazi ozelliklerin duzgun calismamasina neden olabilir. Bu sorunlarla karsilasirsaniz, farkli bir Xposed surumu deneyin ve sorunun devam edip etmedigini kontrol edin.</string>
     <string name="headtip_warn_unsupport_sysver">Mevcut cihaz, HyperTweaks islevlerinde sorunlara neden olabilecek, tam olarak uyarlanmis olmayan bir sistem surumunde calisiyor.</string>

@@ -44,7 +44,6 @@
     <string name="delete_all_dexkit_cache_success">Pomyślnie wyczyszczono pamięć podręczną DexKit</string>
     <string name="set_homepage_entrance">Ustaw wpis strony głównej</string>
     <string name="set_homepage_entrance_about">Uwaga: Zmiana tego ustawienia jedynie ukrywa widoczność funkcji na stronie głównej, a funkcje, które zostały włączone, nie zostaną wyłączone!\nUkrycie funkcji na stronie głównej wejdzie w życie natychmiast, a aplikacja będzie musiała zostać ponownie uruchomiona, aby ponownie się pojawiła.</string>
-    <string name="help_cant_see_apps_guide">Nie możesz znaleźć funkcji aplikacji?</string>
     <string name="help_cant_see_apps_title">Nie możesz znaleźć funkcji aplikacji na stronie głównej?</string>
     <string name="help_cant_see_apps_desc">Aby zachować prostotę i funkcjonalność strony głównej, ukryliśmy dostęp do następujących typów funkcji aplikacji:\n\n • Funkcje aktualnie wyłączone lub ukryte\n • Funkcje niedostępne na Twoim urządzeniu\n • Funkcje niekompatybilne z obecną wersją systemu lub aplikacji\n • Funkcje niedostępne w określonym zakresie\n\nSpróbuj rozwiązać problem na podstawie powyższych informacji, zrestartuj HyperTweaks i spróbuj ponownie. Jeśli nadal nie możesz znaleźć funkcji aplikacji, może to być błąd. Prosimy o terminową i dokładną informację zwrotną.\n\nAktualnie ukryte funkcje:</string>
     <string name="help_cant_see_apps_uninstall">Odinstalowane aplikacje:\n</string>

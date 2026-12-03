@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s bloqueos múltiples</string>
     <string name="notification_content_message">Haga clic para ver los detalles</string>
     <string name="notification_view">Ver</string>
-    <string name="tip_default">Consejo: Aquí está el consejo predeterminado. Si puede verlo, significa que hay un problema con HyperTweaks, por favor envíelo al desarrollador a tiempo de manera efectiva.</string>
     <string name="headtip_warn_not_offical_rom">La fuente de ROM puede no ser oficial de Xiaomi, pero tal vez algunas funciones no funcionen. Póngase en contacto con el proveedor de ROM para obtener más información.</string>
     <string name="headtip_warn_unsupport_xposed">El framework Xposed que estas usando actualmente puede provocar que algunas funciones no funcionen correctamente. Si te ocurre, prueba otra version del framework Xposed y comprueba si el problema persiste.</string>
     <string name="headtip_warn_unsupport_sysver">El dispositivo actual se está ejecutando en una versión del sistema que no está (completamente) adaptada, lo que puede resultar en anomalías en la funcionalidad de HyperTweaks.</string>

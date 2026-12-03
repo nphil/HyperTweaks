@@ -90,7 +90,6 @@
     <string name="notification_title_message_emergency_crash">%s has crashed multiple times</string>
     <string name="notification_content_message">Click to view details</string>
     <string name="notification_view">View</string>
-    <string name="tip_default">Tip: Here is the default tip. If you can see me, it means that there\'s a problem with HyperTweaks. Please report it to the developer in a timely and effective manner.</string>
     <string name="headtip_warn_not_offical_rom">The source of the ROM you\'re using may not be an official Xiaomi ROM, and some features may not work. Please contact your supplier for more details.</string>
     <string name="headtip_warn_unsupport_xposed">%1$s is using Xposed API %2$d, but HyperTweaks requires API %3$d or later. Module features have been disabled. Tap to view details.</string>
     <string name="headtip_warn_framework_service_error">HyperTweaks couldn\'t read the current framework information from XposedService. Module features have been disabled for safety. Tap to view details.</string>

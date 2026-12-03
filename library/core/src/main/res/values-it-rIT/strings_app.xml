@@ -38,7 +38,6 @@
     <string name="hyperceiler_notice">Scorri verso il basso la barra di stato per visualizzare le scorciatoie e le notifiche di sistema</string>
     <string name="set_homepage_entrance">Imposta la voce della home page</string>
     <string name="set_homepage_entrance_about">Nota:\nQuesta impostazione è solo l\'impostazione della visibilità della voce della home page e le funzioni che sono state attivate non verranno disattivate!\nLa chiusura del portale avrà effetto in tempo reale e l\'applicazione dovrà essere riavviata per riapparire.</string>
-    <string name="help_cant_see_apps_guide">Non riesci a trovare le funzionalità dell\'app?</string>
     <string name="help_cant_see_apps_title">Non riesci a trovare le funzionalità dell\'app nella home page?</string>
     <string name="help_cant_see_apps_desc">Per mantenere la semplicità e l\'usabilità della home page, abbiamo nascosto l\'accesso ai seguenti tipi di funzionalità dell\'app:\n\n - Quelle attualmente disabilitate o nascoste\n - Quelle app che non sono state trovate nel tuo dispositivo\n - Quelle incompatibili con il sistema attuale o la versione dell\'app\n\nRisolvi il problema in base alle informazioni di cui sopra, riavvia HyperTweaks e riprova. Se ancora non riesci a trovare la funzionalità dell\'app, potrebbe trattarsi di un bug. Forniscici un feedback tempestivo ed efficace.\n\nFunzionalità delle app attualmente nascoste:</string>
     <string name="help_cant_see_apps_uninstall">App disinstallate:\n</string>

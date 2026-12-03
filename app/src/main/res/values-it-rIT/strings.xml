@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s si e arrestata piu volte</string>
     <string name="notification_content_message">Tocca per vedere i dettagli</string>
     <string name="notification_view">Visualizza</string>
-    <string name="tip_default">Suggerimento: ecco il suggerimento predefinito. Se riesci a vedermi significa che c\'è un problema con HyperTweaks, segnalalo allo sviluppatore in modo tempestivo ed efficace.</string>
     <string name="headtip_warn_not_offical_rom">La fonte della ROM che stai utilizzando potrebbe non essere ufficiale di Xiaomi e alcune funzioni potrebbero non funzionare, contatta il provider che stai utilizzando per i dettagli.</string>
     <string name="headtip_warn_unsupport_xposed">Il framework Xposed che stai utilizzando potrebbe causare malfunzionamenti di alcune funzioni. Se riscontri questi problemi, prova a usare una versione diversa del framework Xposed e verifica se il problema persiste.</string>
     <string name="headtip_warn_unsupport_sysver">Il dispositivo attuale esegue una versione di sistema non completamente adattata, il che puo causare anomalie nelle funzioni di HyperTweaks.</string>

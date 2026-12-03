@@ -44,7 +44,6 @@
     <string name="delete_all_dexkit_cache_desc">¿Está seguro de que quiere borrar toda la caché de DexKit?</string>
     <string name="delete_all_dexkit_cache_success">Se ha limpiado correctamente toda la caché de DexKit</string>
     <string name="set_homepage_entrance">Configurar entrada de la página de inicio</string>
-    <string name="help_cant_see_apps_guide">¿No encuentras las características de la aplicación?</string>
     <string name="help_cant_see_apps_title">¿No puedes encontrar las funciones de la aplicación en la página de inicio?</string>
     <string name="help_cant_see_apps_uninstall">Aplicaciones desinstaladas:\n</string>
     <string name="help_cant_see_apps_disable">Aplicaciones deshabilitadas u ocultas:\n</string>

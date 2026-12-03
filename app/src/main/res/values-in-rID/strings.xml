@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s telah beberapa kali mogok</string>
     <string name="notification_content_message">Ketuk untuk melihat detail</string>
     <string name="notification_view">Lihat</string>
-    <string name="tip_default">Tip: Ini tip default. Jika Anda dapat melihat saya, berarti ada masalah dengan HyperTweaks, harap laporkan kepada pengembang secara tepat waktu dan sopan.</string>
     <string name="headtip_warn_not_offical_rom">Sumber ROM yang Anda gunakan mungkin tidak resmi dari Xiaomi, dan beberapa fungsi mungkin tidak berfungsi, silakan hubungi penyedia yang Anda gunakan untuk detailnya.</string>
     <string name="headtip_warn_unsupport_xposed">Framework Xposed yang sedang Anda gunakan dapat menyebabkan beberapa fitur tidak berfungsi dengan baik. Jika Anda mengalami masalah ini, coba gunakan versi framework Xposed yang lain dan periksa apakah masalahnya masih terjadi.</string>
     <string name="headtip_warn_unsupport_sysver">Perangkat saat ini berjalan pada versi sistem yang belum sepenuhnya didukung, sehingga dapat menyebabkan anomali pada fungsi HyperTweaks.</string>

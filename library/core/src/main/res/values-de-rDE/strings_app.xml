@@ -44,7 +44,6 @@
     <string name="delete_all_dexkit_cache_success">DexKit-Cache erfolgreich gelöscht</string>
     <string name="set_homepage_entrance">Startseiten-Eintrag einrichten</string>
     <string name="set_homepage_entrance_about">Hinweis: Das Ändern dieser Einstellung verbirgt nur die Sichtbarkeit der Funktion auf der Startseite, bereits aktivierte Funktionen werden nicht deaktiviert!\nDas Verbergen der Funktion auf der Startseite wird sofort wirksam, die App muss neu gestartet werden, damit sie wieder erscheint.</string>
-    <string name="help_cant_see_apps_guide">Findest du die App-Funktionen nicht?</string>
     <string name="help_cant_see_apps_title">Findest du die App-Funktionen auf der Startseite nicht?</string>
     <string name="help_cant_see_apps_desc">Um die Einfachheit und Benutzerfreundlichkeit der Startseite zu erhalten, haben wir den Zugang zu den folgenden Arten von App-Funktionen verborgen:\n\n • Derzeit deaktivierte oder versteckte\n • Nicht auf deinem Gerät gefundene\n • Nicht kompatibel mit der aktuellen Version des Systems oder der App\n • Nicht als Geltungsbereich ausgewählt\n\nBitte behebe das Problem basierend auf den obigen Informationen, starte HyperTweaks neu und versuche es erneut. Wenn du die App-Funktionen immer noch nicht finden kannst, könnte es sich um einen Fehler handeln. Bitte gib uns zeitnah und effektiv Feedback.\n\nDerzeit versteckte App-Funktionen:</string>
     <string name="help_cant_see_apps_uninstall">Deinstallierte Apps:\n</string>

@@ -84,7 +84,6 @@
     <string name="notification_title_message_emergency_crash">%s تعطل عدة مرات</string>
     <string name="notification_content_message">انقر هنا لعرض التفاصيل</string>
     <string name="notification_view">عرض</string>
-    <string name="tip_default">نصيحة: هذه هي النصيحة الافتراضية. إذا كنت ترى هذه الرسالة، فهذا يعني أن هناك مشكلة في HyperTweaks. يرجى إبلاغ المطوّر بها في الوقت المناسب وبطريقة فعّالة.</string>
     <string name="headtip_warn_not_offical_rom">قد لا يكون مصدر الروم الذي تستخدمه إصدارًا رسميًا من شاومي، وقد لا تعمل بعض الميزات. يُرجى التواصل مع المورّد الخاص بك للحصول على مزيد من التفاصيل.</string>
     <string name="headtip_warn_unsupport_xposed">إصدار Lsposed الذي تستخدمه حاليا يمكن ان يسبب عطل في المميزات، إذا واجهتك أي من تلك المشاكل، جرب استخدم اصدار اخر من Lsposed.</string>
     <string name="headtip_warn_unsupport_sysver">الجهاز الحالي يعمل على إصدار نظام غير متوافق (تمامًا)، مما قد يؤدي إلى ظهور أخطاء في وظائف HyperTweaks.</string>

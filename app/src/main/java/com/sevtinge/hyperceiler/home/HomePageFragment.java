@@ -36,7 +36,6 @@ import com.sevtinge.hyperceiler.home.banner.BannerCallback;
 import com.sevtinge.hyperceiler.home.banner.HomePageBannerManager;
 import com.sevtinge.hyperceiler.home.base.BasePreferenceFragment;
 import com.sevtinge.hyperceiler.home.order.OnCompleteCallBack;
-import com.sevtinge.hyperceiler.home.tips.HomePageTipHelper;
 import com.sevtinge.hyperceiler.home.utils.HeaderManager;
 import com.sevtinge.hyperceiler.home.utils.IntentUtils;
 import com.sevtinge.hyperceiler.home.utils.SearchHistorySPUtils;
@@ -64,7 +63,6 @@ import fan.view.SearchActionMode;
 public class HomePageFragment extends BasePreferenceFragment implements OnCompleteCallBack {
 
     private static final String TAG = "HomePageFragment";
-    private static final long TIP_AUTO_REFRESH_INTERVAL_MS = 30_000L;
 
     public static int getHomeHeadersResourceId() {
         return R.xml.settings_header;
@@ -105,25 +103,6 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
 
     private SearchHistorySPUtils mSearchHistorySPUtils;
     private HandlerThread mSearchThread;
-    private boolean mIsTipsAutoRefreshActive;
-
-    private final Handler mTipsHandler = new Handler(Looper.getMainLooper());
-    private final Runnable mTipsAutoTask = new Runnable() {
-        @Override
-        public void run() {
-            if (!mIsTipsAutoRefreshActive) {
-                return;
-            }
-            try {
-                Context context = getSafeContext();
-                if (context != null) {
-                    HomePageTipHelper.refreshCurrentTip(context);
-                }
-            } finally {
-                scheduleNextTipRefresh();
-            }
-        }
-    };
 
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private final Runnable mRefreshHeaderTask = this::refreshHeader;
@@ -290,13 +269,11 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         if (HomePageBannerManager.needsRefresh()) {
             scheduleHeaderRefresh();
         }
-        startTipAutoRefresh();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        stopTipAutoRefresh();
     }
 
     @Override
@@ -479,23 +456,6 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
             mListView.post(mRefreshHeaderTask);
         } else {
             mMainHandler.post(mRefreshHeaderTask);
-        }
-    }
-
-    private void startTipAutoRefresh() {
-        mIsTipsAutoRefreshActive = true;
-        scheduleNextTipRefresh();
-    }
-
-    private void stopTipAutoRefresh() {
-        mIsTipsAutoRefreshActive = false;
-        mTipsHandler.removeCallbacks(mTipsAutoTask);
-    }
-
-    private void scheduleNextTipRefresh() {
-        mTipsHandler.removeCallbacks(mTipsAutoTask);
-        if (mIsTipsAutoRefreshActive) {
-            mTipsHandler.postDelayed(mTipsAutoTask, TIP_AUTO_REFRESH_INTERVAL_MS);
         }
     }
 
@@ -708,8 +668,6 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
     public void onDestroyView() {
         super.onDestroyView();
         HomePageBannerManager.setRefreshCallback(null);
-        stopTipAutoRefresh();
-        mTipsHandler.removeCallbacksAndMessages(null);
         mMainHandler.removeCallbacks(mRefreshHeaderTask);
         if (mListView != null) {
             mListView.removeCallbacks(mRefreshHeaderTask);

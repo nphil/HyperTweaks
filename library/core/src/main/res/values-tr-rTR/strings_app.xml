@@ -48,7 +48,6 @@
     <string name="delete_all_dexkit_cache_success">Tüm DexKit önbelleği silindi</string>
     <string name="set_homepage_entrance">Ana sayfa girişini ayarla</string>
     <string name="set_homepage_entrance_about">Not: Bu ayarın değiştirilmesi yalnızca özelliğin ana sayfadaki görünürlüğünü gizler ve açık olan özellikler kapatılmaz.\nÖzelliğin ana sayfada gizlenmesi hemen etkili olur ve yeniden görünmesi için uygulamanın yeniden başlatılması gerekir.</string>
-    <string name="help_cant_see_apps_guide">Uygulama özelliklerini bulamıyor musunuz?</string>
     <string name="help_cant_see_apps_title">Ana ekranda uygulama özelliklerini bulamıyor musunuz?</string>
     <string name="help_cant_see_apps_desc">Ana sayfanın sadeliğini ve işlevselliğini korumak için, aşağıdaki uygulama özelliklerine erişimi gizledik:\n\n - Şu anda devre dışı veya gizli olanlar\n - Cihazınızda bulunmayanlar\n - Sistemin veya uygulamanın geçerli sürümüyle uyumlu olmayanlar\n - Kapsamlı olarak seçilmemiş olanlar\n\nLütfen yukarıdaki bilgilere göre sorun giderin, HyperTweaks\'ı yeniden başlatın ve tekrar deneyin. Uygulama özelliklerini hala bulamıyorsanız, bu bir hata yada böcek olabilir. Lütfen bize zamanında ve etkili geri bildirim sağlayın.\n\nŞu anda gizli uygulama özellikleri:</string>
     <string name="help_cant_see_apps_uninstall">Kaldırılmış uygulamalar:\n</string>
