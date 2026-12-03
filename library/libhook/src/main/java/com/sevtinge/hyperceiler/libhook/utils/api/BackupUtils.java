@@ -41,7 +41,9 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -49,6 +51,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class BackupUtils {
     public static final int CREATE_DOCUMENT_CODE = 255774;
@@ -120,8 +123,14 @@ public class BackupUtils {
     /**
      * 执行恢复：双写到物理和远程
      */
-    public static void handleReadDocument(Context context, @Nullable Uri data) throws IOException, JSONException {
-        if (data == null) return;
+    /**
+     * HYPERTWEAKS: only keys {@code accepted} lets through are written, so a restored backup cannot
+     * switch on a feature the app does not show. Everything else is returned, sorted, as skipped.
+     */
+    public static List<String> handleReadDocument(Context context, @Nullable Uri data,
+                                                  Predicate<String> accepted) throws IOException, JSONException {
+        List<String> skipped = new ArrayList<>();
+        if (data == null) return skipped;
 
         StringBuilder sb = new StringBuilder();
         try (InputStream is = context.getContentResolver().openInputStream(data);
@@ -136,6 +145,10 @@ public class BackupUtils {
         while (keys.hasNext()) {
             String key = keys.next();
             if (shouldSkipKey(key)) continue;
+            if (!accepted.test(key)) {
+                skipped.add(key);
+                continue;
+            }
 
             Object value = jsonObject.get(key);
 
@@ -159,7 +172,8 @@ public class BackupUtils {
                 }
             }
         }
-
+        Collections.sort(skipped);
+        return skipped;
     }
 
     public static void handleCreateDocument(Activity activity, @Nullable Uri data) throws IOException, JSONException {
@@ -182,49 +196,7 @@ public class BackupUtils {
         bufferedWriter.close();
     }
 
-    public static void handleReadDocument(Activity activity, @Nullable Uri data) throws IOException, JSONException {
-        if (data == null) return;
-        InputStream inputStream = activity.getContentResolver().openInputStream(data);
-        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
-        StringBuilder stringBuilder = new StringBuilder();
-        String line = bufferedReader.readLine();
-        while (line != null) {
-            stringBuilder.append(line);
-            line = bufferedReader.readLine();
-        }
-        String read = stringBuilder.toString();
-        JSONObject jsonObject = new JSONObject(read);
-        Iterator<String> keys = jsonObject.keys();
-        while (keys.hasNext()) {
-            String key = keys.next();
-            if (shouldSkipKey(key)) {
-                continue;
-            }
-            Object value = jsonObject.get(key);
-            // https://stackoverflow.com/a/78608931
-            //noinspection IfCanBeSwitch
-            if (value instanceof JSONArray jsonArray) {
-                PrefsBridge.putByApp(key, jsonArrayToStringSet(jsonArray));
-            } else if (value instanceof String) {
-                if (((String) value).contains("[") && ((String) value).contains("]")) {
-                    value = ((String) value).replace("[", "").replace("]", "").replace(" ", "");
-                    String[] array = ((String) value).split(",");
-                    List<String> list = Arrays.asList(array);
-                    Set<String> stringSet = new HashSet<>(list);
-                    PrefsBridge.putByApp(key, stringSet);
-                } else {
-                    PrefsBridge.putByApp(key, value);
-                }
-            } else if (value instanceof Boolean) {
-                PrefsBridge.putByApp(key, value);
-            } else if (value instanceof Integer) {
-                PrefsBridge.putByApp(key, value);
-            } else if (value instanceof Long) {
-                PrefsBridge.putByApp(key, value);
-            }
-        }
-        bufferedReader.close();
-    }
+    // HYPERTWEAKS: the Activity overload of handleReadDocument (same unfiltered restore) was removed.
 
     private static boolean shouldSkipKey(String key) {
         return KEY_ALLOW_HOOK.equals(key)

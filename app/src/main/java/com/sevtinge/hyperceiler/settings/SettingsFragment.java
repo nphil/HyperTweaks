@@ -37,6 +37,8 @@ import androidx.preference.Preference;
 import androidx.preference.SwitchPreference;
 
 import com.sevtinge.hyperceiler.R;
+import com.sevtinge.hyperceiler.features.FeatureVisibility;
+import com.sevtinge.hyperceiler.hypertweaks.FeatureRuntime;
 import com.sevtinge.hyperceiler.common.base.BasePreferenceFragment;
 import com.sevtinge.hyperceiler.common.log.LogLevelManager;
 import com.sevtinge.hyperceiler.common.utils.AppSettingsStore;
@@ -400,14 +402,21 @@ public class SettingsFragment extends BasePreferenceFragment
         }
     }
 
+    private String mRestoreNote = ""; // HYPERTWEAKS
+
     private void processRestore(Uri uri) {
         try {
-            BackupUtils.handleReadDocument(requireContext(), uri);
+            // HYPERTWEAKS: restore writes only the keys the registry shows; the rest is listed as skipped.
+            FeatureVisibility visibility = FeatureRuntime.get(requireContext()).visibility();
+            List<String> skippedKeys = BackupUtils.handleReadDocument(requireContext(), uri,
+                key -> visibility.stateOfKey(key) == FeatureVisibility.State.VISIBLE);
+            mRestoreNote = skippedKeys.isEmpty() ? "" : "\n\n" + getString(
+                R.string.hypertweaks_restore_skipped, skippedKeys.size(), TextUtils.join(", ", skippedKeys));
             AppSettingsStore.syncGlobalFromPrefs(requireContext());
             if (!HeaderManager.isScopeSyncEnabled()) {
                 showDialog(
                     getString(com.sevtinge.hyperceiler.core.R.string.rest_success),
-                    getString(com.sevtinge.hyperceiler.core.R.string.rest_success_message),
+                    getString(com.sevtinge.hyperceiler.core.R.string.rest_success_message) + mRestoreNote,
                     (dialog, which) -> restartApp()
                 );
                 return;
@@ -455,7 +464,7 @@ public class SettingsFragment extends BasePreferenceFragment
                 return;
             }
 
-            String restoreMessage = getString(com.sevtinge.hyperceiler.core.R.string.rest_success_message);
+            String restoreMessage = getString(com.sevtinge.hyperceiler.core.R.string.rest_success_message) + mRestoreNote;
             if (!skippedPackages.isEmpty()) {
                 restoreMessage = restoreMessage + "\n\n" + getString(
                     com.sevtinge.hyperceiler.core.R.string.rest_scope_skip_uninstalled,
