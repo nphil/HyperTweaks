@@ -61,6 +61,10 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             if (feature.isAppSurface() || state == FeatureVisibility.State.HIDDEN) {
                 continue;
             }
+            if (!runtime.hasXml(feature.screen().xml())) {
+                android.util.Log.e("HyperTweaks", "feature " + feature.id() + " skipped: preference XML not packaged: " + feature.screen().xml());
+                continue;
+            }
             Preference row = runtime.kindOf(feature) == Feature.Kind.SWITCH
                 ? switchRow(runtime, context, feature)
                 : screenRow(runtime, context, feature);

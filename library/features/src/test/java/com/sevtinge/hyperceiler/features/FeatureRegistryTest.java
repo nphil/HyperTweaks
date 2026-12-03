@@ -6,6 +6,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.File;
+import java.io.FileReader;
 import java.io.StringReader;
 import org.junit.Test;
 
@@ -95,5 +97,21 @@ public class FeatureRegistryTest {
         FeatureRegistry r = Upstream.registry();
         assertNotNull(r.byId("home_recent_corner_size"));
         assertTrue(r.features().size() > 0);
+    }
+
+    @Test
+    public void everyPreferenceXmlNamedByTheShippedRegistryExists() throws Exception {
+        File root = new File("../..").getCanonicalFile();
+        FeatureRegistry r = FeatureRegistry.parse(new FileReader(new File(root, "app/src/main/assets/hypertweaks/features.json")));
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (Feature f : r.features()) {
+            String xml = f.screen().xml();
+            if (xml == null) continue;
+            if (!new File(root, "library/core/src/main/res/xml/" + xml + ".xml").exists()
+                && !new File(root, "app/src/main/res/xml/" + xml + ".xml").exists()) {
+                missing.add(f.id() + " -> " + xml);
+            }
+        }
+        assertTrue("features name preference XML files that do not exist: " + missing, missing.isEmpty());
     }
 }

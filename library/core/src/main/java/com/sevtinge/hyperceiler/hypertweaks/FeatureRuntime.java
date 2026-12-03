@@ -95,6 +95,11 @@ public final class FeatureRuntime {
         return id;
     }
 
+    /** True when the preference XML is packaged; a section page skips a feature whose XML is missing. */
+    public boolean hasXml(String name) {
+        return name != null && appContext.getResources().getIdentifier(name, "xml", appContext.getPackageName()) != 0;
+    }
+
     public ScreenXml screenXml(String name) {
         int id = xmlResId(name);
         return screens.computeIfAbsent(id, k -> ScreenXml.parse(appContext.getResources(), k));
