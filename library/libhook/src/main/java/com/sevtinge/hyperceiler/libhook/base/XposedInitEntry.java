@@ -18,7 +18,10 @@
  */
 package com.sevtinge.hyperceiler.libhook.base;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
 import android.text.TextUtils;
@@ -30,6 +33,7 @@ import com.sevtinge.hyperceiler.common.log.LogStatusManager;
 import com.sevtinge.hyperceiler.common.log.ModuleLog;
 import com.sevtinge.hyperceiler.common.log.XposedLog;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.features.BootGuard;
 import com.sevtinge.hyperceiler.libhook.app.CorePatch.CorePatch;
 import com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.sevtinge.hyperceiler.libhook.rules.home.other.NativeHomeHooksOS4;
@@ -40,6 +44,7 @@ import com.sevtinge.hyperceiler.libhook.utils.api.ContextUtils;
 import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper;
 import com.sevtinge.hyperceiler.libhook.utils.api.ThreadPoolManager;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -90,9 +95,72 @@ public class XposedInitEntry extends XposedModule {
     @Nullable
     private volatile PackageTarget mTarget;
 
+    /** HYPERTWEAKS: non-null when this process must load nothing (boot-loop guard). */
+    @Nullable
+    private volatile String blockReason;
+
     @Override
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
+        // HYPERTWEAKS: the boot-loop guard is the first thing the module does in system_server.
+        if (bootGuardBlocks(param.getProcessName())) return;
         initModule(param);
+    }
+
+    private static boolean isSystemProcess(@Nullable String name) {
+        return BaseLoad.SYSTEM_SERVER.equals(name) || "system_server".equals(name);
+    }
+
+    /**
+     * Counts this system_server start. Returns true when the guard has tripped or cannot do its job
+     * (the counter is not writable): then nothing at all is loaded in this process.
+     */
+    private boolean bootGuardBlocks(@Nullable String process) {
+        if (!isSystemProcess(process)) return false;
+        BootGuard guard = new BootGuard(Path.of(BootGuard.DIR));
+        try {
+            if (guard.onStart() == BootGuard.Outcome.LOAD) {
+                watchBootCompleted(guard);
+                return false;
+            }
+            blockReason = "guard";
+        } catch (Throwable t) {
+            blockReason = "guard-error";
+        }
+        return true;
+    }
+
+    /**
+     * Clears the guard's counter once Android reports that boot finished. The broadcast is sent
+     * after every system_server start, which is exactly the event the counter counts.
+     */
+    private static void watchBootCompleted(BootGuard guard) {
+        Thread waiter = new Thread(() -> {
+            try {
+                Context context = ContextUtils.getContextNoError(ContextUtils.FlAG_ONLY_ANDROID);
+                while (context == null) {
+                    Thread.sleep(250);
+                    context = ContextUtils.getContextNoError(ContextUtils.FlAG_ONLY_ANDROID);
+                }
+                context.registerReceiver(new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context c, Intent intent) {
+                        Thread reset = new Thread(() -> {
+                            try {
+                                guard.bootCompleted();
+                            } catch (Throwable ignored) {
+                                // Counter stays; worst case the guard trips one boot early.
+                            }
+                        }, "hypertweaks-bootguard");
+                        reset.setDaemon(true);
+                        reset.start();
+                    }
+                }, new IntentFilter(Intent.ACTION_BOOT_COMPLETED), Context.RECEIVER_NOT_EXPORTED);
+            } catch (Throwable ignored) {
+                // No receiver: the counter is not reset, so a few later boots will trip the guard.
+            }
+        }, "hypertweaks-bootguard-wait");
+        waiter.setDaemon(true);
+        waiter.start();
     }
 
     private void initModule(@NonNull ModuleLoadedParam param) {
@@ -129,12 +197,14 @@ public class XposedInitEntry extends XposedModule {
 
     @Override
     public void onSystemServerStarting(@NonNull SystemServerStartingParam lpparam) {
+        if (blockReason != null) return;
         mTarget = PackageTarget.ofSystemServer(lpparam);
         EzXposed.initOnSystemServerStarting(lpparam);
     }
 
     @Override
     public void onPackageReady(@NonNull PackageReadyParam lpparam) {
+        if (blockReason != null) return;
         super.onPackageReady(lpparam);
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
@@ -143,6 +213,7 @@ public class XposedInitEntry extends XposedModule {
 
     @Override
     public boolean onHotReloading(@NonNull HotReloadingParam param) {
+        if (blockReason != null) return false;
         // Reject before capture/cleanup or pausing the live config publisher. On OS4/SDK37,
         // even an identical APK's resource migration reproduced a later native resource crash.
         // Keep the old generation intact until normal process startup loads the new APK.

@@ -123,6 +123,13 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         return summary == null || summary.length() == 0 ? note : summary + "\n" + note;
     }
 
+    private void updateGuardRow(Preference row) {
+        if (!isAdded()) return;
+        row.setSummary(GuardState.isTripped()
+            ? R.string.hypertweaks_guard_summary_tripped
+            : R.string.hypertweaks_guard_summary_armed);
+    }
+
     private void buildStatus(PreferenceScreen screen, Context context) {
         FeatureRuntime runtime = FeatureRuntime.get(context);
 
@@ -137,6 +144,20 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             return true;
         });
         screen.addPreference(showUntested);
+
+        Preference guard = new Preference(context);
+        guard.setKey("hypertweaks_status_guard");
+        guard.setPersistent(false);
+        guard.setTitle(R.string.hypertweaks_guard_title);
+        guard.setSummary(R.string.hypertweaks_guard_summary_checking);
+        guard.setOnPreferenceClickListener(p -> {
+            if (GuardState.isTripped()) {
+                GuardState.rearmAsync(() -> updateGuardRow(guard));
+            }
+            return true;
+        });
+        screen.addPreference(guard);
+        GuardState.refreshAsync(() -> updateGuardRow(guard));
 
         Preference safeMode = new Preference(context);
         safeMode.setKey("hypertweaks_status_safe_mode");

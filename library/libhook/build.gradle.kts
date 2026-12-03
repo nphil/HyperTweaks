@@ -83,5 +83,7 @@ dependencies {
 
     api(projects.library.processor)
     api(projects.library.common)
+    // HYPERTWEAKS: boot guard, OS gate and hook-status logic (pure Java, JVM-tested).
+    implementation(projects.library.features)
     annotationProcessor(projects.library.processor)
 }

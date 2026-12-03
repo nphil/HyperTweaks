@@ -18,6 +18,7 @@ import android.os.SystemClock;
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.features.OsSupport;
+import com.sevtinge.hyperceiler.hypertweaks.GuardState;
 import com.sevtinge.hyperceiler.common.log.LoggerHealthChecker;
 import com.sevtinge.hyperceiler.libhook.safecrash.CrashScope;
 import com.sevtinge.hyperceiler.utils.FrameworkStatusManager;
@@ -170,6 +171,15 @@ public class HomePageBannerManager {
                 "dead_logger",
                 context.getString(com.sevtinge.hyperceiler.core.R.string.headtip_notice_dead_logger),
                 null));
+        }
+
+        // HYPERTWEAKS: boot-loop guard tripped (state is cached, no I/O here).
+        if (GuardState.isTripped()) {
+            banners.add(createWarningBanner(
+                "hypertweaks_guard",
+                context.getString(R.string.hypertweaks_guard_banner),
+                BannerCallback.ACTION_REARM_GUARD
+            ));
         }
 
         BannerBean warningBanner = createWarningBannerIfNeeded(context);

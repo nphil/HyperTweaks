@@ -16,6 +16,12 @@
     <string name="hypertweaks_show_untested_title">Show untested features</string>
     <string name="hypertweaks_show_untested_summary">Features that have not been checked on this tablet stay hidden and switched off until you turn this on. Turning it off switches them off again and remembers your choices.</string>
     <string name="hypertweaks_os_unverified">HyperTweaks has not been verified on this system version. The app stays open, but some tweaks may not work or may misbehave.</string>
+    <string name="hypertweaks_guard_banner">The tablet did not finish starting up several times in a row, so HyperTweaks switched itself off inside Android\'s core process. Tap to turn it back on.</string>
+    <string name="hypertweaks_guard_title">Startup protection</string>
+    <string name="hypertweaks_guard_summary_armed">On. Nothing is wrong.</string>
+    <string name="hypertweaks_guard_summary_tripped">Tripped: HyperTweaks is switched off inside Android\'s core process. Tap to turn it back on at the next restart.</string>
+    <string name="hypertweaks_guard_summary_checking">Checking\u2026</string>
+    <string name="hypertweaks_guard_rearmed">Startup protection is on again. HyperTweaks loads at the next restart.</string>
     <string name="hypertweaks_status_safe_mode">Safe mode</string>
     <string name="hypertweaks_status_diagnostics">Launcher diagnostics</string>
 </resources>

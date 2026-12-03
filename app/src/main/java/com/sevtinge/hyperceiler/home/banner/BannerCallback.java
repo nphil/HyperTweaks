@@ -5,11 +5,13 @@ import android.content.Intent;
 import android.net.Uri;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.Toast;
 
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.dashboard.SubSettings;
 import com.sevtinge.hyperceiler.home.helper.FrameworkWarningHelpFragment;
+import com.sevtinge.hyperceiler.hypertweaks.GuardState;
 import com.sevtinge.hyperceiler.home.safemode.SafeModeFragment;
 import com.sevtinge.hyperceiler.utils.SettingLauncherHelper;
 
@@ -20,6 +22,10 @@ public class BannerCallback implements View.OnClickListener {
         "com.sevtinge.hyperceiler.action.OPEN_SAFE_MODE_SETTINGS";
     public static final String ACTION_OPEN_FRAMEWORK_WARNING_HELP =
         "com.sevtinge.hyperceiler.action.OPEN_FRAMEWORK_WARNING_HELP";
+
+    // HYPERTWEAKS: re-arm the boot-loop guard.
+    public static final String ACTION_REARM_GUARD =
+        "net.nateshome.hypertweaks.action.REARM_GUARD";
 
     public BannerCallback() {}
 
@@ -82,6 +88,14 @@ public class BannerCallback implements View.OnClickListener {
                 SafeModeFragment.class.getName(),
                 com.sevtinge.hyperceiler.core.R.string.settings_safe_mode
             );
+            return true;
+        }
+        if (ACTION_REARM_GUARD.equals(action)) {
+            GuardState.rearmAsync(() -> {
+                HomePageBannerManager.invalidateCache();
+                HomePageBannerManager.requestRefresh();
+                Toast.makeText(context, R.string.hypertweaks_guard_rearmed, Toast.LENGTH_LONG).show();
+            });
             return true;
         }
         if (ACTION_OPEN_FRAMEWORK_WARNING_HELP.equals(action)) {

@@ -5,8 +5,10 @@ import android.content.Context;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.common.utils.shell.ShellInit;
+import com.sevtinge.hyperceiler.home.banner.HomePageBannerManager;
 import com.sevtinge.hyperceiler.home.manager.PageDecorator;
 import com.sevtinge.hyperceiler.hypertweaks.FeatureRuntime;
+import com.sevtinge.hyperceiler.hypertweaks.GuardState;
 import com.sevtinge.hyperceiler.libhook.utils.pkg.CheckModifyUtils;
 import com.sevtinge.hyperceiler.search.SearchHelper;
 import com.sevtinge.hyperceiler.ui.HomePageActivity;
@@ -63,6 +65,17 @@ public class AppTaskManager {
             public void execute() {
                 FeatureRuntime runtime = FeatureRuntime.get(context);
                 runtime.reconcileAsync(runtime.showUntested());
+            }
+        });
+
+        // HYPERTWEAKS: look for the boot-loop guard's marker (root shell, off the main thread).
+        runner.addTask(new Task("GuardCheck", true, "attachBaseContext") {
+            @Override
+            public void execute() {
+                GuardState.refreshAsync(() -> {
+                    HomePageBannerManager.invalidateCache();
+                    HomePageBannerManager.requestRefresh();
+                });
             }
         });
 
