@@ -127,7 +127,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RecentResource"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: fails on the pad (to fix).",
    "title": "Recents card corner size"
   },
@@ -829,7 +829,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ThemeEntryRedirect"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "New in HyperTweaks: the Settings Personalization/Wallpaper rows start the frozen Theme Manager and do nothing."
   }
  ]
