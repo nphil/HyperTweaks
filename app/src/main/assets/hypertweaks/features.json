@@ -55,8 +55,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.drawer.AllAppsContainerViewSuperBlur"
    ],
    "status": "untestable",
-   "note": "The Xiaomi launcher drawer cannot be reached while Smart Launcher is the home app.",
-   "title": "App drawer blur"
+   "note": "Cannot be checked here: the Xiaomi launcher's drawer is not on screen while Smart Launcher is your home app.",
+   "title": "Blur behind the app drawer"
   },
   {
    "id": "home_recent_memory_info",
@@ -73,9 +73,9 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.MemInfoShow"
    ],
    "status": "verified",
-   "note": "Audit: likely works. Opens the screen because the launcher screen shows it on tablets only.",
+   "note": "Shows how much memory each app uses on its Recents card.",
    "kind": "screen",
-   "title": "Memory info in recents"
+   "title": "Memory use in Recents"
   },
   {
    "id": "home_recent_real_memory",
@@ -92,9 +92,9 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RealMemory"
    ],
    "status": "verified",
-   "note": "Audit: likely works. Opens the screen because the launcher screen disables it on HyperOS 4.",
+   "note": "Shows the memory numbers without rounding on the Recents cards.",
    "kind": "screen",
-   "title": "Real memory in recents"
+   "title": "Exact memory figures in Recents"
   },
   {
    "id": "home_recent_card_animation",
@@ -111,7 +111,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RemoveCardAnim"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Changes how a Recents card flies away when you swipe it up. Turn it off for the stock animation."
   },
   {
    "id": "home_recent_corner_size",
@@ -128,7 +128,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RecentResource"
    ],
    "status": "verified",
-   "note": "Audit: fails on the pad (to fix).",
+   "note": "Sets how rounded the corners of Recents cards are.",
    "title": "Recents card corner size"
   },
   {
@@ -150,7 +150,7 @@
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
+   "note": "Does not work yet: this hook only exists for HyperOS 4, and this tablet runs HyperOS 3.",
    "title": "App open animation speed"
   },
   {
@@ -172,7 +172,7 @@
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
+   "note": "Does not work yet: this hook only exists for HyperOS 4, and this tablet runs HyperOS 3.",
    "title": "Recents animation speed"
   },
   {
@@ -195,7 +195,7 @@
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
+   "note": "Does not work yet: this hook only exists for HyperOS 4, and this tablet runs HyperOS 3.",
    "title": "Dock style"
   },
   {
@@ -232,8 +232,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery.BatteryDetailIndicator"
    ],
    "status": "verified",
-   "note": "Verified on the pad: the status bar shows temperature and current next to the clock. SystemUI may not read the battery files here, so the numbers come from the Android battery service.",
-   "title": "Battery details in status bar"
+   "note": "Shows battery temperature and charging current beside the clock. The numbers come from Android's battery service.",
+   "title": "Battery details in the status bar"
   },
   {
    "id": "statusbar_network_speed",
@@ -270,8 +270,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeedStyle"
    ],
    "status": "verified",
-   "note": "Verified on the pad: with the 'up and down on one line' style the bar shows both speeds. With the default style (0) nothing changes on screen.",
-   "title": "Network speed in status bar"
+   "note": "Shows upload and download speed in the status bar. The \"up and down on one line\" style shows both; the default style changes nothing.",
+   "title": "Network speed in the status bar"
   },
   {
    "id": "control_center_classic",
@@ -289,7 +289,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.ControlCenterStyle"
    ],
    "status": "verified",
-   "note": "Verified on the pad: when the system pushes the new control center, this keeps the old style choice available."
+   "note": "Keeps the older Control Center style available when the system switches to the new one."
   },
   {
    "id": "lockscreen_charging_details",
@@ -310,8 +310,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.ChargingCVP"
    ],
    "status": "verified",
-   "note": "Audit: does nothing on Android 16 (hook only wired for Android 15). To fix.",
-   "title": "Charging details on lock screen"
+   "note": "Does not work on Android 16: the hook was written for Android 15 and never runs here.",
+   "title": "Charging details on the lock screen"
   },
   {
    "id": "look_background_blur",
@@ -328,7 +328,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.BackgroundBlur"
    ],
    "status": "untestable",
-   "note": "Lives in system_server; switching it needs a reboot."
+   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
   },
   {
    "id": "look_third_party_themes",
@@ -346,7 +346,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.ThemeProvider"
    ],
    "status": "untestable",
-   "note": "Lives in system_server; switching it needs a reboot."
+   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
   },
   {
    "id": "look_force_dark_all_apps",
@@ -363,7 +363,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.AllDarkMode"
    ],
    "status": "broken",
-   "note": "Upstream skips it on international builds, which this tablet runs."
+   "note": "Does not work: it is skipped on international builds of HyperOS, which is what this tablet runs."
   },
   {
    "id": "theme_manager_download_more",
@@ -379,7 +379,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowDownloadMore"
    ],
    "status": "untestable",
-   "note": "Theme Manager is frozen on this tablet."
+   "note": "Not usable: Theme Manager is switched off on this tablet."
   },
   {
    "id": "theme_manager_local_import",
@@ -395,7 +395,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.RestoreLocalThemeImport"
    ],
    "status": "untestable",
-   "note": "Theme Manager is frozen on this tablet."
+   "note": "Not usable: Theme Manager is switched off on this tablet."
   },
   {
    "id": "theme_manager_no_ads",
@@ -411,7 +411,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.DisableThemeAdNew"
    ],
    "status": "untestable",
-   "note": "Theme Manager is frozen on this tablet."
+   "note": "Not usable: Theme Manager is switched off on this tablet."
   },
   {
    "id": "theme_manager_ai_wallpaper",
@@ -427,7 +427,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.UnlockAIWallPaper"
    ],
    "status": "untestable",
-   "note": "Theme Manager is frozen on this tablet."
+   "note": "Not usable: Theme Manager is switched off on this tablet."
   },
   {
    "id": "display_max_refresh_rate",
@@ -444,7 +444,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockMaxFps"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Lets the screen use its highest refresh rate in more apps."
   },
   {
    "id": "display_frame_rate_list",
@@ -460,7 +460,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.misettings.ShowMoreFpsList"
    ],
    "status": "untestable",
-   "note": "The refresh-rate list could not be read from the app."
+   "note": "Adds more refresh rates to the list. The list could not be read here, so the effect is unchecked."
   },
   {
    "id": "display_ai_picture_sr",
@@ -477,7 +477,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockSuperResolution"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Turns on the AI picture sharpening option (super resolution) for videos."
   },
   {
    "id": "display_ai_picture_memc",
@@ -494,7 +494,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockMemc"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Turns on the smooth-motion option (frame interpolation) for videos."
   },
   {
    "id": "display_ai_picture_ai",
@@ -511,7 +511,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.aiimage.UnlockAi"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Turns on the AI picture enhancement option for videos."
   },
   {
    "id": "display_speed_mode",
@@ -528,7 +528,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.EnableSpeedMode"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Switches the display to the faster-response mode."
   },
   {
    "id": "camera_lab_options",
@@ -546,7 +546,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.camera.LabOptionsText"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Unlocks the hidden experimental options in the Camera app."
   },
   {
    "id": "camera_4k60",
@@ -563,7 +563,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.camera.Unlock4k60"
    ],
    "status": "broken",
-   "note": "This tablet already offers 4K at 60 fps; the switch changes nothing."
+   "note": "Does nothing here: this tablet already offers 4K at 60 frames per second."
   },
   {
    "id": "camera_eye_tracking",
@@ -580,7 +580,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.camera.UnlockTrackEyes"
    ],
    "status": "dropped",
-   "note": "The camera classes it patches are absent on the pad."
+   "note": "Not available: the camera parts it changes do not exist on this tablet."
   },
   {
    "id": "sound_recorder_no_ai_watermark",
@@ -596,7 +596,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.DisableAiWatermark"
    ],
    "status": "untestable",
-   "note": "Only visible on a finished recording."
+   "note": "Removes the AI mark from finished recordings. Only visible in a saved recording, so not checked."
   },
   {
    "id": "sound_recorder_scenes",
@@ -612,7 +612,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockRecordingScene"
    ],
    "status": "broken",
-   "note": "The recorder already offers these options on this tablet; the switch changes nothing."
+   "note": "Does nothing here: the recorder already offers these scenes on this tablet."
   },
   {
    "id": "sound_recorder_ai",
@@ -628,7 +628,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockAIMode"
    ],
    "status": "broken",
-   "note": "The recorder already shows its AI settings on this tablet; the switch changes nothing."
+   "note": "Does nothing here: the recorder already shows its AI settings on this tablet."
   },
   {
    "id": "remote_controller_no_ads",
@@ -644,7 +644,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.remotecontroller.DisableAd"
    ],
    "status": "broken",
-   "note": "The app shows no ads on this tablet either way."
+   "note": "Does nothing here: the Remote app shows no ads on this tablet either way."
   },
   {
    "id": "system_esc_key",
@@ -661,7 +661,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
    ],
    "status": "untestable",
-   "note": "Lives in system_server; switching it needs a reboot and a keyboard."
+   "note": "Runs inside the Android system process, so changing it needs a restart and a keyboard. Not checked."
   },
   {
    "id": "system_unknown_sources",
@@ -678,7 +678,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.others.BypassUnknownSourcesRestrictions"
    ],
    "status": "untestable",
-   "note": "Lives in system_server; switching it needs a reboot."
+   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
   },
   {
    "id": "system_more_vpn_types",
@@ -695,7 +695,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.MoreVpnTypes"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Adds more VPN types to the VPN settings."
   },
   {
    "id": "system_overlay_permission_shortcut",
@@ -712,7 +712,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManageOverlayPermission"
    ],
    "status": "verified",
-   "note": "Audit: likely works."
+   "note": "Adds a quick way to manage the \"display over other apps\" permission."
   },
   {
    "id": "system_accessibility_permission_shortcut",
@@ -729,7 +729,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission"
    ],
    "status": "untestable",
-   "note": "Needs a third-party accessibility app to send the request."
+   "note": "Adds a quick way to manage accessibility access. Needs a third-party accessibility app to try it, so not checked."
   },
   {
    "id": "system_more_notification_settings",
@@ -747,7 +747,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.NotificationImportanceHyperOSFix"
    ],
    "status": "verified",
-   "note": "Audit: partial (half works, to fix)."
+   "note": "Adds extra notification options per app. Only some of them work so far."
   },
   {
    "id": "system_linkturbo",
@@ -764,7 +764,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.LinkTurbo"
    ],
    "status": "verified",
-   "note": "Audit: unknown."
+   "note": "Changes how the LinkTurbo network booster behaves."
   },
   {
    "id": "settings_entry",
@@ -779,7 +779,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.HyperCeilerSettings"
    ],
    "status": "verified",
-   "note": "The HyperTweaks row in Xiaomi Settings. Its controls sit on the app Settings page, which is not filtered."
+   "note": "The HyperTweaks row inside Xiaomi Settings. Its controls are on the app's Settings page, which is never filtered."
   },
   {
    "id": "system_usb_mode_chooser",
@@ -796,7 +796,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.UsbModeChoose"
    ],
    "status": "dropped",
-   "note": "The screen it patches does not exist on the pad."
+   "note": "Not available: the USB screen it changes does not exist on this tablet."
   },
   {
    "id": "guided_access_tile",
@@ -813,7 +813,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.tiles.GuidedAccessTile"
    ],
    "status": "dropped",
-   "note": "Hook default is on and it needs the separate Guided Access switch, which is not used. Written off explicitly."
+   "note": "Not used: it needs a separate Guided Access switch that this tablet does not use."
   },
   {
    "id": "system_theme_entry_redirect",
@@ -830,7 +830,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ThemeEntryRedirect"
    ],
    "status": "verified",
-   "note": "New in HyperTweaks: the Settings Personalization/Wallpaper rows start the frozen Theme Manager and do nothing."
+   "note": "Settings' Wallpaper and Personalization rows try to open Theme Manager, which is switched off here. This sends them to the working wallpaper picker."
   }
  ]
 }

@@ -103,16 +103,16 @@
     <string name="system_ui_hide_navigation_bar_toast">Don\'t switch to button navigation</string>
     <string name="system_ui_hide_navigation_bar_toast_2">Don\'t hide gesture lines</string>
     <string name="system_ui_hide_navigation_bar_more">Please restart the System launcher and System UI scopes</string>
-    <string name="system_framework_guided_access_status">Enhanced shielding</string>
-    <string name="system_framework_guided_access_status_more">When pinned, hide status bar and gesture line until unpinned</string>
-    <string name="system_framework_guided_access_tile">QS tile entry</string>
-    <string name="system_framework_guided_access_tile_more">Add a "Guided Access" QS tile entry</string>
-    <string name="system_framework_guided_access_block_dialog">Intercept pinning dialog</string>
-    <string name="system_framework_guided_access_block_dialog_more">Intercepting dialogs may cause unexpected issues</string>
-    <string name="system_framework_guided_access_exit_lockscreen">Go to lock screen after unpin</string>
-    <string name="system_framework_guided_access_exit_lockscreen_more">After exiting pinned mode, jump to lock screen</string>
-    <string name="system_framework_guided_access">Fixed apps</string>
-    <string name="system_framework_guided_access_more">Requires enabling both the "System UI" and "System launcher" scopes while in use</string>
+    <string name="system_framework_guided_access_status">Hide bars while pinned</string>
+    <string name="system_framework_guided_access_status_more">While an app is pinned, the status bar and gesture bar stay hidden.</string>
+    <string name="system_framework_guided_access_tile">Quick Settings tile</string>
+    <string name="system_framework_guided_access_tile_more">Adds a Guided Access tile to Quick Settings</string>
+    <string name="system_framework_guided_access_block_dialog">Skip the pinning dialog</string>
+    <string name="system_framework_guided_access_block_dialog_more">Blocking the dialog can cause odd behaviour</string>
+    <string name="system_framework_guided_access_exit_lockscreen">Lock after unpinning</string>
+    <string name="system_framework_guided_access_exit_lockscreen_more">After you unpin, the lock screen opens.</string>
+    <string name="system_framework_guided_access">Pinned apps</string>
+    <string name="system_framework_guided_access_more">Needs both the System UI and System launcher scopes</string>
     <!--System UI-->
     <string name="quick_settings_state_change_message_on_my">%1$s is on</string>
     <string name="quick_settings_state_change_message_off_my">%1$s is off</string>
