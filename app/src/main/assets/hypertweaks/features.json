@@ -231,8 +231,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery.BatteryDetailIndicator"
    ],
-   "status": "broken",
-   "note": "No change in the status bar with it on versus off on this tablet.",
+   "status": "untestable",
+   "note": "Being checked; nothing shows in the status bar yet.",
    "title": "Battery details in status bar"
   },
   {
@@ -269,8 +269,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeed",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeedStyle"
    ],
-   "status": "broken",
-   "note": "No change in the status bar with it on versus off on this tablet.",
+   "status": "untestable",
+   "note": "Being checked; no visible change yet.",
    "title": "Network speed in status bar"
   },
   {
@@ -288,8 +288,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ControlCenterStyle",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.ControlCenterStyle"
    ],
-   "status": "broken",
-   "note": "No change in Settings with it on versus off on this tablet."
+   "status": "untestable",
+   "note": "Being checked; no visible change yet."
   },
   {
    "id": "lockscreen_charging_details",
@@ -562,8 +562,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.camera.Unlock4k60"
    ],
-   "status": "untestable",
-   "note": "The camera option cannot be read without recording video."
+   "status": "broken",
+   "note": "This tablet already offers 4K at 60 fps; the switch changes nothing."
   },
   {
    "id": "camera_eye_tracking",
@@ -611,8 +611,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockRecordingScene"
    ],
-   "status": "untestable",
-   "note": "The recorder screens expose no readable text here."
+   "status": "broken",
+   "note": "The recorder already offers these options on this tablet; the switch changes nothing."
   },
   {
    "id": "sound_recorder_ai",
@@ -627,8 +627,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockAIMode"
    ],
-   "status": "untestable",
-   "note": "The recorder screens expose no readable text here."
+   "status": "broken",
+   "note": "The recorder already shows its AI settings on this tablet; the switch changes nothing."
   },
   {
    "id": "remote_controller_no_ads",
@@ -643,8 +643,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.remotecontroller.DisableAd"
    ],
-   "status": "untestable",
-   "note": "The app shows no readable text, so no ad baseline."
+   "status": "broken",
+   "note": "The app shows no ads on this tablet either way."
   },
   {
    "id": "system_esc_key",
