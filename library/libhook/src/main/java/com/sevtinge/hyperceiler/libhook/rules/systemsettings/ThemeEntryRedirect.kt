@@ -7,7 +7,8 @@ import android.content.pm.PackageManager
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.libhook.base.BaseHook
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
-import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
+import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam
+import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook
 
 /**
  * The Settings "Personalization" and "Wallpaper" rows start Theme Manager activities. When Theme
@@ -18,22 +19,24 @@ object ThemeEntryRedirect : BaseHook() {
     private const val THEME_MANAGER = "com.android.thememanager"
 
     override fun init() {
-        Activity::class.java.findMethod {
+        // hookMethod (not the DSL createHook) so the install is counted in the hook status file
+        val target = Activity::class.java.findMethod {
             name("startActivityForResult")
             paramCount(3)
-        }.createHook {
-            before { param ->
+        }
+        hookMethod(target, object : IMethodHook {
+            override fun before(param: HookParam) {
                 try {
-                    val intent = param.args[0] as? Intent ?: return@before
-                    if (intent.component?.packageName != THEME_MANAGER) return@before
+                    val intent = param.args[0] as? Intent ?: return
+                    if (intent.component?.packageName != THEME_MANAGER) return
                     val activity = param.thisObject as Activity
-                    if (isThemeManagerUsable(activity.packageManager)) return@before
+                    if (isThemeManagerUsable(activity.packageManager)) return
                     param.args[0] = wallpaperIntent(activity.packageManager)
                 } catch (t: Throwable) {
                     XposedLog.e(TAG, "ThemeEntryRedirect failed", t)
                 }
             }
-        }
+        })
     }
 
     private fun isThemeManagerUsable(pm: PackageManager): Boolean = try {
