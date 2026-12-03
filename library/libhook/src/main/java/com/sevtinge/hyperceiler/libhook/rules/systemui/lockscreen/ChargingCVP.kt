@@ -23,6 +23,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.PowerManager
 import android.util.ArrayMap
@@ -38,8 +39,6 @@ import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHooks
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.getObjectFieldOrNull
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.getStaticObjectFieldOrNull
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.setObjectField
-import java.io.BufferedReader
-import java.io.FileReader
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
@@ -280,46 +279,33 @@ object ChargingCVP : BaseHook() {
         BaseHook.putHotReloadRuntimeState(STATE_TEXT_VIEW, textView)
     }
 
+    // HYPERTWEAKS: SystemUI may not read /sys/class/power_supply on Android 16 (SELinux), so the
+    // numbers come from BatteryManager and the sticky battery broadcast instead.
+    private fun batteryContext(): Context? = runCatching {
+        Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as? Context
+    }.getOrNull()
+
+    private fun batteryIntent(context: Context): Intent? =
+        context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+
     private fun getTemp(): String {
-        var temp = 0.0
-
-        try {
-            BufferedReader(FileReader("/sys/class/power_supply/battery/temp")).use { reader ->
-                temp = BigDecimal(reader.readLine().toDouble() / 10.0)
-                    .setScale(1, RoundingMode.HALF_UP)
-                    .toDouble()
-            }
-        } catch (_: Exception) {
-            temp = 0.0
-        }
-
-        return if (isShowTemp) "$temp ℃ · " else ""
+        if (!isShowTemp) return ""
+        val tenths = runCatching {
+            batteryIntent(batteryContext()!!)!!.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
+        }.getOrDefault(0)
+        val temp = BigDecimal(tenths / 10.0).setScale(1, RoundingMode.HALF_UP).toDouble()
+        return "$temp ℃ · "
     }
 
     @SuppressLint("DefaultLocale")
     private fun getCVP(): String {
         runCatching {
-            var current = 0.0
-            var voltage = 0.0
-            val watt: Double by lazy {
-                current * voltage
-            }
+            val context = batteryContext() ?: return ""
+            val manager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            val current = -1.0 * manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) / 1000000.0
+            val voltage = (batteryIntent(context)?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0) / 1000.0
+            val power = String.format("%.2f", current * voltage)
 
-            current = FileReader("/sys/class/power_supply/battery/current_now").use { fileReader ->
-                BufferedReader(fileReader).use { bufferedReader ->
-                    -1.0 * bufferedReader.readLine().toDouble() / 1000000.0
-                }
-            }
-            voltage = FileReader("/sys/class/power_supply/battery/voltage_now").use { fileReader ->
-                BufferedReader(fileReader).use { bufferedReader ->
-                    bufferedReader.readLine().toDouble() / 1000000.0
-                }
-            }
-
-            // 计算功率信息
-            val power = String.format("%.2f", watt)
-
-            // 电流展示逻辑设置
             val mCurrent = if (isShowMoreC) {
                 "${(current * 1000).toInt()} mA"
             } else {
@@ -328,14 +314,7 @@ object ChargingCVP : BaseHook() {
             val mVoltage = "${String.format("%.1f", voltage)} V"
 
             // 判断充满信息是否归零
-            val showBattery = if (current == 0.0) {
-                ""
-            } else {
-                "$mCurrent · $mVoltage · $power W"
-            }
-
-            // 输出展示信息
-            return showBattery
+            return if (current == 0.0) "" else "$mCurrent · $mVoltage · $power W"
         }
         return ""
     }
