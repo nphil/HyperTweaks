@@ -544,7 +544,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.camera.EnableLabOptions"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {

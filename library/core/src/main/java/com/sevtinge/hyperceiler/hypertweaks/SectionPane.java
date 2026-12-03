@@ -46,7 +46,7 @@ public final class SectionPane {
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(12 * dp);
-        list.setPadding(pad, pad, pad, pad);
+        list.setPadding(pad, Math.round(6 * dp), pad, pad);
 
         List<TextView> rows = new ArrayList<>();
         List<String> ids = new ArrayList<>();
@@ -97,14 +97,7 @@ public final class SectionPane {
         container.addView(scroll, new ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // The action bar floats over the content: keep the list clear of it and of the status bar.
-        // The kit's actionBarSize attribute is about 2.3x the visible bar on this tablet; the bar itself is 44dp.
-        int bar = Math.round(44 * dp);
-        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            int top = insets.getInsets(android.view.WindowInsets.Type.systemBars()).top;
-            v.setPadding(0, top + bar, 0, 0);
-            return insets;
-        });
-        scroll.requestApplyInsets();
+        // The pane container already starts below the action bar and status bar (measured on the tablet:
+        // container top 225px, right pane first card 240px), so the list needs only a small top gap.
     }
 }
