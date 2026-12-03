@@ -26,8 +26,21 @@ public final class LookVerifier {
     }
 
     public static void verifyAsync(Context context) {
-        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         Thread t = new Thread(() -> {
+            Context app = null;
+            for (int i = 0; i < 50 && app == null; i++) {
+                app = context.getApplicationContext();
+                if (app == null) {
+                    try {
+                        Thread.sleep(200);
+                    } catch (InterruptedException stop) {
+                        return;
+                    }
+                }
+            }
+            if (app == null) {
+                app = context;
+            }
             for (String surface : SURFACES) {
                 String record = "";
                 try {
@@ -40,6 +53,7 @@ public final class LookVerifier {
                     }
                 } catch (Throwable noTableOrUnreadable) {
                     Log.w(TAG, "verify failed", noTableOrUnreadable);
+                    Log.w(TAG, "stage: os=" + osBuild());
                     record = "";
                 }
                 String key = LookSwitches.recordKey(surface);
@@ -59,7 +73,6 @@ public final class LookVerifier {
     }
 
     private static String osBuild() {
-        String v = com.sevtinge.hyperceiler.libhook.utils.api.PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL);
-        return v;
+        return Build.VERSION.INCREMENTAL;
     }
 }
