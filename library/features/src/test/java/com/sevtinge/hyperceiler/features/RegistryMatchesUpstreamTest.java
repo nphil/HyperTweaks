@@ -79,7 +79,7 @@ public class RegistryMatchesUpstreamTest {
     public void dependencyParentsBelongToTheSameFeature() throws Exception {
         List<String> problems = new ArrayList<>();
         for (Feature f : registry.features()) {
-            if (f.isAppSurface() || f.status() == FeatureStatus.DROPPED) {
+            if (f.isAppSurface() || f.status().neverShown()) {
                 continue;
             }
             ScreenIndex screen = Upstream.screen(f.screen().xml());
@@ -139,7 +139,7 @@ public class RegistryMatchesUpstreamTest {
     @Test
     public void everyShownScreenRowHasATitleAndSwitchesTakeUpstreamText() throws Exception {
         for (Feature f : registry.features()) {
-            if (f.isAppSurface() || f.status() == FeatureStatus.DROPPED) {
+            if (f.isAppSurface() || f.status().neverShown()) {
                 continue;
             }
             Feature.Kind kind = FeatureKind.of(f, Upstream.screen(f.screen().xml()), registry);

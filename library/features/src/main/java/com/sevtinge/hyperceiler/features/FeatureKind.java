@@ -24,7 +24,7 @@ public final class FeatureKind {
         }
         for (PrefNode dependant : screen.dependantsOf(feature.primaryKey())) {
             Feature owner = registry.byKey(dependant.key());
-            if (owner != null && owner.status() != FeatureStatus.DROPPED) {
+            if (owner != null && !owner.status().neverShown()) {
                 return Feature.Kind.SCREEN;
             }
         }

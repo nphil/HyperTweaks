@@ -13,6 +13,8 @@ public class FeatureVisibilityTest {
         + "{\"id\":\"ver\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kv\"],\"screen\":{\"xml\":\"x\"},\"status\":\"verified\"},"
         + "{\"id\":\"unt\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"ku\"],\"screen\":{\"xml\":\"x\"},\"status\":\"untested\"},"
         + "{\"id\":\"drp\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kd\"],\"screen\":{\"xml\":\"x\"},\"status\":\"dropped\"},"
+        + "{\"id\":\"brk\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kb\"],\"screen\":{\"xml\":\"x\"},\"status\":\"broken\"},"
+        + "{\"id\":\"utb\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kt\"],\"screen\":{\"xml\":\"x\"},\"status\":\"untestable\"},"
         + "{\"id\":\"os4\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"ko\"],\"screen\":{\"xml\":\"x\"},\"status\":\"verified\",\"os\":{\"min\":4}},"
         + "{\"id\":\"app\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"ka\"],\"status\":\"untested\",\"surface\":\"app\"}]}";
 
@@ -30,6 +32,13 @@ public class FeatureVisibilityTest {
     public void droppedAndUnlistedAreNeverVisible() {
         assertEquals(HIDDEN, visibility(true, 3f).stateOfKey("kd"));
         assertEquals(HIDDEN, visibility(true, 3f).stateOfKey("prefs_key_unlisted"));
+    }
+
+    @Test
+    public void brokenIsNeverVisibleAndUntestableFollowsTheSwitch() {
+        assertEquals(HIDDEN, visibility(true, 3f).stateOfKey("kb"));
+        assertEquals(HIDDEN, visibility(false, 3f).stateOfKey("kt"));
+        assertEquals(VISIBLE, visibility(true, 3f).stateOfKey("kt"));
     }
 
     @Test

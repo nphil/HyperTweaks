@@ -54,8 +54,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.drawer.AllAppsContainerViewSuperBlur"
    ],
-   "status": "untested",
-   "note": "Audit: likely works.",
+   "status": "untestable",
+   "note": "The Xiaomi launcher drawer cannot be reached while Smart Launcher is the home app.",
    "title": "App drawer blur"
   },
   {
@@ -72,7 +72,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.MemInfoShow"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works. Opens the screen because the launcher screen shows it on tablets only.",
    "kind": "screen",
    "title": "Memory info in recents"
@@ -91,7 +91,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RealMemory"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works. Opens the screen because the launcher screen disables it on HyperOS 4.",
    "kind": "screen",
    "title": "Real memory in recents"
@@ -110,7 +110,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.recent.RemoveCardAnim"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -146,11 +146,11 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4"
    ],
-   "status": "untested",
+   "status": "broken",
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
    "title": "App open animation speed"
   },
   {
@@ -168,11 +168,11 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4"
    ],
-   "status": "untested",
+   "status": "broken",
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
    "title": "Recents animation speed"
   },
   {
@@ -191,11 +191,11 @@
     "com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeDockWindow",
     "com.sevtinge.hyperceiler.libhook.rules.home.dock.DockGlassClient"
    ],
-   "status": "untested",
+   "status": "broken",
    "os": {
     "min": 4
    },
-   "note": "HyperOS 4 only; does nothing on HyperOS 3.",
+   "note": "HyperOS 4 only; the hook is not registered on HyperOS 3.",
    "title": "Dock style"
   },
   {
@@ -231,8 +231,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery.BatteryDetailIndicator"
    ],
-   "status": "untested",
-   "note": "Audit: likely works.",
+   "status": "broken",
+   "note": "No change in the status bar with it on versus off on this tablet.",
    "title": "Battery details in status bar"
   },
   {
@@ -269,8 +269,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeed",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeedStyle"
    ],
-   "status": "untested",
-   "note": "Audit: likely works.",
+   "status": "broken",
+   "note": "No change in the status bar with it on versus off on this tablet.",
    "title": "Network speed in status bar"
   },
   {
@@ -288,8 +288,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ControlCenterStyle",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.ControlCenterStyle"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "broken",
+   "note": "No change in Settings with it on versus off on this tablet."
   },
   {
    "id": "lockscreen_charging_details",
@@ -327,8 +327,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.BackgroundBlur"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Lives in system_server; switching it needs a reboot."
   },
   {
    "id": "look_third_party_themes",
@@ -345,8 +345,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowThirdTheme",
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.ThemeProvider"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Lives in system_server; switching it needs a reboot."
   },
   {
    "id": "look_force_dark_all_apps",
@@ -362,8 +362,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.AllDarkMode"
    ],
-   "status": "untested",
-   "note": "Audit: upstream returns early on international builds, so it does nothing."
+   "status": "broken",
+   "note": "Upstream skips it on international builds, which this tablet runs."
   },
   {
    "id": "theme_manager_download_more",
@@ -378,8 +378,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowDownloadMore"
    ],
-   "status": "untested",
-   "note": "Audit: fails (Theme Manager is obfuscated on Global)."
+   "status": "untestable",
+   "note": "Theme Manager is frozen on this tablet."
   },
   {
    "id": "theme_manager_local_import",
@@ -394,8 +394,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.RestoreLocalThemeImport"
    ],
-   "status": "untested",
-   "note": "Audit: fails (Theme Manager is obfuscated on Global)."
+   "status": "untestable",
+   "note": "Theme Manager is frozen on this tablet."
   },
   {
    "id": "theme_manager_no_ads",
@@ -410,8 +410,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.DisableThemeAdNew"
    ],
-   "status": "untested",
-   "note": "Audit: partial."
+   "status": "untestable",
+   "note": "Theme Manager is frozen on this tablet."
   },
   {
    "id": "theme_manager_ai_wallpaper",
@@ -426,8 +426,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.UnlockAIWallPaper"
    ],
-   "status": "untested",
-   "note": "Audit: unknown."
+   "status": "untestable",
+   "note": "Theme Manager is frozen on this tablet."
   },
   {
    "id": "display_max_refresh_rate",
@@ -443,7 +443,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockMaxFps"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -459,8 +459,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.misettings.ShowMoreFpsList"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "The refresh-rate list could not be read from the app."
   },
   {
    "id": "display_ai_picture_sr",
@@ -527,7 +527,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.EnableSpeedMode"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -562,8 +562,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.camera.Unlock4k60"
    ],
-   "status": "untested",
-   "note": "Audit: unknown."
+   "status": "untestable",
+   "note": "The camera option cannot be read without recording video."
   },
   {
    "id": "camera_eye_tracking",
@@ -595,8 +595,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.DisableAiWatermark"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Only visible on a finished recording."
   },
   {
    "id": "sound_recorder_scenes",
@@ -611,8 +611,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockRecordingScene"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "The recorder screens expose no readable text here."
   },
   {
    "id": "sound_recorder_ai",
@@ -627,8 +627,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.UnlockAIMode"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "The recorder screens expose no readable text here."
   },
   {
    "id": "remote_controller_no_ads",
@@ -643,8 +643,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.remotecontroller.DisableAd"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "The app shows no readable text, so no ad baseline."
   },
   {
    "id": "system_esc_key",
@@ -660,8 +660,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Lives in system_server; switching it needs a reboot and a keyboard."
   },
   {
    "id": "system_unknown_sources",
@@ -677,8 +677,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.others.BypassUnknownSourcesRestrictions"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Lives in system_server; switching it needs a reboot."
   },
   {
    "id": "system_more_vpn_types",
@@ -694,7 +694,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.MoreVpnTypes"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -711,7 +711,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManageOverlayPermission"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Audit: likely works."
   },
   {
@@ -728,8 +728,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission"
    ],
-   "status": "untested",
-   "note": "Audit: likely works."
+   "status": "untestable",
+   "note": "Needs a third-party accessibility app to send the request."
   },
   {
    "id": "system_more_notification_settings",

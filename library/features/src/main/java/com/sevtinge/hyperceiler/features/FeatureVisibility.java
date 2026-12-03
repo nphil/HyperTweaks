@@ -32,6 +32,7 @@ public final class FeatureVisibility {
             case VERIFIED:
                 break;
             case UNTESTED:
+            case UNTESTABLE:
                 if (!showUntested) {
                     return State.HIDDEN;
                 }

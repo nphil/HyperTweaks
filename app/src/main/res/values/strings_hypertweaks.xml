@@ -11,6 +11,7 @@
 
     <string name="hypertweaks_restore_skipped">%1$d settings in the backup were skipped because HyperTweaks does not show them: %2$s</string>
     <string name="hypertweaks_untested_note">Not yet tested on this tablet.</string>
+    <string name="hypertweaks_untestable_note">Its effect cannot be checked on this tablet.</string>
     <string name="hypertweaks_needs_os">Needs %1$s.</string>
     <string name="hypertweaks_section_empty">Nothing in this section is tested yet. Turn on \"Show untested features\" under Status and safety to see what is available.</string>
 
