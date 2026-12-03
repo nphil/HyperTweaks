@@ -1,6 +1,8 @@
 package com.sevtinge.hyperceiler.hypertweaks;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -37,6 +39,18 @@ public final class SectionPane {
         return FeatureRuntime.get(context).sectionTitle(context.getResources(), sectionId);
     }
 
+    private static TextView heading(Context context, int title, float dp) {
+        TextView view = new TextView(context);
+        view.setText(title);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        view.setTextColor(context.getColor(R.color.ht_pane_heading));
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setMinHeight(Math.round(48 * dp));
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), 0);
+        return view;
+    }
+
     public static void attach(ViewGroup container, String selectedId, OnSelect listener) {
         Context context = container.getContext();
         float dp = context.getResources().getDisplayMetrics().density;
@@ -51,12 +65,25 @@ public final class SectionPane {
         List<TextView> rows = new ArrayList<>();
         List<String> ids = new ArrayList<>();
         for (Section section : sections) {
+            // The last section (module status) sits in its own group.
+            boolean moduleGroup = section == sections.get(sections.size() - 1) && sections.size() > 1;
+            if (rows.isEmpty() || moduleGroup) {
+                list.addView(heading(context, moduleGroup ? R.string.ht_pane_group_module : R.string.ht_pane_group_tweaks, dp));
+            }
             TextView row = new TextView(context);
             row.setText(titleOf(context, section.id()));
             row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            row.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinHeight(Math.round(56 * dp));
             row.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), Math.round(8 * dp));
+            int icon = context.getResources().getIdentifier("ht_ic_section_" + section.id(), "drawable", context.getPackageName());
+            if (icon != 0) {
+                row.setCompoundDrawablePadding(Math.round(16 * dp));
+            }
+            row.setTag(icon);
+            row.setClickable(true);
+            row.setFocusable(true);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = Math.round(4 * dp);
@@ -75,7 +102,16 @@ public final class SectionPane {
                 bg.setCornerRadius(28 * dp);
                 bg.setColor(on ? context.getColor(R.color.ht_pane_selected) : 0);
                 row.setBackground(bg);
-                row.setTextColor(context.getColor(on ? R.color.ht_pane_text_selected : R.color.ht_pane_text));
+                int textColor = context.getColor(on ? R.color.ht_pane_text_selected : R.color.ht_pane_text);
+                row.setTextColor(textColor);
+                int iconRes = (Integer) row.getTag();
+                if (iconRes != 0) {
+                    Drawable icon = context.getDrawable(iconRes).mutate();
+                    icon.setTint(textColor);
+                    int size = Math.round(24 * dp);
+                    icon.setBounds(0, 0, size, size);
+                    row.setCompoundDrawablesRelative(icon, null, null, null);
+                }
                 row.setSelected(on);
             }
         };

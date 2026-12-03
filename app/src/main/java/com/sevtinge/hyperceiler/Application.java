@@ -62,6 +62,21 @@ public class Application extends fan.app.Application
     public void onCreate() {
         super.onCreate();
         setupCrashHandler();
+        // HYPERTWEAKS: own font, applied before the first activity inflates anything.
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityPreCreated(@NonNull android.app.Activity activity, android.os.Bundle savedInstanceState) {
+                com.sevtinge.hyperceiler.hypertweaks.OwnFont.install(activity);
+            }
+
+            @Override public void onActivityCreated(@NonNull android.app.Activity a, android.os.Bundle b) { }
+            @Override public void onActivityStarted(@NonNull android.app.Activity a) { }
+            @Override public void onActivityResumed(@NonNull android.app.Activity a) { }
+            @Override public void onActivityPaused(@NonNull android.app.Activity a) { }
+            @Override public void onActivityStopped(@NonNull android.app.Activity a) { }
+            @Override public void onActivitySaveInstanceState(@NonNull android.app.Activity a, @NonNull android.os.Bundle b) { }
+            @Override public void onActivityDestroyed(@NonNull android.app.Activity a) { }
+        });
         // HYPERTWEAKS: a settings-provider query can start this process before the first unlock,
         // when credential-encrypted storage (which the startup tasks use) cannot be opened.
         // Run the startup work once the user is unlocked; the provider needs none of it.

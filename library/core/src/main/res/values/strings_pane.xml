@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ht_pane_group_tweaks">Tweaks</string>
+    <string name="ht_pane_group_module">Module</string>
+</resources>

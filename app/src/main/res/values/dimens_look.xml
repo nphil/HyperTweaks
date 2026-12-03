@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: B5b, row, card, dialog and type values of HyperTweaks-LOOK.md section 8 for the app's own screens.
+     Same names as the UI kit's, so these win. Dialog corner is 28 (the kit ships 32, LOOK listed 36). -->
+<resources>
+    <!-- Rows -->
+    <dimen name="miuix_preference_item_min_height">72dp</dimen>
+    <dimen name="miuix_preference_item_padding_top">16dp</dimen>
+    <dimen name="miuix_preference_item_padding_bottom">16dp</dimen>
+    <dimen name="miuix_font_size_headline1">16sp</dimen>
+
+    <!-- Cards and page margins -->
+    <dimen name="miuix_recyclerview_card_group_radius">20dp</dimen>
+    <dimen name="miuix_recyclerview_card_group_margin_start">16dp</dimen>
+    <dimen name="miuix_recyclerview_card_group_margin_end">16dp</dimen>
+
+    <!-- Dialogs and buttons -->
+    <dimen name="miuix_appcompat_dialog_bg_corner_radius">28dp</dimen>
+    <dimen name="miuix_appcompat_dialog_panel_padding_horizontal">24dp</dimen>
+    <dimen name="miuix_appcompat_dialog_title_text_size">24sp</dimen>
+    <dimen name="miuix_appcompat_dialog_message_text_size">14sp</dimen>
+    <dimen name="miuix_appcompat_button_height">40dp</dimen>
+    <dimen name="miuix_appcompat_button_bg_corner_radius">20dp</dimen>
+
+    <!-- Larger page headings -->
+    <dimen name="miuix_appcompat_expand_title_text_size">36sp</dimen>
+</resources>

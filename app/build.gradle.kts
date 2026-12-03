@@ -92,6 +92,8 @@ android {
 
     androidResources {
         additionalParameters += listOf("--allow-reserved-package-id", "--package-id", "0x36")
+        // HYPERTWEAKS: the bundled font is memory-mapped straight from the APK.
+        noCompress += "ttf"
     }
 
     packaging {

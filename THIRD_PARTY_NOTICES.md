@@ -1,5 +1,13 @@
 # Third-party notices
 
+## Google Sans Flex (HyperTweaks' own screens)
+
+`app/src/main/assets/fonts/GoogleSansFlex.ttf`, from <https://github.com/googlefonts/googlesans-flex> (release v5.000, Android build).
+
+- Copyright 2022 The Google Sans Flex Project Authors
+- License: SIL Open Font License 1.1, text in `app/src/main/assets/fonts/GoogleSansFlex-OFL.txt`
+- Changes: none (the file is used unmodified).
+
 ## MiuiBackGestureHook status-bar follow
 
 The status-bar-follow implementation under:

@@ -3,5 +3,6 @@
     tools:keep="
         @drawable/statusbar_signal_*,
         @drawable/ic_task_*,
+        @drawable/ht_ic_section_*,
         @xml/*"
     tools:shrinkMode="strict" />

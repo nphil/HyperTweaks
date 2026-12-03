@@ -16,7 +16,7 @@
   ~
   ~ Copyright (C) 2023-2026 HyperCeiler Contributions
   -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.sevtinge.hyperceiler.hypertweaks.MaxWidthFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/frame_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent" />

@@ -6,4 +6,6 @@
     <color name="ht_pane_text_selected">@android:color/system_on_secondary_container_light</color>
     <color name="ht_pane_divider">@android:color/system_outline_variant_light</color>
     <dimen name="ht_pane_width">320dp</dimen>
+    <dimen name="ht_content_max_width">720dp</dimen>
+    <color name="ht_pane_heading">@android:color/system_on_surface_variant_light</color>
 </resources>

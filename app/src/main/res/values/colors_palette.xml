@@ -36,4 +36,8 @@
     <color name="miuix_default_color_on_surface_tertiary_dark">@android:color/system_on_surface_variant_dark</color>
     <color name="miuix_preference_secondary_text_color_dark">@android:color/system_on_surface_variant_dark</color>
     <color name="miuix_preference_secondary_text_color_light">@android:color/system_on_surface_variant_light</color>
+
+    <!-- Dialog panel and its list rows: surface container high. -->
+    <color name="miuix_appcompat_dialog_default_bg_color_light">@android:color/system_surface_container_high_light</color>
+    <color name="miuix_appcompat_dialog_default_bg_color_dark">@android:color/system_surface_container_high_dark</color>
 </resources>
