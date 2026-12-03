@@ -302,7 +302,8 @@ object ChargingCVP : BaseHook() {
         runCatching {
             val context = batteryContext() ?: return ""
             val manager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            val current = -1.0 * manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) / 1000000.0
+            // HYPERTWEAKS: this pad reports a positive current while charging (the upstream sysfs value was negative).
+            val current = abs(manager.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)) / 1000000.0
             val voltage = (batteryIntent(context)?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0) / 1000.0
             val power = String.format("%.2f", current * voltage)
 
