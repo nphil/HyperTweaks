@@ -1,0 +1,33 @@
+name: HyperTweaks Build
+
+# Builds the release APK on GitHub (GitHub Packages dependencies need the
+# workflow token). The APK is re-signed locally with the HyperTweaks key.
+on:
+  push:
+    branches: [hypertweaks]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build release
+        env:
+          GIT_ACTOR: ${{ github.actor }}
+          GIT_TOKEN: ${{ github.token }}
+        run: ./gradlew :app:assembleRelease
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HyperTweaks-release
+          path: app/build/outputs/apk/release/*.apk
