@@ -29,7 +29,6 @@ import com.sevtinge.hyperceiler.libhook.utils.hookapi.tool.ResourcesHookData
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.tool.ResourcesHookMap
 import io.github.lingqiqi5211.ezhooktool.core.findMethod
 import io.github.lingqiqi5211.ezhooktool.core.findAllMethods
-import io.github.lingqiqi5211.ezhooktool.xposed.dsl.setIntField
 import io.github.lingqiqi5211.ezhooktool.xposed.EzXposed
 import io.github.lingqiqi5211.ezhooktool.xposed.EzXposed.appContext
 import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam
@@ -56,11 +55,7 @@ object RecentResource : HomeBaseHookNew() {
     @Version(isPad = false, min = 600000000)
     private fun isNewHomeHook() {
         // thank nakixii
-        findClass("com.miui.home.recents.util.WindowCornerRadiusUtil")
-            .findAllMethods { name("setWindowRadius") }
-            .createAfterHooks {
-                it.thisObject.setIntField("sTaskViewCornerRadius", sRoundedCorner)
-            }
+        hookTaskViewCornerRadius()
 
         publicHook()
     }
@@ -68,13 +63,21 @@ object RecentResource : HomeBaseHookNew() {
     @Version(isPad = true, min = 450000000)
     private fun isNewHomeHookPad() {
         // thank nakixii
-        findClass("com.miui.home.recents.util.WindowCornerRadiusUtil")
-            .findAllMethods { name("setWindowRadius") }
-            .createAfterHooks {
-                it.thisObject.setIntField("sTaskViewCornerRadius", sRoundedCorner)
-            }
+        hookTaskViewCornerRadius()
 
         publicHook()
+    }
+
+    // HYPERTWEAKS: setWindowRadius and sTaskViewCornerRadius are static, so there is no thisObject
+    // to write to (the old code threw NullPointerException and the corner size never changed), and
+    // the setting is in dp while the field holds pixels.
+    private fun hookTaskViewCornerRadius() {
+        val util = findClass("com.miui.home.recents.util.WindowCornerRadiusUtil")
+        util.findAllMethods { name("setWindowRadius") }
+            .createAfterHooks {
+                val context = it.args[0] as? Context ?: return@createAfterHooks
+                setStaticIntField(util, "sTaskViewCornerRadius", dp2px(context, sRoundedCorner.toFloat()))
+            }
     }
 
     override fun initBase() {
