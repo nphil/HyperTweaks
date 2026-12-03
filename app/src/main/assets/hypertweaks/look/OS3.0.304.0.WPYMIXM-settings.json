@@ -2,6 +2,7 @@
  "table_id": "OS3.0.304.0.WPYMIXM-settings",
  "os_build": "OS3.0.304.0.WPYMIXM",
  "package": "com.android.settings",
+ "surface": "settings",
  "version_code": 36,
  "apks": [
   {
@@ -92,6 +93,7 @@
    "name": "miuix_preference_item_min_height",
    "id": "0x7f070af5",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "72dp",
    "configs": [
     {
@@ -104,6 +106,7 @@
    "name": "miuix_preference_item_padding_top",
    "id": "0x7f070afb",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "16dp",
    "configs": [
     {
@@ -116,6 +119,7 @@
    "name": "miuix_preference_item_padding_bottom",
    "id": "0x7f070af6",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "16dp",
    "configs": [
     {
@@ -128,6 +132,7 @@
    "name": "miuix_font_size_headline1",
    "id": "0x7f070a93",
    "type": "dimen",
+   "layer": "type",
    "ours": "16sp",
    "configs": [
     {
@@ -140,6 +145,7 @@
    "name": "miuix_recyclerview_card_group_radius",
    "id": "0x7f070b32",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "20dp",
    "configs": [
     {
@@ -152,6 +158,7 @@
    "name": "miuix_recyclerview_card_group_margin_start",
    "id": "0x7f070b2c",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "16dp",
    "configs": [
     {
@@ -164,6 +171,7 @@
    "name": "miuix_recyclerview_card_group_margin_end",
    "id": "0x7f070b2b",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "16dp",
    "configs": [
     {
@@ -176,6 +184,7 @@
    "name": "miuix_appcompat_dialog_bg_corner_radius",
    "id": "0x7f0708c8",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "28dp",
    "configs": [
     {
@@ -188,6 +197,7 @@
    "name": "miuix_appcompat_button_height",
    "id": "0x7f070893",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "40dp",
    "configs": [
     {
@@ -200,6 +210,7 @@
    "name": "miuix_appcompat_button_bg_corner_radius",
    "id": "0x7f070890",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "20dp",
    "configs": [
     {
@@ -212,6 +223,7 @@
    "name": "miuix_font_size_title4",
    "id": "0x7f070a9b",
    "type": "dimen",
+   "layer": "type",
    "ours": "24sp",
    "configs": [
     {
@@ -224,6 +236,7 @@
    "name": "miuix_font_size_body1",
    "id": "0x7f070a8d",
    "type": "dimen",
+   "layer": "type",
    "ours": "14sp",
    "configs": [
     {
@@ -236,6 +249,7 @@
    "name": "miuix_appcompat_dialog_panel_horizontal_padding",
    "id": "0x7f070906",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "24dp",
    "configs": [
     {
@@ -243,7 +257,381 @@
      "stock": "36dp"
     }
    ]
+  },
+  {
+   "name": "miuix_default_color_surface_low_light",
+   "id": "0x7f060a35",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_light",
+   "ref_id": "0x01060070",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060853"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_surface_low_dark",
+   "id": "0x7f060a34",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_dark",
+   "ref_id": "0x01060097",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060844"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_container_list_light",
+   "id": "0x7f0609f9",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_bright_light",
+   "ref_id": "0x01060073",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b9"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_container_list_dark",
+   "id": "0x7f0609f8",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_dark",
+   "ref_id": "0x0106009b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b5"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_container_list_solid_light",
+   "id": "0x7f0609fb",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_bright_light",
+   "ref_id": "0x01060073",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b9"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_container_list_solid_dark",
+   "id": "0x7f0609fa",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_dark",
+   "ref_id": "0x0106009b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609be"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_surface_container_list_light",
+   "id": "0x7f060a27",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_bright_light",
+   "ref_id": "0x01060073",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b9"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_surface_container_list_dark",
+   "id": "0x7f060a26",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_dark",
+   "ref_id": "0x0106009b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b5"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_surface_container_list_solid_light",
+   "id": "0x7f060a29",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_bright_light",
+   "ref_id": "0x01060073",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609b9"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_surface_container_list_solid_dark",
+   "id": "0x7f060a28",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_dark",
+   "ref_id": "0x0106009b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609be"
+    }
+   ]
+  },
+  {
+   "name": "miuix_recyclerview_card_group_background_light",
+   "id": "0x7f060aa7",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_bright_light",
+   "ref_id": "0x01060073",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609a9"
+    }
+   ]
+  },
+  {
+   "name": "miuix_recyclerview_card_group_background_dark",
+   "id": "0x7f060aa6",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_dark",
+   "ref_id": "0x0106009b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0609f8"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_primary_light",
+   "id": "0x7f060a1f",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f06086e"
+    }
+   ]
+  },
+  {
+   "name": "miuix_default_color_primary_dark",
+   "id": "0x7f060a1e",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_dark",
+   "ref_id": "0x0106008b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060860"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_light_primary_default",
+   "id": "0x7f060871",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482ff"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_light_primary_hover",
+   "id": "0x7f060873",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff317af0"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_light_primary_pressed",
+   "id": "0x7f060874",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3078eb"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_dark_primary_default",
+   "id": "0x7f060863",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_dark",
+   "ref_id": "0x0106008b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff277af7"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_dark_primary_hover",
+   "id": "0x7f060865",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_dark",
+   "ref_id": "0x0106008b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482f7"
+    }
+   ]
+  },
+  {
+   "name": "miuix_color_blue_dark_primary_pressed",
+   "id": "0x7f060866",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_dark",
+   "ref_id": "0x0106008b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3885f8"
+    }
+   ]
   }
  ],
- "missing": []
+ "missing": [],
+ "layout": {
+  "pkg_name": "com.android.settings",
+  "pkg_id": 127,
+  "types": {
+   "1": {
+    "name": "anim",
+    "entries": 161
+   },
+   "2": {
+    "name": "animator",
+    "entries": 48
+   },
+   "3": {
+    "name": "array",
+    "entries": 667
+   },
+   "4": {
+    "name": "attr",
+    "entries": 2855
+   },
+   "5": {
+    "name": "bool",
+    "entries": 479
+   },
+   "6": {
+    "name": "color",
+    "entries": 3726
+   },
+   "7": {
+    "name": "dimen",
+    "entries": 4749
+   },
+   "8": {
+    "name": "drawable",
+    "entries": 5729
+   },
+   "9": {
+    "name": "font",
+    "entries": 1
+   },
+   "10": {
+    "name": "fraction",
+    "entries": 14
+   },
+   "11": {
+    "name": "id",
+    "entries": 3925
+   },
+   "12": {
+    "name": "integer",
+    "entries": 220
+   },
+   "13": {
+    "name": "interpolator",
+    "entries": 33
+   },
+   "14": {
+    "name": "layout",
+    "entries": 1786
+   },
+   "16": {
+    "name": "menu",
+    "entries": 16
+   },
+   "17": {
+    "name": "mipmap",
+    "entries": 2
+   },
+   "18": {
+    "name": "navigation",
+    "entries": 3
+   },
+   "19": {
+    "name": "plurals",
+    "entries": 92
+   },
+   "20": {
+    "name": "raw",
+    "entries": 253
+   },
+   "21": {
+    "name": "string",
+    "entries": 14000
+   },
+   "22": {
+    "name": "style",
+    "entries": 2803
+   },
+   "24": {
+    "name": "xml",
+    "entries": 685
+   }
+  }
+ }
 }

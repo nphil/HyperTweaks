@@ -1,0 +1,23 @@
+package com.sevtinge.hyperceiler.features.look;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
+import java.util.Set;
+import org.junit.Test;
+
+public class HookRegistrarTest {
+    @Test
+    public void theAllowedListIsExactlySectionFour() {
+        assertEquals(Set.of(HookRegistrar.Point.PROCESS_START, HookRegistrar.Point.RESOURCES_CREATED,
+            HookRegistrar.Point.LAYOUT_INFLATED, HookRegistrar.Point.TYPEFACE_LOOKUP), HookRegistrar.allowed());
+    }
+
+    @Test
+    public void aHookPointNotOnTheListIsRefused() {
+        assertEquals(HookRegistrar.Point.RESOURCES_CREATED, HookRegistrar.require("RESOURCES_CREATED"));
+        assertThrows(IllegalArgumentException.class, () -> HookRegistrar.require("RESOURCES_GET_VALUE"));
+        assertThrows(IllegalArgumentException.class, () -> HookRegistrar.require("View.onDraw"));
+        assertThrows(IllegalArgumentException.class, () -> HookRegistrar.require(""));
+    }
+}

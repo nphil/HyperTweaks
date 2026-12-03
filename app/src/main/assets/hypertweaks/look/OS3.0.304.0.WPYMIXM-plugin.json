@@ -2,6 +2,7 @@
  "table_id": "OS3.0.304.0.WPYMIXM-plugin",
  "os_build": "OS3.0.304.0.WPYMIXM",
  "package": "miui.systemui.plugin",
+ "surface": "plugin",
  "version_code": 171050400,
  "apks": [
   {
@@ -92,6 +93,7 @@
    "name": "miuix_font_size_headline1",
    "id": "0x7f070886",
    "type": "dimen",
+   "layer": "type",
    "ours": "16sp",
    "configs": [
     {
@@ -104,6 +106,7 @@
    "name": "miuix_appcompat_dialog_bg_corner_radius",
    "id": "0x7f070702",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "28dp",
    "configs": [
     {
@@ -116,6 +119,7 @@
    "name": "miuix_appcompat_button_height",
    "id": "0x7f0706e5",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "40dp",
    "configs": [
     {
@@ -128,6 +132,7 @@
    "name": "miuix_appcompat_button_bg_corner_radius",
    "id": "0x7f0706e2",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "20dp",
    "configs": [
     {
@@ -140,6 +145,7 @@
    "name": "miuix_font_size_title4",
    "id": "0x7f07088e",
    "type": "dimen",
+   "layer": "type",
    "ours": "24sp",
    "configs": [
     {
@@ -152,6 +158,7 @@
    "name": "miuix_font_size_body1",
    "id": "0x7f070880",
    "type": "dimen",
+   "layer": "type",
    "ours": "14sp",
    "configs": [
     {
@@ -164,6 +171,7 @@
    "name": "miuix_appcompat_dialog_panel_horizontal_padding",
    "id": "0x7f070740",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "24dp",
    "configs": [
     {
@@ -176,6 +184,7 @@
    "name": "miui_volume_blur_bg_radius",
    "id": "0x7f0705f8",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "23dp",
    "configs": [
     {
@@ -188,6 +197,7 @@
    "name": "miui_volume_bg_radius",
    "id": "0x7f0705f6",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "30dp",
    "configs": [
     {
@@ -200,6 +210,7 @@
    "name": "miui_volume_bg_radius_expanded",
    "id": "0x7f0705f7",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "30dp",
    "configs": [
     {
@@ -212,6 +223,7 @@
    "name": "miui_volume_button_size",
    "id": "0x7f0705f9",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "48dp",
    "configs": [
     {
@@ -224,6 +236,7 @@
    "name": "qs_wordless_mode_padding_horizontal",
    "id": "0x7f070b2e",
    "type": "dimen",
+   "layer": "shapes",
    "ours": "24dp",
    "configs": [
     {
@@ -248,5 +261,87 @@
   "miuix_recyclerview_card_group_radius",
   "miuix_recyclerview_card_group_margin_start",
   "miuix_recyclerview_card_group_margin_end"
- ]
+ ],
+ "layout": {
+  "pkg_name": "miui.systemui.plugin",
+  "pkg_id": 127,
+  "types": {
+   "1": {
+    "name": "anim",
+    "entries": 101
+   },
+   "2": {
+    "name": "animator",
+    "entries": 32
+   },
+   "3": {
+    "name": "array",
+    "entries": 86
+   },
+   "4": {
+    "name": "attr",
+    "entries": 2049
+   },
+   "5": {
+    "name": "bool",
+    "entries": 30
+   },
+   "6": {
+    "name": "color",
+    "entries": 2385
+   },
+   "7": {
+    "name": "dimen",
+    "entries": 2927
+   },
+   "8": {
+    "name": "drawable",
+    "entries": 2877
+   },
+   "9": {
+    "name": "fraction",
+    "entries": 6
+   },
+   "10": {
+    "name": "id",
+    "entries": 1320
+   },
+   "11": {
+    "name": "integer",
+    "entries": 123
+   },
+   "12": {
+    "name": "interpolator",
+    "entries": 20
+   },
+   "13": {
+    "name": "layout",
+    "entries": 515
+   },
+   "15": {
+    "name": "mipmap",
+    "entries": 1
+   },
+   "16": {
+    "name": "plurals",
+    "entries": 20
+   },
+   "17": {
+    "name": "raw",
+    "entries": 56
+   },
+   "18": {
+    "name": "string",
+    "entries": 953
+   },
+   "19": {
+    "name": "style",
+    "entries": 1842
+   },
+   "21": {
+    "name": "xml",
+    "entries": 3
+   }
+  }
+ }
 }

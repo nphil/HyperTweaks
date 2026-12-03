@@ -1,0 +1,41 @@
+package com.sevtinge.hyperceiler.features.look;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+/**
+ * P1: the only places look code may hook. Every look hook is installed through {@link #require}, which refuses
+ * anything that is not on this list. Adding a point means changing LOOK section 4 first, then this enum and its
+ * test.
+ */
+public final class HookRegistrar {
+    public enum Point {
+        /** The process start callback (not a hook on a framework method). */
+        PROCESS_START,
+        /** The methods of the resources manager that create a Resources object for an app. */
+        RESOURCES_CREATED,
+        /** After a layout is inflated, only in a process whose patch table is not empty (T2). */
+        LAYOUT_INFLATED,
+        /** The typeface lookup, only when the name map alone does not work (section 7). */
+        TYPEFACE_LOOKUP
+    }
+
+    private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
+
+    private HookRegistrar() {
+    }
+
+    /** Throws for a hook point that is not allowed. */
+    public static Point require(String name) {
+        for (Point p : ALLOWED) {
+            if (p.name().equals(name)) {
+                return p;
+            }
+        }
+        throw new IllegalArgumentException("look hook point not allowed: " + name);
+    }
+
+    public static Set<Point> allowed() {
+        return EnumSet.copyOf(ALLOWED);
+    }
+}
