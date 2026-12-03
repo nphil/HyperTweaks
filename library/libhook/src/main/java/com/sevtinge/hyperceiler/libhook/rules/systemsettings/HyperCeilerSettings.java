@@ -42,7 +42,7 @@ import io.github.lingqiqi5211.ezhooktool.xposed.common.HookParam;
 
 public class HyperCeilerSettings extends BaseHook {
 
-    private static final long HEADER_ID = 666;
+    private static final long HEADER_ID = 6670;
 
     private int settingsIconResId;
     private Class<?> mPreferenceHeader;

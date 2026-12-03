@@ -49,7 +49,7 @@ object SafeModeHandler : ICrashHandler {
 
         return runCatching {
             val intent = Intent().apply {
-                component = ComponentName("com.sevtinge.hyperceiler", "com.sevtinge.hyperceiler.home.safemode.CrashActivity")
+                component = ComponentName("net.nateshome.hypertweaks", "com.sevtinge.hyperceiler.home.safemode.CrashActivity")
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
 
                 putExtra(CrashIntentContract.KEY_PKG_ALIAS, alias)

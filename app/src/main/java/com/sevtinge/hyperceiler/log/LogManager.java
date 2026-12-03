@@ -60,7 +60,7 @@ public class LogManager {
     private static final String EXPORT_ROOT_DIR = "log";
     private static final String EXPORT_CACHE_DIR = "log_export";
     private static final String APP_EXPORT_DIR = "app";
-    private static final String FILTERED_EXPORT_DIR = "hyperceiler_filtered";
+    private static final String FILTERED_EXPORT_DIR = "hypertweaks_filtered";
     private static final String CURRENT_LOG_DIR = "log";
     private static final String OLD_LOG_DIR = "log.old";
     private static final String LSPD_EXPORT_DIR = "lspd";

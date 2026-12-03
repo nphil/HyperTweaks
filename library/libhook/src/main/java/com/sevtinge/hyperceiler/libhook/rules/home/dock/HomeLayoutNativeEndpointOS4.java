@@ -64,7 +64,7 @@ public final class HomeLayoutNativeEndpointOS4 {
      * pulls those values into a cache so that the launcher's synchronous transaction never waits
      * on a binder call. A refresh can start the module app, so idle refreshes must be sparse.
      */
-    private static final String PREFS_AUTHORITY = "com.sevtinge.hyperceiler.provider.sharedprefs";
+    private static final String PREFS_AUTHORITY = "net.nateshome.hypertweaks.provider.sharedprefs";
     // HCS1 authorization expires after five BOOTTIME seconds, even without a settings write.
     // Renew on the existing worker; notifications still coalesce slider updates promptly.
     private static final long PREFS_REFRESH_MS = 1500;

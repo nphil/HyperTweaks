@@ -31,7 +31,7 @@ import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
  * The resource is copied into PA's private files, so killing HyperCeiler changes nothing. */
 public final class ClearGadgetBridge extends BaseHook {
     public static final int WIRE_TYPE = 0x18430c01;
-    private static final String PRODUCT = "hyperceiler.home.clear12.v1";
+    private static final String PRODUCT = "hypertweaks.home.clear12.v1";
     private static final String ICON = "flutter_assets/assets/images/gadget/gadget_clear_button.webp";
     private Method parser;
     private int diagnostics;

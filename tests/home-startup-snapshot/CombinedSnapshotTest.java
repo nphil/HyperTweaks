@@ -143,7 +143,7 @@ public final class CombinedSnapshotTest {
     while(ContentResolver.queries.get()<4&&System.nanoTime()<until)Thread.sleep(20);
     check(ContentResolver.queries.get()>=4);eq(read().flags(),1);
     ContentResolver.values=prefs("allow_hook",false);ContentResolver.afterSnapshot=invalidation::block;
-    ContentResolver.signalChange("content://com.sevtinge.hyperceiler.provider.sharedprefs/pref/boolean/allow_hook");
+    ContentResolver.signalChange("content://net.nateshome.hypertweaks.provider.sharedprefs/pref/boolean/allow_hook");
     invalidation.entered();inactive(read(),0);invalidation.release.countDown();
     for(int i=0;i<100&&read().available()==0;i++)Thread.sleep(10);
     inactive(read(),1);

@@ -3,8 +3,8 @@
     <intent
         android:icon="@drawable/ic_hyperceiler_settings_v130"
         android:name="@string/app_name"
-        android:targetPackage="com.sevtinge.hyperceiler"
+        android:targetPackage="net.nateshome.hypertweaks"
         android:action="android.intent.action.VIEW"
         android:targetClass="com.sevtinge.hyperceiler.ui.SplashActivity"
-        android:tag="HYPERCEILER" />
+        android:tag="HYPERTWEAKS" />
 </config>

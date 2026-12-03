@@ -25,7 +25,7 @@ import com.sevtinge.hyperceiler.R;
 
 public final class LogDisplayHelper {
 
-    private static final String APP_PACKAGE = "com.sevtinge.hyperceiler";
+    private static final String APP_PACKAGE = "net.nateshome.hypertweaks";
     public static final String OTHER_TAG_VALUE = "Other";
     private static final String META_PREFIX = "[[HC_META uidPid=";
     private static final String META_SUFFIX = "]] ";

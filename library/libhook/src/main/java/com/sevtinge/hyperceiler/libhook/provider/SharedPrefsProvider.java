@@ -46,7 +46,7 @@ import java.util.Set;
 
 public class SharedPrefsProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.sevtinge.hyperceiler.provider.sharedprefs";
+    public static final String AUTHORITY = "net.nateshome.hypertweaks.provider.sharedprefs";
     private static final UriMatcher uriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
 
     /** Dock geometry snapshot kinds, see {@link #DOCK_GEOMETRY_KEYS}. */
@@ -86,7 +86,7 @@ public class SharedPrefsProvider extends ContentProvider {
      *
      * Usage from adb:
      *   adb shell setprop debug.hyperceiler.prefs_write 1
-     *   adb shell content call --uri content://com.sevtinge.hyperceiler.provider.sharedprefs \
+     *   adb shell content call --uri content://net.nateshome.hypertweaks.provider.sharedprefs \
      *       --method hc_debug_put --arg boolean:home_layout_workspace_padding_top_enable:true
      */
     private Bundle debugPut(String arg) {

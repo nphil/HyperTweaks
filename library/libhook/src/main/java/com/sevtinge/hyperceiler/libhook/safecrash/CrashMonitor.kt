@@ -47,7 +47,7 @@ class CrashMonitor(lpparam: PackageTarget) {
 
     companion object {
         private const val TAG = "CrashMonitor"
-        private const val RECORD_KEY = "hyperceiler_crash_record_data"
+        private const val RECORD_KEY = "hypertweaks_crash_record_data"
         private const val CRASH_TIME_WINDOW = 60000L
         private const val TRIGGER_INTERVAL = 10240L
         private const val TRIGGER_COUNT = 2

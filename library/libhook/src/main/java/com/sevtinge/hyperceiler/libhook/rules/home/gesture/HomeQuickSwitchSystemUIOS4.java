@@ -32,7 +32,7 @@ import java.util.WeakHashMap;
 /** Coexists at the platform receiver and Shell cleanup boundary, not another module's hook entry. */
 public final class HomeQuickSwitchSystemUIOS4 extends BaseHook {
     private static final String TAG_LOG="HyperCeiler.QuickSystemUI";
-    private static final Uri ROOT=Uri.parse("content://com.sevtinge.hyperceiler.provider.sharedprefs");
+    private static final Uri ROOT=Uri.parse("content://net.nateshome.hypertweaks.provider.sharedprefs");
     private final Object guard=new Object();
     private final Map<Object,HomeQuickSwitchState> receivers=new WeakHashMap<>();
     private final Map<Object,HomeQuickSwitchState> trackers=new IdentityHashMap<>();

@@ -1,3 +1,17 @@
+# HyperTweaks
+
+HyperTweaks is a personal fork of [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) (an LSPosed/libxposed module for HyperOS) with its own app identity, so it installs **side by side** with the original HyperCeiler.
+
+- **Primary target:** Xiaomi Pad 8 Pro (`25091RP04G`), HyperOS 3, Android 16.
+- **App name:** HyperTweaks. **Application ID:** `net.nateshome.hypertweaks`. Its Settings-app entry, content provider authorities, permissions, broadcast actions, system property names and prefs/database file names are all renamed so they do not collide with HyperCeiler's.
+- **Kotlin/Java package names are intentionally unchanged** (`com.sevtinge.hyperceiler.*`). Renaming them would make merging upstream fixes painful; only the Android application ID differs.
+- **Credit:** all the real work is by the HyperCeiler authors and contributors. Upstream: <https://github.com/ReChronoRain/HyperCeiler>.
+- **License:** AGPL-3.0 is kept (see `LICENSE`, `MIT_License.md` and `THIRD_PARTY_NOTICES.md`). Source for this fork is in this repository.
+
+Everything below is the original HyperCeiler README.
+
+---
+
 <div align="center">
 
 <img src="\imgs\icon.webp" width="160" height="160" style="display: block; margin: 0 auto;" alt="icon" />

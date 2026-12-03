@@ -1,7 +1,7 @@
 #!/bin/bash
 # Turn every layout knob off and take the control frame.
 ADB="/d/build-tools/android-sdk/platform-tools/adb.exe"
-URI="content://com.sevtinge.hyperceiler.provider.sharedprefs"
+URI="content://net.nateshome.hypertweaks.provider.sharedprefs"
 OUT="$1"
 "$ADB" shell setprop debug.hyperceiler.prefs_write 1
 "$ADB" shell setprop debug.hyperceiler.layout.override 0

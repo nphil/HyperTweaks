@@ -40,7 +40,7 @@ object UnlockShortCuts : BaseHook() {
                     }
                 }
 
-                list.add("com.sevtinge.hyperceiler-HYPERCEILER")
+                list.add("net.nateshome.hypertweaks-HYPERTWEAKS")
                 it.result = list
             }
     }

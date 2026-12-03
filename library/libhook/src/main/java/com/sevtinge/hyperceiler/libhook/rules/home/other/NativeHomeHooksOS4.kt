@@ -96,7 +96,7 @@ object NativeHomeHooksOS4 {
     private const val BACK_HEIGHT_KEY = "prefs_key_home_navigation_back_area_height"
     private const val BACK_WIDTH_KEY = "prefs_key_home_navigation_back_area_width"
     private const val LIBRARY_FILE = "libHyperCeilerNative.so"
-    private const val PACKAGE = "com.sevtinge.hyperceiler"
+    private const val PACKAGE = "net.nateshome.hypertweaks"
     private const val LAUNCHER_PACKAGE = "com.miui.home"
 
     private val loadGate = Any()
@@ -120,7 +120,7 @@ object NativeHomeHooksOS4 {
     @Volatile private var libraryLoaded = false
     private val preferencesRecoveryPending = AtomicBoolean()
     private val preferencesRecoveryRunning = AtomicBoolean()
-    private val diagnosticsUri = Uri.parse("content://com.sevtinge.hyperceiler.provider.sharedprefs")
+    private val diagnosticsUri = Uri.parse("content://net.nateshome.hypertweaks.provider.sharedprefs")
     // SharedPreferences may hold listeners weakly. Keep the listener alive with this process.
     private val dockEnabledListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         // PrefsBridge wraps its read/write keys, but raw preference callbacks use the stored key.

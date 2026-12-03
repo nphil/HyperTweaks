@@ -89,8 +89,8 @@ public class DevelopmentFragment extends SettingsPreferenceFragment implements P
             case "prefs_key_development_clear_app_properties" -> {
                 DialogHelper.showDialog(getActivity(), com.sevtinge.hyperceiler.core.R.string.warn, R.string.clear_app_properties_desc, (dialog, which) -> {
                     rootExecCmd("resetprop -p --delete persist.hyperceiler.log.level");
-                    rootExecCmd("resetprop -p --delete persist.service.hyperceiler.crash.report");
-                    rootExecCmd("resetprop -p --delete persist.hyperceiler.crash.report");
+                    rootExecCmd("resetprop -p --delete persist.service.hypertweaks.crash.report");
+                    rootExecCmd("resetprop -p --delete persist.hypertweaks.crash.report");
                     Toast.makeText(getActivity(), R.string.clear_app_properties_success, Toast.LENGTH_LONG).show();
                 });
             }

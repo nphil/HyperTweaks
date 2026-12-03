@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess, time, json, sys
 O=Path(__file__).resolve().parent
 A=['adb','-s','192.168.31.52:33509']
-URI='content://com.sevtinge.hyperceiler.provider.sharedprefs'
+URI='content://net.nateshome.hypertweaks.provider.sharedprefs'
 def c(*args):
     p=subprocess.run(A+list(args),capture_output=True,timeout=30)
     with (O/'device-commands.jsonl').open('a',encoding='utf-8') as f:

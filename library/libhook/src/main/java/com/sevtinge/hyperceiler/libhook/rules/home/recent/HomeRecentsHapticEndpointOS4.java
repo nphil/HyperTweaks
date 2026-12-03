@@ -16,7 +16,7 @@ import com.sevtinge.hyperceiler.libhook.utils.api.ContextUtils;
 public final class HomeRecentsHapticEndpointOS4 {
     public static final int TRANSACTION=HomeRecentsHapticProtocol.TRANSACTION,ACK=HomeRecentsHapticProtocol.ACK;
     public static final int TRANSACTION_V2=HomeRecentsHapticProtocol.TRANSACTION_V2;
-    private static final Uri PREFS=Uri.parse("content://com.sevtinge.hyperceiler.provider.sharedprefs/home_recents_haptic");
+    private static final Uri PREFS=Uri.parse("content://net.nateshome.hypertweaks.provider.sharedprefs/home_recents_haptic");
     private static int reported;
     private HomeRecentsHapticEndpointOS4() {}
     public static void receive(Parcel data,Parcel reply,int flags) {receive(data,reply,flags,false);}

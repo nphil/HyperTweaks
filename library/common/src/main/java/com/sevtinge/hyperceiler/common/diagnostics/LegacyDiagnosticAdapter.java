@@ -9,7 +9,7 @@ public final class LegacyDiagnosticAdapter {
     public static DiagnosticEvent parse(String tag,String text,String source,long rawId,long time,int pid,DiagnosticEvent anchor){
         String id="",feature="",phase="",stage="",code="",type="NATIVE_INLINE";
         text=DiagnosticEvent.bound(text,4000);
-        if(tag.equals("LSPosed.ModuleLoad")&&text.contains("MODULE_APK_LOAD_FAILED:")&&text.contains("/com.sevtinge.hyperceiler-")&&text.contains("/base.apk")){
+        if(tag.equals("LSPosed.ModuleLoad")&&text.contains("MODULE_APK_LOAD_FAILED:")&&text.contains("/net.nateshome.hypertweaks-")&&text.contains("/base.apk")){
             id="module.apk";feature="模块 APK 加载";phase="FAILED";stage="MODULE_LOAD";code="MODULE_LOAD_FAILED";type="INJECTION";
         } else if(tag.equals("LogSync.Root")&&text.startsWith("ROOT_READY:")){
             id="collection.root";feature="诊断数据采集";phase="INITIALIZED";stage="COLLECTION";code="COLLECTION_READY";pid=0;type="COLLECTION";

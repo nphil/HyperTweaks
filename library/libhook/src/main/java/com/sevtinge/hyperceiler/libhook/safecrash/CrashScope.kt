@@ -21,7 +21,7 @@ package com.sevtinge.hyperceiler.libhook.safecrash
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
 
 object CrashScope {
-    const val PROP_SAFE_MODE: String = "persist.service.hyperceiler.crash.report"
+    const val PROP_SAFE_MODE: String = "persist.service.hypertweaks.crash.report"
 
     // 包名 -> 简写别名
     private val scopeMap: Map<String, String> by lazy {

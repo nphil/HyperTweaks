@@ -12,7 +12,7 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val apkId = "HyperCeiler"
+val apkId = "HyperTweaks"
 val gitHash: String by lazy { runGitCommand("rev-parse", "--short", "HEAD") ?: "unknown" }
 val gitHashLong: String by lazy { runGitCommand("rev-parse", "HEAD") ?: "unknown" }
 val gitCommitCount: Int by lazy { runGitCommand("rev-list", "--count", "HEAD")?.toIntOrNull() ?: 0 }
@@ -45,7 +45,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = namespace
+        applicationId = "net.nateshome.hypertweaks"
         minSdk = 35
         targetSdk = 37
         versionCode = gitVersionCode

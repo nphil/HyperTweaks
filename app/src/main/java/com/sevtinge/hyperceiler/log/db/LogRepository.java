@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit;
 public class LogRepository {
 
     private static final String TAG = "LogRepository";
-    private static final String DATABASE_NAME = "hyperceiler_logs.db";
+    private static final String DATABASE_NAME = "hypertweaks_logs.db";
     private static volatile LogRepository sInstance;
 
     private final LogDao mLogDao;

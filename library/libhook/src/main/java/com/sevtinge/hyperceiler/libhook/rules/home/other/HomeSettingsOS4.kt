@@ -50,16 +50,16 @@ object HomeSettingsOS4 : BaseHook() {
     }
 
     private val titleSizeUri = Uri.parse(
-        "content://com.sevtinge.hyperceiler.provider.sharedprefs/integer/prefs_key_home_title_font_size/12"
+        "content://net.nateshome.hypertweaks.provider.sharedprefs/integer/prefs_key_home_title_font_size/12"
     )
     private val titleColorUri = Uri.parse(
-        "content://com.sevtinge.hyperceiler.provider.sharedprefs/integer/prefs_key_home_title_title_color/-1"
+        "content://net.nateshome.hypertweaks.provider.sharedprefs/integer/prefs_key_home_title_title_color/-1"
     )
     private val drawerTitleSizeUri = Uri.parse(
-        "content://com.sevtinge.hyperceiler.provider.sharedprefs/integer/prefs_key_home_drawer_title_font_size/12"
+        "content://net.nateshome.hypertweaks.provider.sharedprefs/integer/prefs_key_home_drawer_title_font_size/12"
     )
     private val titleChangesUri = Uri.parse(
-        "content://com.sevtinge.hyperceiler.provider.sharedprefs/pref"
+        "content://net.nateshome.hypertweaks.provider.sharedprefs/pref"
     )
     private var titleObserver: ContentObserver? = null
 

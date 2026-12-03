@@ -46,7 +46,7 @@ public class OobeUtils {
     public static final String EXTRA_DEBUG_OOBE = "extra_debug_oobe";
     private static final String PREF_OOBE_STATE = "pref_oobe_state";
     private static final String PREF_OPERATOR_STATUS = "operator_status";
-    private static final String PREF_HOOK_STATE = "hyperceiler_prefs";
+    private static final String PREF_HOOK_STATE = "hypertweaks_prefs";
     private static final String KEY_IS_PROVISIONED = "is_provisioned";
     private static final String KEY_ALLOW_HOOK = "prefs_key_allow_hook";
 

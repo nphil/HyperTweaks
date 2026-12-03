@@ -16,7 +16,7 @@ import java.util.Map;
 public final class AppSettingsStore {
 
     private static final String TAG = "AppSettingsStore";
-    private static final Uri GLOBAL_URI = Uri.parse("content://hyperceiler.provider.settings/global");
+    private static final Uri GLOBAL_URI = Uri.parse("content://net.nateshome.hypertweaks.provider.settings/global");
     private static final String COLUMN_NAME = "name";
     private static final String COLUMN_VALUE = "value";
 

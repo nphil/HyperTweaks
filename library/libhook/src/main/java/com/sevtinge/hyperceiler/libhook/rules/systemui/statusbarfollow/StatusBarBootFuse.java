@@ -14,7 +14,7 @@ import java.nio.file.Path;
 /** Android adapter for the pure boot fuse. Marker files are process-private and bounded. */
 public final class StatusBarBootFuse {
     private static final String TAG = "HyperCeiler.StatusBarFollow";
-    private static final String DIR = "hyperceiler_statusbar_boot_fuse";
+    private static final String DIR = "hypertweaks_statusbar_boot_fuse";
 
     private StatusBarBootFuse() { }
 

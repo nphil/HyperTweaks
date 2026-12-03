@@ -39,7 +39,7 @@ import java.lang.reflect.Method;
 /** Default-display OS4 gestures through a private platform monitor, never a guessed vendor hook. */
 public final class HomeExtraGesturesOS4 extends BaseHook {
     private static final String TAG_LOG="HyperCeiler.ExtraGesture";
-    private static final Uri ROOT=Uri.parse("content://com.sevtinge.hyperceiler.provider.sharedprefs");
+    private static final Uri ROOT=Uri.parse("content://net.nateshome.hypertweaks.provider.sharedprefs");
     private final Handler main=new Handler(Looper.getMainLooper());
     private final HomeExtraGestureState.Shake shake=new HomeExtraGestureState.Shake();
     private volatile boolean closed;

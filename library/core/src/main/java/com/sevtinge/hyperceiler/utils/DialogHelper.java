@@ -145,7 +145,7 @@ public class DialogHelper {
      * 因此必须同时清理，否则只清属性仍会一直被判定为安全模式。
      */
     private static void clearSafeModeState() {
-        ShellInit.getShell().run("setprop persist.service.hyperceiler.crash.report \"\"").sync();
+        ShellInit.getShell().run("setprop persist.service.hypertweaks.crash.report \"\"").sync();
         PrefsBridge.removeByApp("prefs_key_system_ui_safe_mode_enable");
         PrefsBridge.removeByApp("prefs_key_home_safe_mode_enable");
         PrefsBridge.removeByApp("prefs_key_system_settings_safe_mode_enable");

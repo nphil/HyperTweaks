@@ -104,7 +104,7 @@
             android:key="prefs_key_log_viewer"
             android:title="@string/log_viewer">
             <intent
-                android:targetPackage="com.sevtinge.hyperceiler"
+                android:targetPackage="net.nateshome.hypertweaks"
                 android:targetClass="com.sevtinge.hyperceiler.log.LogViewerActivity"/>
         </Preference>
 

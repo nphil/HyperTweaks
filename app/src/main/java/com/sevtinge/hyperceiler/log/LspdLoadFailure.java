@@ -7,7 +7,7 @@ final class LspdLoadFailure {
 
     static boolean matches(String header) {
         // Require our APK path, not another module mentioning HyperCeiler in a message.
-        if (header == null || !header.contains("/com.sevtinge.hyperceiler-")
+        if (header == null || !header.contains("/net.nateshome.hypertweaks-")
             || !header.contains("/base.apk")) return false;
         return header.contains("Unable to open '") || header.contains("Failed to open APK '")
             || header.contains("failed to parse ") || header.contains("Failed to parse ");

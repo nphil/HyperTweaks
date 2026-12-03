@@ -12,7 +12,7 @@ android {
     defaultConfig {
         minSdk = 35
 
-        buildConfigField("String", "APP_MODULE_ID", "\"com.sevtinge.hyperceiler\"")
+        buildConfigField("String", "APP_MODULE_ID", "\"net.nateshome.hypertweaks\"")
         buildConfigField("boolean", "STATUS_BAR_FOLLOW_AVAILABLE", "true")
         buildConfigField("boolean", "STATUS_BAR_FOLLOW_SERVER_AVAILABLE", "true")
     }

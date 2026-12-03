@@ -2,7 +2,7 @@
 # Turn the indicator knob off, relaunch the desktop, force one edit-mode cycle so the
 # indicator offset is recomputed, then screenshot. That is the control frame for the A/B.
 ADB="/d/build-tools/android-sdk/platform-tools/adb.exe"
-URI="content://com.sevtinge.hyperceiler.provider.sharedprefs"
+URI="content://net.nateshome.hypertweaks.provider.sharedprefs"
 OUT="$1"
 "$ADB" shell setprop debug.hyperceiler.prefs_write 1
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg boolean:home_layout_indicator_margin_bottom_enable:false
