@@ -8,18 +8,18 @@
 <body style="background-color: transparent;">
 <div id="content"></div>
 <div id="retry-container" style="display:none; text-align:center; margin-top:50px;">
-    <p style="color:#666;">加载失败</p>
-    <button onclick="Android.retry()" style="padding:10px 20px;">点击重试</button>
+    <p style="color:#666;">Failed to load</p>
+    <button onclick="Android.retry()" style="padding:10px 20px;">Tap to retry</button>
 </div>
 <script>
     function decodeAndParse(base64Str) {
         try {
-            // 1. 解码 Base64（处理中文乱码）
+            // 1. Decode Base64 (UTF-8 safe)
             var decodedMd = decodeURIComponent(escape(window.atob(base64Str)));
 
-            // 2. 检查 marked 库是否加载
+            // 2. Check that the marked library loaded
             if (typeof marked !== 'undefined') {
-                // 使用 marked.parse 进行渲染
+                // Render with marked.parse
                 document.getElementById('content').innerHTML = marked.parse(decodedMd);
             } else {
                 document.getElementById('content').innerHTML = "Error: marked.js not loaded";

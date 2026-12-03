@@ -352,7 +352,7 @@ public class LogViewerActivity extends BaseActivity {
                         Intent shareIntent = new Intent(Intent.ACTION_SEND);
                         shareIntent.setType("application/zip");
                         shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
-                        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "HyperCeiler Logs");
+                        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "HyperTweaks Logs");
                         shareIntent.putExtra(Intent.EXTRA_TEXT, getString(R.string.log_share_text));
                         shareIntent.setClipData(ClipData.newRawUri("hyperceiler_logs", contentUri));
                         shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -425,10 +425,6 @@ public class LogViewerActivity extends BaseActivity {
     @Override
     protected boolean onMenuItemClick(MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.menu_hook_diagnostics) {
-            startActivity(new Intent(this,com.sevtinge.hyperceiler.diagnostics.HookDiagnosticsActivity.class));
-            return true;
-        }
         if (itemId == R.id.menu_export) {
             exportLogs();
             return true;

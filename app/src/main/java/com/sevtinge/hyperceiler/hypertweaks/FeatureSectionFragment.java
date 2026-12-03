@@ -13,7 +13,6 @@ import androidx.preference.SwitchPreference;
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 import com.sevtinge.hyperceiler.dashboard.SettingsPreferenceFragment;
-import com.sevtinge.hyperceiler.diagnostics.HookDiagnosticsActivity;
 import com.sevtinge.hyperceiler.features.Feature;
 import com.sevtinge.hyperceiler.features.FeatureStatus;
 import com.sevtinge.hyperceiler.features.FeatureVisibility;
@@ -187,14 +186,5 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         });
         screen.addPreference(safeMode);
 
-        Preference diagnostics = new Preference(context);
-        diagnostics.setKey("hypertweaks_status_diagnostics");
-        diagnostics.setPersistent(false);
-        diagnostics.setTitle(R.string.hypertweaks_status_diagnostics);
-        diagnostics.setOnPreferenceClickListener(p -> {
-            startActivity(new Intent(requireContext(), HookDiagnosticsActivity.class));
-            return true;
-        });
-        screen.addPreference(diagnostics);
     }
 }

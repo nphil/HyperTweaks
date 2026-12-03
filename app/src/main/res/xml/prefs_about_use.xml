@@ -350,7 +350,7 @@
         </Preference>
         <Preference
             android:summary="tehcneko | GPL-3.0"
-            android:title="MIUI 通知修复">
+            android:title="MIUI Notification Fix">
             <intent
                 android:action="android.intent.action.VIEW"
                 android:data="https://github.com/Xposed-Modules-Repo/io.github.tehcneko.miuinotificationfix" />

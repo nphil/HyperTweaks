@@ -99,7 +99,7 @@
         <Preference android:title="@string/system_ui_statusbar_clock_desc">
             <intent
                 android:action="android.intent.action.VIEW"
-                android:data="https://zhuti.designer.xiaomi.com/docs/grammar/#时间日期" />
+                android:data="https://zhuti.designer.xiaomi.com/docs/grammar/#%E6%97%B6%E9%97%B4%E6%97%A5%E6%9C%9F" />
         </Preference>
 
         <fan.preference.DropDownPreference

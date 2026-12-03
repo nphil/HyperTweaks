@@ -210,7 +210,7 @@ public class PackagesUtils {
 
         mainIntent = new Intent();
         mainIntent.setAction(Intent.ACTION_SEND);
-        mainIntent.putExtra(Intent.EXTRA_TEXT, "HyperCeiler is the best!");
+        mainIntent.putExtra(Intent.EXTRA_TEXT, "HyperTweaks");
         mainIntent.setType("*/*");
         List<ResolveInfo> packs4 = pm.queryIntentActivities(mainIntent, PackageManager.MATCH_ALL);
 

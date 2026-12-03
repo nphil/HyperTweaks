@@ -48,7 +48,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="启用悬浮底栏"
+        android:text="Enable floating bottom bar"
         android:layout_marginHorizontal="30dp"
         android:layout_marginTop="60dp"/>
 </FrameLayout>
