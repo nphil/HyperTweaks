@@ -28,28 +28,28 @@ public class PaletteResourcesTest {
     }
 
     @Test
-    public void everyOverrideIsASystemPaletteColourInTheMatchingMode() throws IOException {
-        Map<String, String> light = read("values/colors_palette.xml");
-        Map<String, String> dark = read("values-night/colors_palette.xml");
-        assertFalse(light.isEmpty());
-        for (Map.Entry<String, String> e : light.entrySet()) {
-            assertTrue(e.getKey(), e.getKey().startsWith("miuix_") && e.getKey().endsWith("_light"));
-            assertTrue(e.getValue(), e.getValue().matches("@android:color/system_[a-z0-9_]+_light"));
-        }
-        for (Map.Entry<String, String> e : dark.entrySet()) {
-            assertTrue(e.getKey(), e.getKey().startsWith("miuix_") && e.getKey().endsWith("_dark"));
-            assertTrue(e.getValue(), e.getValue().matches("@android:color/system_[a-z0-9_]+_dark"));
+    public void everyOverrideIsASystemPaletteColourOfTheMatchingMode() throws IOException {
+        Map<String, String> all = read("values/colors_palette.xml");
+        assertFalse(all.isEmpty());
+        for (Map.Entry<String, String> e : all.entrySet()) {
+            String mode = e.getKey().endsWith("_light") ? "light" : "dark";
+            assertTrue(e.getKey(), e.getKey().startsWith("miuix_") && e.getKey().matches(".*_(light|dark)"));
+            assertTrue(e.getValue(), e.getValue().matches("@android:color/system_[a-z0-9_]+_" + mode));
         }
     }
 
     @Test
-    public void lightAndNightOverrideTheSameColours() throws IOException {
-        Map<String, String> light = read("values/colors_palette.xml");
-        Map<String, String> dark = read("values-night/colors_palette.xml");
-        Map<String, String> lightBase = new TreeMap<>();
-        light.forEach((k, v) -> lightBase.put(k.replaceAll("_light$", ""), v.replaceAll("_light$", "")));
-        Map<String, String> darkBase = new TreeMap<>();
-        dark.forEach((k, v) -> darkBase.put(k.replaceAll("_dark$", ""), v.replaceAll("_dark$", "")));
-        assertEquals(lightBase, darkBase);
+    public void lightAndDarkOverrideTheSameColoursWithTheSameRole() throws IOException {
+        Map<String, String> all = read("values/colors_palette.xml");
+        Map<String, String> light = new TreeMap<>();
+        Map<String, String> dark = new TreeMap<>();
+        all.forEach((k, v) -> {
+            if (k.endsWith("_light")) {
+                light.put(k.replaceAll("_light$", ""), v.replaceAll("_light$", ""));
+            } else {
+                dark.put(k.replaceAll("_dark$", ""), v.replaceAll("_dark$", ""));
+            }
+        });
+        assertEquals(light, dark);
     }
 }
