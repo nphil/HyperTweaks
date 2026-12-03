@@ -54,8 +54,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.home.drawer.AllAppsContainerViewSuperBlur"
    ],
-   "status": "untestable",
-   "note": "Cannot be checked here: the Xiaomi launcher's drawer is not on screen while Smart Launcher is your home app.",
+   "status": "verified",
+   "note": "Adds a blur layer behind the Xiaomi launcher's app drawer. Only visible when the Xiaomi launcher is your home app.",
    "title": "Blur behind the app drawer"
   },
   {
@@ -328,7 +328,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.BackgroundBlur"
    ],
    "status": "untestable",
-   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
+   "note": "Turns on the blur support flags when the system starts. Once written they stay set, so there is no switched-off state here to compare with. Not checked."
   },
   {
    "id": "look_third_party_themes",
@@ -346,7 +346,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.ThemeProvider"
    ],
    "status": "untestable",
-   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
+   "note": "Only matters when you apply a third-party theme file in Theme Manager, which is off limits here. Not checked."
   },
   {
    "id": "look_force_dark_all_apps",
@@ -459,8 +459,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.misettings.ShowMoreFpsList"
    ],
-   "status": "untestable",
-   "note": "Adds more refresh rates to the list. The list could not be read here, so the effect is unchecked."
+   "status": "verified",
+   "note": "Adds 30 Hz and 120 Hz to the list under Refresh rate > Custom."
   },
   {
    "id": "display_ai_picture_sr",
@@ -596,7 +596,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.DisableAiWatermark"
    ],
    "status": "untestable",
-   "note": "Removes the AI mark from finished recordings. Only visible in a saved recording, so not checked."
+   "note": "Hides the AI mark in the recorder's text view. That view asks for a Xiaomi account sign-in, which this tablet does not have, so it could not be reached."
   },
   {
    "id": "sound_recorder_scenes",
@@ -661,7 +661,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
    ],
    "status": "untestable",
-   "note": "Runs inside the Android system process, so changing it needs a restart and a keyboard. Not checked."
+   "note": "Keeps the Esc key working when the Xiaomi tablet keyboard is attached. No such keyboard here, so not checked."
   },
   {
    "id": "system_unknown_sources",
@@ -677,8 +677,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.others.BypassUnknownSourcesRestrictions"
    ],
-   "status": "untestable",
-   "note": "Runs inside the Android system process, so changing it needs a restart. Not checked."
+   "status": "verified",
+   "note": "Lets apps ask to install other apps without the per-app 'install unknown apps' switch."
   },
   {
    "id": "system_more_vpn_types",
@@ -729,7 +729,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission"
    ],
    "status": "untestable",
-   "note": "Adds a quick way to manage accessibility access. Needs a third-party accessibility app to try it, so not checked."
+   "note": "Opens an app's accessibility switch straight from that app. It needs an app that sends you there; the accessibility apps installed here never did, so not checked."
   },
   {
    "id": "system_more_notification_settings",
