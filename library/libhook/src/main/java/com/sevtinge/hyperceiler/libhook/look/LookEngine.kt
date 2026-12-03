@@ -89,29 +89,22 @@ object LookEngine {
             // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
             main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
-            val t1 = SystemClock.elapsedRealtimeNanos()
             // The app prepared everything; here only the stored bundle is read and compared, nothing is built.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val raw = PrefsBridge.getString(LookSwitches.recordKey(surface), "")
-            val g1 = SystemClock.elapsedRealtimeNanos()
             val prepared = LookGate.parse(raw)
-            val g2 = SystemClock.elapsedRealtimeNanos()
             val (installed, updated) = installedFiles(pkg)
-            val g3 = SystemClock.elapsedRealtimeNanos()
             val decision = LookGate.decide(os, prepared, layers, installed, updated) { path ->
                 val f = File(path)
                 if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
             }
             if (!decision.apply() || prepared == null) return skip(decision.reason())
 
-            val t2 = SystemClock.elapsedRealtimeNanos()
             val loader = ResourcesLoader()
             (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
                 .invoke(null, prepared.arsc, "look-$surface") as ParcelFileDescriptor).use {
                 loader.addProvider(ResourcesProvider.loadFromTable(it, null))
             }
-            val t3 = SystemClock.elapsedRealtimeNanos()
-            HookStatus.look("t_ms", "pre=%.2f pref=%.2f parse=%.2f pm=%.2f decide=%.2f load=%.2f".format((t1 - t0) / 1e6, (g1 - t1) / 1e6, (g2 - g1) / 1e6, (g3 - g2) / 1e6, (t2 - g3) / 1e6, (t3 - t2) / 1e6))
             active = Active(prepared, loader, decision)
             HookStatus.look("state", "waiting")
             HookStatus.look("layers", layers.joinToString(","))

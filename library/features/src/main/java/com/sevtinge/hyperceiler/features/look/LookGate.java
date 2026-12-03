@@ -1,9 +1,7 @@
 package com.sevtinge.hyperceiler.features.look;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -154,36 +152,41 @@ public final class LookGate {
             return null;
         }
         try {
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            org.json.JSONObject root = new org.json.JSONObject(json);
             Prepared p = new Prepared();
-            p.table = root.get("table").getAsString();
-            p.os = root.get("os").getAsString();
-            for (JsonElement e : root.getAsJsonArray("layers")) {
-                p.layers.add(e.getAsString());
+            p.table = root.getString("table");
+            p.os = root.getString("os");
+            org.json.JSONArray a = root.getJSONArray("layers");
+            for (int i = 0; i < a.length(); i++) {
+                p.layers.add(a.getString(i));
             }
-            for (JsonElement e : root.getAsJsonArray("apks")) {
-                JsonObject o = e.getAsJsonObject();
-                p.apks.add(new Stat(o.get("path").getAsString(), o.get("size").getAsLong(), o.get("mtime").getAsLong()));
+            a = root.getJSONArray("apks");
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                p.apks.add(new Stat(o.getString("path"), o.getLong("size"), o.getLong("mtime")));
             }
-            for (JsonElement e : root.getAsJsonArray("installed")) {
-                p.installed.add(e.getAsString());
+            a = root.getJSONArray("installed");
+            for (int i = 0; i < a.length(); i++) {
+                p.installed.add(a.getString(i));
             }
-            for (JsonElement e : root.getAsJsonArray("canaries")) {
-                JsonObject o = e.getAsJsonObject();
-                p.canaries.add(new Canary(o.get("n").getAsString(), o.get("i").getAsString(), o.get("v").getAsString()));
+            p.updated = root.getLong("updated");
+            a = root.getJSONArray("canaries");
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                p.canaries.add(new Canary(o.getString("n"), o.getString("i"), o.getString("v")));
             }
-            for (JsonElement e : root.getAsJsonArray("checks")) {
-                JsonObject o = e.getAsJsonObject();
-                boolean color = "c".equals(o.get("k").getAsString());
-                p.checks.add(new Check(o.get("n").getAsString(), o.get("i").getAsString(), color ? "c" : "d",
-                    color ? o.get("a").getAsString() : null, color && o.has("b") ? o.get("b").getAsString() : null,
-                    color ? 0 : o.get("d").getAsInt()));
+            a = root.getJSONArray("checks");
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                boolean color = "c".equals(o.getString("k"));
+                p.checks.add(new Check(o.getString("n"), o.getString("i"), color ? "c" : "d",
+                    color ? o.getString("a") : null, color && o.has("b") ? o.getString("b") : null,
+                    color ? 0 : o.getInt("d")));
             }
-            p.updated = root.get("updated").getAsLong();
-            p.arscId = root.get("arscId").getAsString();
-            p.arsc = Base64.getDecoder().decode(root.get("arsc").getAsString());
+            p.arscId = root.getString("arscId");
+            p.arsc = Base64.getDecoder().decode(root.getString("arsc"));
             return p;
-        } catch (RuntimeException damaged) {
+        } catch (org.json.JSONException | IllegalArgumentException damaged) {
             return null;
         }
     }

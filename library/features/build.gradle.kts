@@ -15,6 +15,9 @@ tasks.withType<JavaCompile>().configureEach {
 
 dependencies {
     implementation(libs.gson)
+    // The hooked process parses the stored bundle with the framework's own org.json (no Gson start-up cost there).
+    compileOnly("org.json:json:20240303")
+    testImplementation("org.json:json:20240303")
     testImplementation(libs.junit)
 }
 
