@@ -27,4 +27,15 @@
         <item name="android:textColor">@color/ht_dialog_item_text</item>
         <item name="checkMarkCompat">?android:attr/listChoiceIndicatorMultiple</item>
     </style>
+
+    <!-- HYPERTWEAKS: same name as the kit's, so this wins; the end-of-bar menu buttons get a 48 dp touch target. -->
+    <style name="Widget.ActionEndMenuButtonIconStyle" parent="Widget">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">1</item>
+    </style>
 </resources>
