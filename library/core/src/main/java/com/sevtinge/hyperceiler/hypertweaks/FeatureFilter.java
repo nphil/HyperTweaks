@@ -4,9 +4,11 @@ import android.content.Context;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.sevtinge.hyperceiler.features.FeatureRegistry;
 import com.sevtinge.hyperceiler.features.FeatureVisibility;
+import com.sevtinge.hyperceiler.features.ReentryGuard;
 import com.sevtinge.hyperceiler.prefs.RecommendPreference;
 import com.sevtinge.hyperceiler.prefs.XmlPreference;
 
@@ -31,6 +33,65 @@ public final class FeatureFilter {
         }
         FeatureVisibility visibility = FeatureRuntime.get(context).visibility();
         filter(fragment.getPreferenceScreen(), visibility);
+    }
+
+    /**
+     * Keeps a screen filtered. A fragment's own logic can show a hidden row again after setup, so the
+     * filter runs again whenever the screen's list changes. Our own hiding raises the same change;
+     * the guard stops that from nesting, and a second pass changes nothing, so it settles.
+     */
+    public static final class Watcher {
+        private final PreferenceFragment fragment;
+        private final ReentryGuard guard = new ReentryGuard();
+        private final RecyclerView.AdapterDataObserver observer = new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                reapply();
+            }
+
+            @Override
+            public void onItemRangeChanged(int positionStart, int itemCount) {
+                reapply();
+            }
+
+            @Override
+            public void onItemRangeInserted(int positionStart, int itemCount) {
+                reapply();
+            }
+
+            @Override
+            public void onItemRangeRemoved(int positionStart, int itemCount) {
+                reapply();
+            }
+        };
+        private RecyclerView.Adapter<?> adapter;
+
+        private Watcher(PreferenceFragment fragment) {
+            this.fragment = fragment;
+        }
+
+        private void reapply() {
+            guard.run(() -> apply(fragment));
+        }
+
+        /** Call when the fragment's view is gone. */
+        public void stop() {
+            if (adapter != null) {
+                adapter.unregisterAdapterDataObserver(observer);
+                adapter = null;
+            }
+        }
+    }
+
+    /** Starts watching a fragment's list; call from {@code onViewCreated}, and {@code stop()} from {@code onDestroyView}. */
+    public static Watcher watch(PreferenceFragment fragment) {
+        Watcher watcher = new Watcher(fragment);
+        RecyclerView list = fragment.getListView();
+        if (list != null && list.getAdapter() != null) {
+            watcher.adapter = list.getAdapter();
+            watcher.adapter.registerAdapterDataObserver(watcher.observer);
+        }
+        return watcher;
     }
 
     /** @return whether the group still shows something the user can act on */

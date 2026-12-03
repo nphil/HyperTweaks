@@ -71,6 +71,7 @@ public class DashboardFragment extends SettingsPreferenceFragment {
     private final DashboardFuncHintHelper mFuncHintHelper =
         new DashboardFuncHintHelper(this, mPageLockHelper);
     private String mQuickRestartPackageName;
+    private FeatureFilter.Watcher mFilterWatcher; // HYPERTWEAKS
 
     @Override
     public int getPreferenceScreenResId() {
@@ -136,6 +137,8 @@ public class DashboardFragment extends SettingsPreferenceFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        // HYPERTWEAKS: keep hidden rows hidden when the screen's own logic changes its list.
+        mFilterWatcher = FeatureFilter.watch(this);
         requireActivity().addMenuProvider(new MenuProvider() {
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
@@ -261,6 +264,15 @@ public class DashboardFragment extends SettingsPreferenceFragment {
 
     protected static VersionRange atMost(long maxVersionCode) {
         return DashboardFuncHintHelper.atMost(maxVersionCode);
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mFilterWatcher != null) { // HYPERTWEAKS
+            mFilterWatcher.stop();
+            mFilterWatcher = null;
+        }
+        super.onDestroyView();
     }
 
     public void setPreVisible(Preference p, boolean b) {
