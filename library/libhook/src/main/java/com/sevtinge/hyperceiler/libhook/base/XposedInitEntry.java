@@ -253,9 +253,7 @@ public class XposedInitEntry extends XposedModule {
         // even an identical APK's resource migration reproduced a later native resource crash.
         // HYPERTWEAKS: system_server never hot reloads (see HotReloadCompatibility).
         // Keep the old generation intact until normal process startup loads the new APK.
-        if (HotReloadCompatibility.requiresProcessRestart(
-                Build.VERSION.SDK_INT, DeviceHelper.System.isHyperOSVersion(4f),
-                isSystemProcess(processName))) {
+        if (HotReloadCompatibility.refusesHotReload(processName)) {
             ModuleLog.w("HyperCeiler.HotReload", "RESTART_REQUIRED: keeping live hooks/resources intact"
                 + " sdk=" + Build.VERSION.SDK_INT + " process=" + processName);
             return false;

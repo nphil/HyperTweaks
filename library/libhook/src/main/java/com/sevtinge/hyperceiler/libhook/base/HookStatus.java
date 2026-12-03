@@ -7,6 +7,7 @@ import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 
+import com.google.gson.JsonObject;
 import com.sevtinge.hyperceiler.features.HookStatusFile;
 import com.sevtinge.hyperceiler.features.HookStatusModel;
 
@@ -107,9 +108,12 @@ public final class HookStatus {
             if (dir == null) return;
             long apkMtime = 0;
             if (!sModuleApk.isEmpty()) apkMtime = new File(sModuleApk).lastModified();
-            String json = HookStatusFile.build(MODEL, sProcess, sPackage, Process.myPid(),
+            JsonObject root = HookStatusFile.build(MODEL, sProcess, sPackage, Process.myPid(),
                 Process.getStartElapsedRealtime(), bootId(), sModuleApk, apkMtime,
-                System.currentTimeMillis()).toString();
+                System.currentTimeMillis());
+            // HYPERTWEAKS: ht-pminstall.sh / ht-reinstall.sh tell a system_server that refuses hot reloads from an older one by this.
+            root.addProperty("refusesHotReload", HotReloadCompatibility.refusesHotReload(sProcess));
+            String json = root.toString();
             if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) return;
             File target = new File(dir, HookStatusFile.fileName(sProcess));
             File tmp = new File(dir, target.getName() + ".tmp");

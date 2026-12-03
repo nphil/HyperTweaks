@@ -1,5 +1,11 @@
 package com.sevtinge.hyperceiler.libhook.base;
 
+import android.os.Build;
+
+import androidx.annotation.Nullable;
+
+import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper;
+
 /** In-process resource migration compatibility, independent of launcher APK versions. */
 final class HotReloadCompatibility {
     private HotReloadCompatibility() {}
@@ -19,5 +25,11 @@ final class HotReloadCompatibility {
      */
     static boolean requiresProcessRestart(int sdk, boolean hyperOs4, boolean systemServer) {
         return systemServer || (sdk == 37 && hyperOs4);
+    }
+
+    /** What this process does when Vector offers it a hot reload; also reported in the hook status file. */
+    static boolean refusesHotReload(@Nullable String processName) {
+        return requiresProcessRestart(Build.VERSION.SDK_INT, DeviceHelper.System.isHyperOSVersion(4f),
+            BaseLoad.SYSTEM_SERVER.equals(processName) || "system_server".equals(processName));
     }
 }
