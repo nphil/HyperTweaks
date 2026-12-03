@@ -30,6 +30,8 @@ public final class SectionPane {
 
     /** Extra on the home activity: open straight into search (used by the Search row of the pane). */
     public static final String EXTRA_SEARCH = "hypertweaks_open_search";
+    /** Extra on the home activity: the page to open (0 sections list, 1 app settings, 2 about). */
+    public static final String EXTRA_PAGE = "hypertweaks_open_page";
     private static final String HOME_ACTIVITY = "com.sevtinge.hyperceiler.ui.HomePageActivity";
     private static final String UI_PREFS = "hypertweaks_ui";
     private static final String KEY_LAST = "last_section";
@@ -73,6 +75,33 @@ public final class SectionPane {
         return view;
     }
 
+    /** A row that is an action, not a section: never selected. */
+    private static TextView plainRow(Context context, float dp, int title, int iconRes, View.OnClickListener click) {
+        TextView row = new TextView(context);
+        row.setText(title);
+        row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        row.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinHeight(Math.round(56 * dp));
+        row.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), Math.round(8 * dp));
+        int color = context.getColor(R.color.ht_pane_text);
+        row.setTextColor(color);
+        Drawable icon = context.getDrawable(iconRes).mutate();
+        icon.setTint(color);
+        int size = Math.round(24 * dp);
+        icon.setBounds(0, 0, size, size);
+        row.setCompoundDrawablesRelative(icon, null, null, null);
+        row.setCompoundDrawablePadding(Math.round(16 * dp));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(click);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Math.round(4 * dp);
+        row.setLayoutParams(lp);
+        return row;
+    }
+
     public static void attach(ViewGroup container, String selectedId, OnSelect listener) {
         Context context = container.getContext();
         float dp = context.getResources().getDisplayMetrics().density;
@@ -84,31 +113,8 @@ public final class SectionPane {
         int pad = Math.round(12 * dp);
         list.setPadding(pad, Math.round(6 * dp), pad, pad);
 
-        TextView search = new TextView(context);
-        search.setText(R.string.search);
-        search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        search.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        search.setGravity(Gravity.CENTER_VERTICAL);
-        search.setMinHeight(Math.round(56 * dp));
-        search.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), Math.round(8 * dp));
-        search.setTextColor(context.getColor(R.color.ht_pane_text));
-        Drawable searchIcon = context.getDrawable(android.R.drawable.ic_menu_search).mutate();
-        searchIcon.setTint(context.getColor(R.color.ht_pane_text));
-        int iconSize = Math.round(24 * dp);
-        searchIcon.setBounds(0, 0, iconSize, iconSize);
-        search.setCompoundDrawablesRelative(searchIcon, null, null, null);
-        search.setCompoundDrawablePadding(Math.round(16 * dp));
-        search.setClickable(true);
-        search.setFocusable(true);
-        search.setOnClickListener(v -> {
-            android.content.Intent intent = new android.content.Intent().setClassName(context, HOME_ACTIVITY)
-                .putExtra(EXTRA_SEARCH, true);
-            context.startActivity(intent);
-        });
-        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        searchLp.bottomMargin = Math.round(4 * dp);
-        list.addView(search, searchLp);
+        list.addView(plainRow(context, dp, R.string.search, android.R.drawable.ic_menu_search, v ->
+            context.startActivity(new android.content.Intent().setClassName(context, HOME_ACTIVITY).putExtra(EXTRA_SEARCH, true))));
 
         List<TextView> rows = new ArrayList<>();
         List<String> ids = new ArrayList<>();
@@ -139,6 +145,14 @@ public final class SectionPane {
             rows.add(row);
             ids.add(section.id());
         }
+
+        list.addView(heading(context, R.string.ht_pane_group_more, dp));
+        list.addView(plainRow(context, dp, R.string.ht_pane_restart, android.R.drawable.ic_menu_rotate, v ->
+            com.sevtinge.hyperceiler.utils.DialogHelper.showRestartDialog(context)));
+        list.addView(plainRow(context, dp, R.string.ht_pane_app_settings, android.R.drawable.ic_menu_preferences, v ->
+            context.startActivity(new android.content.Intent().setClassName(context, HOME_ACTIVITY).putExtra(EXTRA_PAGE, 1))));
+        list.addView(plainRow(context, dp, R.string.ht_pane_about, android.R.drawable.ic_menu_info_details, v ->
+            context.startActivity(new android.content.Intent().setClassName(context, HOME_ACTIVITY).putExtra(EXTRA_PAGE, 2))));
 
         Runnable[] paint = new Runnable[1];
         String[] current = {selectedId};

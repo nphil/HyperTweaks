@@ -78,7 +78,8 @@ public class HomePageActivity extends AppCompatActivity
         // HYPERTWEAKS: on wide screens the app opens as the two-pane view (section list left, section right),
         // on the last section used. The list screen below stays for narrow screens and for search.
         if (getResources().getConfiguration().screenWidthDp >= 840
-            && !getIntent().getBooleanExtra(SectionPane.EXTRA_SEARCH, false)) {
+            && !getIntent().getBooleanExtra(SectionPane.EXTRA_SEARCH, false)
+            && !getIntent().hasExtra(SectionPane.EXTRA_PAGE)) {
             String section = SectionPane.startSection(this);
             if (section != null) {
                 Bundle args = new Bundle();
@@ -97,6 +98,11 @@ public class HomePageActivity extends AppCompatActivity
         setContentView(R.layout.activity_home);
         setupNavigation();
         restoreCurrentPage(savedInstanceState);
+        if (savedInstanceState == null && getIntent().hasExtra(SectionPane.EXTRA_PAGE)) {
+            int page = getIntent().getIntExtra(SectionPane.EXTRA_PAGE, 0);
+            mViewPager.setCurrentItem(page, false);
+            mSwitchManager.setSelectedPosition(page, false);
+        }
         // HYPERTWEAKS: no remote notice provider (no network call at all).
     }
 
