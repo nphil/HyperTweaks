@@ -105,6 +105,7 @@ public class FeatureRegistryTest {
         FeatureRegistry r = FeatureRegistry.parse(new FileReader(new File(root, "app/src/main/assets/hypertweaks/features.json")));
         java.util.List<String> missing = new java.util.ArrayList<>();
         for (Feature f : r.features()) {
+            if (f.screen() == null) continue;
             String xml = f.screen().xml();
             if (xml == null) continue;
             if (!new File(root, "library/core/src/main/res/xml/" + xml + ".xml").exists()
