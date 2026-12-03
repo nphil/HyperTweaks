@@ -17,8 +17,9 @@ public final class OsGate {
     private OsGate() {
     }
 
-    public static Decision decide(int sdk, float hyperOsMajor, boolean runOnUnverified) {
-        if (runOnUnverified || OsSupport.isVerified(sdk, hyperOsMajor)) {
+    /** {@code incremental} is the build incremental string; major and minor must both match. */
+    public static Decision decide(int sdk, String incremental, boolean runOnUnverified) {
+        if (runOnUnverified || OsSupport.isVerified(sdk, OsSupport.parseHyperOs(incremental))) {
             return new Decision(true, null);
         }
         return new Decision(false, SKIP_REASON);

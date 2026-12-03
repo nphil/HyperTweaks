@@ -25,6 +25,7 @@
     <string name="hypertweaks_guard_summary_tripped">Tripped: HyperTweaks is switched off inside Android\'s core process. Tap to turn it back on at the next restart.</string>
     <string name="hypertweaks_guard_summary_checking">Checking\u2026</string>
     <string name="hypertweaks_guard_rearmed">Startup protection is on again. HyperTweaks loads at the next restart.</string>
+    <string name="hypertweaks_guard_rearm_failed">Could not turn startup protection back on (root access is needed to remove the marker). It stays tripped.</string>
     <string name="hypertweaks_status_safe_mode">Safe mode</string>
     <string name="hypertweaks_status_diagnostics">Launcher diagnostics</string>
 </resources>

@@ -22,6 +22,25 @@ public final class OsSupport {
     private OsSupport() {
     }
 
+    /**
+     * HyperOS major.minor from the build incremental ("OS3.0.304.0.WPYMIXM" is 3.0, "OS3.1.1.0" is
+     * 3.1). Anything unreadable is 0, which no table row matches.
+     */
+    public static float parseHyperOs(String incremental) {
+        if (incremental == null) {
+            return 0f;
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(?:OS)?(\\d+)\\.(\\d+)(?:\\.|$)").matcher(incremental.trim());
+        if (!m.find()) {
+            return 0f;
+        }
+        try {
+            return Integer.parseInt(m.group(1)) + Integer.parseInt(m.group(2)) / 10f;
+        } catch (NumberFormatException tooLong) {
+            return 0f;
+        }
+    }
+
     public static boolean isVerified(int sdk, float hyperOsMajor) {
         for (Entry entry : VERIFIED) {
             if (entry.sdk() == sdk && Math.abs(entry.hyperOsMajor() - hyperOsMajor) < EPSILON) {

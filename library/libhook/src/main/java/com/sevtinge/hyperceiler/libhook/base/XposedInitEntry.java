@@ -40,6 +40,7 @@ import com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpoint
 import com.sevtinge.hyperceiler.libhook.rules.home.other.NativeHomeHooksOS4;
 import com.sevtinge.hyperceiler.libhook.rules.systemframework.others.FlagSecure;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.media3.AmbientNativeColorOS4;
+import com.sevtinge.hyperceiler.libhook.safecrash.BootGuardMilestone;
 import com.sevtinge.hyperceiler.libhook.safecrash.CrashMonitor;
 import com.sevtinge.hyperceiler.libhook.utils.api.ContextUtils;
 import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper;
@@ -101,6 +102,10 @@ public class XposedInitEntry extends XposedModule {
     @Nullable
     private volatile String blockReason;
 
+    /** HYPERTWEAKS: the boot-loop guard of this system_server start (null elsewhere or when blocked). */
+    @Nullable
+    private volatile BootGuard bootGuard;
+
     @Override
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         // HYPERTWEAKS: the boot-loop guard is the first thing the module does in system_server.
@@ -121,7 +126,7 @@ public class XposedInitEntry extends XposedModule {
         BootGuard guard = new BootGuard(Path.of(BootGuard.DIR));
         try {
             if (guard.onStart() == BootGuard.Outcome.LOAD) {
-                watchBootCompleted(guard);
+                bootGuard = guard;
                 return false;
             }
             blockReason = "guard";
@@ -143,9 +148,22 @@ public class XposedInitEntry extends XposedModule {
         }
     }
 
+    /** Clears the counter once this start has passed PHASE_BOOT_COMPLETED (no unlock needed). */
+    private void armBootGuardReset(@Nullable PackageTarget target) {
+        BootGuard guard = bootGuard;
+        if (guard == null || target == null) return;
+        boolean hooked = false;
+        try {
+            hooked = new BootGuardMilestone(target.getClassLoader(), guard).install();
+        } catch (Throwable ignored) {
+            // Fall back below.
+        }
+        if (!hooked) watchBootCompleted(guard);
+    }
+
     /**
-     * Clears the guard's counter once Android reports that boot finished. The broadcast is sent
-     * after every system_server start, which is exactly the event the counter counts.
+     * Fallback when the boot-phase hook cannot be installed: clear the counter on BOOT_COMPLETED.
+     * That broadcast waits for the user to unlock, so this path can trip the guard early.
      */
     private static void watchBootCompleted(BootGuard guard) {
         Thread waiter = new Thread(() -> {
@@ -215,6 +233,7 @@ public class XposedInitEntry extends XposedModule {
         mTarget = PackageTarget.ofSystemServer(lpparam);
         publishStatusTarget(processName, BaseLoad.SYSTEM_SERVER, new File(BootGuard.DIR));
         EzXposed.initOnSystemServerStarting(lpparam);
+        armBootGuardReset(mTarget);
     }
 
     @Override
@@ -374,7 +393,7 @@ public class XposedInitEntry extends XposedModule {
         try {
             // HYPERTWEAKS: the native library must not load on an unverified OS. At module entry the
             // preferences may not be ready, so only a ready "run on unverified OS" opens the gate.
-            if (!OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getHyperOSVersion(),
+            if (!OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getSystemVersionIncremental(),
                 prefsInited && PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false)).load()) {
                 return;
             }
@@ -620,7 +639,7 @@ public class XposedInitEntry extends XposedModule {
 
     /** Only valid once the module preferences are initialized. */
     private static OsGate.Decision osGate() {
-        return OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getHyperOSVersion(),
+        return OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getSystemVersionIncremental(),
             PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false));
     }
 

@@ -91,10 +91,11 @@ public class BannerCallback implements View.OnClickListener {
             return true;
         }
         if (ACTION_REARM_GUARD.equals(action)) {
-            GuardState.rearmAsync(() -> {
+            GuardState.rearmAsync(ok -> {
                 HomePageBannerManager.invalidateCache();
                 HomePageBannerManager.requestRefresh();
-                Toast.makeText(context, R.string.hypertweaks_guard_rearmed, Toast.LENGTH_LONG).show();
+                Toast.makeText(context, ok ? R.string.hypertweaks_guard_rearmed
+                    : R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
             });
             return true;
         }

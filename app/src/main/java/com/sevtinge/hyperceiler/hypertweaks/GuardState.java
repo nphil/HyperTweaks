@@ -8,6 +8,7 @@ import com.sevtinge.hyperceiler.features.BootGuard;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * App side of the boot-loop guard. The marker lives in {@code system_server}'s data area, so it is
@@ -39,12 +40,18 @@ public final class GuardState {
         });
     }
 
-    /** Clears the marker and counter, then calls {@code onDone} on the main thread. */
-    public static void rearmAsync(Runnable onDone) {
+    /**
+     * Clears the marker and counter, then calls {@code onDone(success)} on the main thread. The
+     * cached state follows what the marker really is afterwards, so a failed delete (no root, no
+     * permission) leaves the guard shown as tripped.
+     */
+    public static void rearmAsync(Consumer<Boolean> onDone) {
         IO.execute(() -> {
-            ShellUtils.execCommand(BootGuard.rearmShellCommand(), true);
-            tripped = ShellUtils.execCommand(BootGuard.trippedShellCommand(), true).result == 0;
-            MAIN.post(onDone);
+            boolean deleted = ShellUtils.execCommand(BootGuard.rearmShellCommand(), true).result == 0;
+            boolean stillTripped = ShellUtils.execCommand(BootGuard.trippedShellCommand(), true).result == 0;
+            tripped = stillTripped;
+            boolean ok = deleted && !stillTripped;
+            MAIN.post(() -> onDone.accept(ok));
         });
     }
 }

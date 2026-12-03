@@ -5,7 +5,7 @@ import static com.sevtinge.hyperceiler.common.utils.api.ProjectApi.isRelease;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getAndroidVersion;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getBaseOs;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getHost;
-import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getHyperOSVersion;
+import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getSystemVersionIncremental;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getRomAuthor;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getSystemVersionIncremental;
 import static com.sevtinge.hyperceiler.libhook.utils.api.PropUtils.getProp;
@@ -207,7 +207,7 @@ public class HomePageBannerManager {
             );
         }
         // HYPERTWEAKS: OsSupport table instead of upstream's version list; informational only.
-        if (!OsSupport.isVerified(getAndroidVersion(), getHyperOSVersion())) {
+        if (!OsSupport.isVerified(getAndroidVersion(), OsSupport.parseHyperOs(getSystemVersionIncremental()))) {
             return createWarningBanner(
                 "warning_sysver",
                 context.getString(PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false)

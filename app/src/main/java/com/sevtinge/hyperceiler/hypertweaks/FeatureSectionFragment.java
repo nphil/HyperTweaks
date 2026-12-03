@@ -3,6 +3,7 @@ package com.sevtinge.hyperceiler.hypertweaks;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -160,7 +161,12 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         guard.setSummary(R.string.hypertweaks_guard_summary_checking);
         guard.setOnPreferenceClickListener(p -> {
             if (GuardState.isTripped()) {
-                GuardState.rearmAsync(() -> updateGuardRow(guard));
+                GuardState.rearmAsync(ok -> {
+                    updateGuardRow(guard);
+                    if (!ok && isAdded()) {
+                        Toast.makeText(requireContext(), R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
+                    }
+                });
             }
             return true;
         });
