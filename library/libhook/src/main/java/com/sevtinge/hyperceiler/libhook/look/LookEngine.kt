@@ -16,6 +16,7 @@ import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.look.LookGuard
 import com.sevtinge.hyperceiler.features.look.LookSwitches
+import com.sevtinge.hyperceiler.features.look.StyleTable
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
@@ -40,7 +41,8 @@ object LookEngine {
     private class Active(
         val prepared: LookGate.Prepared,
         val loader: ResourcesLoader,
-        var decision: LookGate.Decision
+        var decision: LookGate.Decision,
+        val font: Boolean
     )
 
     @Volatile
@@ -105,7 +107,7 @@ object LookEngine {
                 .invoke(null, prepared.arsc, "look-$surface") as ParcelFileDescriptor).use {
                 loader.addProvider(ResourcesProvider.loadFromTable(it, null))
             }
-            active = Active(prepared, loader, decision)
+            active = Active(prepared, loader, decision, StyleTable.LAYER_TYPE in layers)
             HookStatus.look("state", "waiting")
             HookStatus.look("layers", layers.joinToString(","))
             HookRegistrar.require("RESOURCES_CREATED")
@@ -214,6 +216,10 @@ object LookEngine {
                 HookStatus.look("state", "applied")
                 HookStatus.ruleEvent(RULE_ID, "INSTALLED")
                 HookStatus.ruleEvent(RULE_ID, "EXECUTED")
+                HookStatus.look("density", r.displayMetrics.density.toString())
+                HookStatus.look("font_scale", r.configuration.fontScale.toString())
+                // The font follows the resources (S1 canaries passed) and never takes them down with it.
+                if (a.font) HookStatus.look("font", LookFont.apply(HookStatus.moduleApk()))
                 for (c in a.prepared.checks) {
                     if (c.kind() == "c") HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(java.lang.Long.decode(c.id()).toInt(), null)))
                 }
