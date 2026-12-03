@@ -18,4 +18,21 @@
     <color name="miuix_default_color_container_list_solid_dark">@android:color/system_surface_container_dark</color>
     <color name="miuix_design_default_color_surface_variant_dark">@android:color/system_surface_dark</color>
 
+
+    <!-- Secondary text (group headings, right-hand values, hints) was a faint translucent grey, under 4.5:1 on cards. -->
+    <color name="miuix_preference_category_text_color_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_preference_category_text_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_preference_right_text_color_normal_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_preference_right_text_color_normal_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_appcompat_edit_text_search_hint_color_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_appcompat_edit_text_search_hint_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_appcompat_edit_text_hint_color_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_appcompat_edit_text_hint_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_navigator_category_text_color_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_navigator_category_text_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_navigator_label_secondary_text_color_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_navigator_label_secondary_text_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_default_color_on_surface_tertiary_light">@android:color/system_on_surface_variant_light</color>
+    <color name="miuix_default_color_on_surface_tertiary_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_preference_secondary_text_color_dark">@android:color/system_on_surface_variant_dark</color>
 </resources>
