@@ -79,6 +79,14 @@ public class AppTaskManager {
             }
         });
 
+        // HYPERTWEAKS: S1 half (a): hash the look's target APKs on a background thread and store the verified record.
+        runner.addTask(new Task("LookVerify", true, "attachBaseContext") {
+            @Override
+            public void execute() {
+                com.sevtinge.hyperceiler.hypertweaks.LookVerifier.verifyAsync(context);
+            }
+        });
+
         runner.addTask(new Task("BaseEnv", false) {
             @Override
             public void execute() {

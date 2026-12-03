@@ -25,6 +25,9 @@
     <string name="hypertweaks_guard_title">Startup protection</string>
     <string name="hypertweaks_guard_summary_armed">On. Nothing is wrong.</string>
     <string name="hypertweaks_guard_summary_tripped">Triggered: HyperTweaks is off inside Android\'s core process. Tap to turn it back on at the next restart.</string>
+    <string name="hypertweaks_look_guard_title">Google look protection</string>
+    <string name="hypertweaks_look_guard_summary_armed">On. Nothing is wrong.</string>
+    <string name="hypertweaks_look_guard_summary_tripped">Triggered: Settings crashed twice with the Google look on, so the look is off. Tap to turn it back on; Settings restarts to apply it.</string>
     <string name="hypertweaks_guard_summary_checking">Checking\u2026</string>
     <string name="hypertweaks_guard_rearmed">Startup protection is back on. HyperTweaks loads at the next restart.</string>
     <string name="hypertweaks_guard_rearm_failed">Could not turn startup protection back on; removing the marker needs root access. It stays triggered.</string>

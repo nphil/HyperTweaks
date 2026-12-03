@@ -22,6 +22,11 @@ public final class LookSwitches {
         return "com.android.settings".equals(pkg) ? SURFACE_SETTINGS : null;
     }
 
+    /** Table surface name of a package ("settings"), or null when the look has no surface there. */
+    public static String surfaceName(String pkg) {
+        return "com.android.settings".equals(pkg) ? "settings" : null;
+    }
+
     public static String recordKey(String surface) {
         return RECORD_PREFIX + surface;
     }

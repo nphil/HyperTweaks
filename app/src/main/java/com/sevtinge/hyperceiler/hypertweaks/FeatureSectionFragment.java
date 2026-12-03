@@ -136,6 +136,13 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             : R.string.hypertweaks_guard_summary_armed);
     }
 
+    private void updateLookGuardRow(Preference row) {
+        if (!isAdded()) return;
+        row.setSummary(LookGuardState.isTripped()
+            ? R.string.hypertweaks_look_guard_summary_tripped
+            : R.string.hypertweaks_look_guard_summary_armed);
+    }
+
     private void buildStatus(PreferenceScreen screen, Context context) {
         FeatureRuntime runtime = FeatureRuntime.get(context);
 
@@ -176,6 +183,25 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         });
         screen.addPreference(guard);
         GuardState.refreshAsync(() -> updateGuardRow(guard));
+
+        Preference lookGuard = new Preference(context);
+        lookGuard.setKey("hypertweaks_status_look_guard");
+        lookGuard.setPersistent(false);
+        lookGuard.setTitle(R.string.hypertweaks_look_guard_title);
+        lookGuard.setSummary(R.string.hypertweaks_guard_summary_checking);
+        lookGuard.setOnPreferenceClickListener(p -> {
+            if (LookGuardState.isTripped()) {
+                LookGuardState.rearmAsync(ok -> {
+                    updateLookGuardRow(lookGuard);
+                    if (!ok && isAdded()) {
+                        Toast.makeText(requireContext(), R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+            return true;
+        });
+        screen.addPreference(lookGuard);
+        LookGuardState.refreshAsync(() -> updateLookGuardRow(lookGuard));
 
         Preference safeMode = new Preference(context);
         safeMode.setKey("hypertweaks_status_safe_mode");

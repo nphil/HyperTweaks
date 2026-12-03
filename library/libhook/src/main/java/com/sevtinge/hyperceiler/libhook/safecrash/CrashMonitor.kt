@@ -277,6 +277,9 @@ class CrashMonitor(lpparam: PackageTarget) {
                         XposedLog.e(TAG, "Crash detected: $pkgName, log: $stackTrace")
                     }
 
+                    // HYPERTWEAKS: the Google look's crash guard (S2b) counts crashes of themed apps.
+                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(pkgName, timeMillis)
+
                     handleCrashLogic(mContext, pkgName, timeMillis, crashInfo, longMsg, stackTrace)
                 }
             }

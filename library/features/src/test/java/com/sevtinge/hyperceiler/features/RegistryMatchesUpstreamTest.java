@@ -20,6 +20,7 @@ public class RegistryMatchesUpstreamTest {
         "home_recent_card_animation",
         "control_center_classic",
         "look_background_blur", "look_third_party_themes", "look_force_dark_all_apps",
+        "look_master", "look_settings", "look_layer_colors", "look_layer_shapes", "look_layer_type",
         "theme_manager_download_more", "theme_manager_local_import", "theme_manager_no_ads", "theme_manager_ai_wallpaper",
         "display_max_refresh_rate", "display_frame_rate_list", "display_ai_picture_sr", "display_ai_picture_memc",
         "display_ai_picture_ai", "display_speed_mode",

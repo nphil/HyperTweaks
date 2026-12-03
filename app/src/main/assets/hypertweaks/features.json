@@ -831,6 +831,86 @@
    ],
    "status": "verified",
    "note": "Settings' Wallpaper and Personalization rows try to open Theme Manager, which is switched off here. This sends them to the working wallpaper picker."
+  },
+  {
+   "id": "look_master",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_master"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Master switch of the Google look. Nothing is applied while it is off."
+  },
+  {
+   "id": "look_settings",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_surface_settings"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Applies the look to the Settings app."
+  },
+  {
+   "id": "look_layer_colors",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_layer_colors"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Page background, cards and accent from the colour palette."
+  },
+  {
+   "id": "look_layer_shapes",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_layer_shapes"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Row heights and corner radius."
+  },
+  {
+   "id": "look_layer_type",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_layer_type"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Text sizes."
   }
  ]
 }

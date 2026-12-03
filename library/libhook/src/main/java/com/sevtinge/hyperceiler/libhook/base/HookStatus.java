@@ -37,6 +37,8 @@ public final class HookStatus {
     private static volatile String sPackage = "";
     private static volatile String sModuleApk = "";
     private static ScheduledExecutorService sExecutor;
+    // HYPERTWEAKS: the Google look's rows (layer states, skip reason, read-back values); written under "look".
+    private static final java.util.Map<String, String> LOOK = new java.util.concurrent.ConcurrentHashMap<>();
 
     private HookStatus() {
     }
@@ -66,6 +68,26 @@ public final class HookStatus {
         } catch (Throwable ignored) {
             // Observation only.
         }
+    }
+
+    /** HYPERTWEAKS: one row of the look report (state, reason, style_init_ms, or a read-back colour). */
+    public static void look(String key, String value) {
+        try {
+            LOOK.put(key, value);
+            schedule();
+        } catch (Throwable ignored) {
+            // Observation only.
+        }
+    }
+
+    /** HYPERTWEAKS: a rule-style event for a look class, so its registry feature shows a state. */
+    public static void ruleEvent(String id, String phase) {
+        onEvent(id, phase, "");
+    }
+
+    @Nullable
+    public static String moduleApk() {
+        return sModuleApk.isEmpty() ? null : sModuleApk;
     }
 
     /** This process loads nothing, for the given reason. */
@@ -113,6 +135,13 @@ public final class HookStatus {
                 System.currentTimeMillis());
             // HYPERTWEAKS: ht-pminstall.sh / ht-reinstall.sh tell a system_server that refuses hot reloads from an older one by this.
             root.addProperty("refusesHotReload", HotReloadCompatibility.refusesHotReload(sProcess));
+            if (!LOOK.isEmpty()) {
+                JsonObject look = new JsonObject();
+                for (java.util.Map.Entry<String, String> e : new java.util.TreeMap<>(LOOK).entrySet()) {
+                    look.addProperty(e.getKey(), e.getValue());
+                }
+                root.add("look", look);
+            }
             String json = root.toString();
             if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) return;
             File target = new File(dir, HookStatusFile.fileName(sProcess));
