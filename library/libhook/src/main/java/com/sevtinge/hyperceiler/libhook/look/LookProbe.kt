@@ -41,6 +41,9 @@ object LookProbe {
 
     @JvmStatic
     fun install(process: String?, pkg: String, dir: File?, classLoader: ClassLoader) {
+        if (dir != null && File(dir, "ht-look-probe-ping").exists()) {
+            runCatching { File(dir, "ht-look-probe-boot.txt").writeText("process=$process pkg=$pkg files=${dir.list()?.filter { it.startsWith(PREFIX) }}\n") }
+        }
         if (dir == null || process != pkg || (pkg != "com.android.settings" && pkg != "com.android.systemui")) return
         val files = dir.listFiles { _, n -> n.startsWith(PREFIX) && n.endsWith(".arsc") }
         if (files.isNullOrEmpty()) return
@@ -61,6 +64,7 @@ object LookProbe {
             hookCreation(classLoader)
             attachExisting()
             watchPing(dir)
+            flush()
         } catch (t: Throwable) {
             XposedLog.e(TAG, "probe install failed", t)
             note("install failed: $t")

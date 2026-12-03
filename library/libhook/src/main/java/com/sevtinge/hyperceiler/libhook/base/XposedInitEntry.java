@@ -243,7 +243,6 @@ public class XposedInitEntry extends XposedModule {
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
         publishStatusTarget(processName, lpparam.getPackageName(), HookStatus.appDir(lpparam.getApplicationInfo()));
-        EzXposed.initOnPackageReady(lpparam);
         // HYPERTWEAKS: B7 mechanism probe; does nothing unless its debug table file exists in the app's files folder.
         try {
             com.sevtinge.hyperceiler.libhook.look.LookProbe.install(processName, lpparam.getPackageName(),
@@ -251,6 +250,7 @@ public class XposedInitEntry extends XposedModule {
         } catch (Throwable ignored) {
             // Debug probe only.
         }
+        EzXposed.initOnPackageReady(lpparam);
     }
 
     @Override
