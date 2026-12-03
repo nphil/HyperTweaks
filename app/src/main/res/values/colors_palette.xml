@@ -35,4 +35,5 @@
     <color name="miuix_default_color_on_surface_tertiary_light">@android:color/system_on_surface_variant_light</color>
     <color name="miuix_default_color_on_surface_tertiary_dark">@android:color/system_on_surface_variant_dark</color>
     <color name="miuix_preference_secondary_text_color_dark">@android:color/system_on_surface_variant_dark</color>
+    <color name="miuix_preference_secondary_text_color_light">@android:color/system_on_surface_variant_light</color>
 </resources>
