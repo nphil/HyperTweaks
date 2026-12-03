@@ -24,6 +24,7 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,6 +32,7 @@ import androidx.fragment.app.Fragment;
 
 import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 import com.sevtinge.hyperceiler.core.R;
+import com.sevtinge.hyperceiler.hypertweaks.SectionPane;
 
 import fan.appcompat.app.AppCompatActivity;
 
@@ -49,18 +51,49 @@ public class SettingsBaseActivity extends AppCompatActivity implements ActivityC
         createUiFromIntent(savedInstanceState, getIntent());
     }
 
+    private static final String STATE_SECTION = "hypertweaks_selected_section";
+    private String mSelectedSection;
+
     protected void createUiFromIntent(Bundle savedInstanceState, Intent intent) {
         setContentView(R.layout.settings_sub);
         String initialFragmentName = getInitialFragmentName(intent);
         if (!TextUtils.isEmpty(initialFragmentName)) {
             Fragment targetFragment = getTargetFragment(this, initialFragmentName, savedInstanceState);
             if (targetFragment != null) {
-                targetFragment.setArguments(getArguments(intent));
+                Bundle args = getArguments(intent);
+                targetFragment.setArguments(args);
+                // HYPERTWEAKS: on wide screens a section page gets the section list beside it.
+                ViewGroup sections = findViewById(R.id.frame_sections);
+                String sectionId = args == null ? null : args.getString(SectionPane.ARG_SECTION);
+                if (sections != null && sectionId != null) {
+                    mSelectedSection = savedInstanceState != null
+                        ? savedInstanceState.getString(STATE_SECTION, sectionId) : sectionId;
+                    SectionPane.attach(sections, mSelectedSection, this::showSection);
+                    if (!sectionId.equals(mSelectedSection)) {
+                        showSection(mSelectedSection);
+                        return;
+                    }
+                }
                 setFragment(targetFragment);
             }
         }
     }
 
+    private void showSection(String sectionId) {
+        mSelectedSection = sectionId;
+        Fragment fragment = Fragment.instantiate(this, SectionPane.SECTION_FRAGMENT);
+        Bundle args = new Bundle();
+        args.putString(SectionPane.ARG_SECTION, sectionId);
+        args.putString(":fragment:show_title", SectionPane.titleOf(this, sectionId));
+        fragment.setArguments(args);
+        setFragment(fragment);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (mSelectedSection != null) outState.putString(STATE_SECTION, mSelectedSection);
+    }
 
     public void setFragment(Fragment fragment) {
         getSupportFragmentManager()

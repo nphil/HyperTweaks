@@ -29,7 +29,7 @@ import com.sevtinge.hyperceiler.search.SearchHelper;
  */
 public class FeatureSectionFragment extends SettingsPreferenceFragment {
     /** Header extra naming the section id. */
-    public static final String ARG_SECTION = "hypertweaks_section";
+    public static final String ARG_SECTION = SectionPane.ARG_SECTION;
     private static final String STATUS_SECTION = "status";
     private static final String PREFIX = "prefs_key_";
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: section list on wide screens, following the system palette. -->
+<resources>
+    <color name="ht_pane_selected">@android:color/system_secondary_container_light</color>
+    <color name="ht_pane_text">@android:color/system_on_surface_light</color>
+    <color name="ht_pane_text_selected">@android:color/system_on_secondary_container_light</color>
+    <color name="ht_pane_divider">@android:color/system_outline_variant_light</color>
+    <dimen name="ht_pane_width">320dp</dimen>
+</resources>

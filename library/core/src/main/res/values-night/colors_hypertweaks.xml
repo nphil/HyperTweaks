@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ht_pane_selected">@android:color/system_secondary_container_dark</color>
+    <color name="ht_pane_text">@android:color/system_on_surface_dark</color>
+    <color name="ht_pane_text_selected">@android:color/system_on_secondary_container_dark</color>
+    <color name="ht_pane_divider">@android:color/system_outline_variant_dark</color>
+</resources>
