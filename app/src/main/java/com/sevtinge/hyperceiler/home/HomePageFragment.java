@@ -177,6 +177,9 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         public void onDestroyActionMode(ActionMode mode) {
             getSwitchManager().show();
             mIsInActionMode = false;
+            if (getActivity() != null && getActivity().getIntent().getBooleanExtra(com.sevtinge.hyperceiler.hypertweaks.SectionPane.EXTRA_SEARCH, false)) {
+                getActivity().finish();
+            }
             if (mSearchInput != null) {
                 mSearchInput.removeTextChangedListener(mTextWatcher);
             }
@@ -416,6 +419,10 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
             }
             startActionMode(mSearchCallback);
         });
+        // HYPERTWEAKS: the Search row of the wide-screen pane opens this list straight in search.
+        if (requireActivity().getIntent().getBooleanExtra(com.sevtinge.hyperceiler.hypertweaks.SectionPane.EXTRA_SEARCH, false)) {
+            mAnchorView.post(mAnchorView::performClick);
+        }
         TextView textView = mAnchorView.findViewById(android.R.id.input);
         textView.setHint(com.sevtinge.hyperceiler.core.R.string.search);
 

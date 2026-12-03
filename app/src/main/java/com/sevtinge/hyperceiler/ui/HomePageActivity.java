@@ -22,7 +22,9 @@ import com.sevtinge.hyperceiler.dashboard.base.ActivityCallback;
 import com.sevtinge.hyperceiler.home.HomePageFragment;
 import com.sevtinge.hyperceiler.home.IconTitleLoader;
 import com.sevtinge.hyperceiler.home.adapter.HomeContentAdapter;
+import com.sevtinge.hyperceiler.home.SubSettingLauncher;
 import com.sevtinge.hyperceiler.home.manager.PageDecorator;
+import com.sevtinge.hyperceiler.hypertweaks.SectionPane;
 import com.sevtinge.hyperceiler.home.task.AppInitializer;
 import com.sevtinge.hyperceiler.log.LogManager;
 import com.sevtinge.hyperceiler.log.XposedLogLoader;
@@ -73,6 +75,25 @@ public class HomePageActivity extends AppCompatActivity
         LogManager.init(this, null, () -> XposedLogLoader.syncLogsToDatabaseSync(this));
         // Activity 启动阶段，绑定 UI 任务（如签名校验弹窗、公告展示）
         AppInitializer.initOnActivityCreate(this, this);
+        // HYPERTWEAKS: on wide screens the app opens as the two-pane view (section list left, section right),
+        // on the last section used. The list screen below stays for narrow screens and for search.
+        if (getResources().getConfiguration().screenWidthDp >= 840
+            && !getIntent().getBooleanExtra(SectionPane.EXTRA_SEARCH, false)) {
+            String section = SectionPane.startSection(this);
+            if (section != null) {
+                Bundle args = new Bundle();
+                args.putString(SectionPane.ARG_SECTION, section);
+                new SubSettingLauncher(this)
+                    .setDestination(SectionPane.SECTION_FRAGMENT)
+                    .setTitleText(SectionPane.titleOf(this, section))
+                    .setArguments(args)
+                    .setIsSecondLayerPage(true)
+                    .launch();
+                overridePendingTransition(0, 0);
+                finish();
+                return;
+            }
+        }
         setContentView(R.layout.activity_home);
         setupNavigation();
         restoreCurrentPage(savedInstanceState);

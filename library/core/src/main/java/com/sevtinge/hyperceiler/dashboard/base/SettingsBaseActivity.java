@@ -68,6 +68,7 @@ public class SettingsBaseActivity extends AppCompatActivity implements ActivityC
                 if (sections != null && sectionId != null) {
                     mSelectedSection = savedInstanceState != null
                         ? savedInstanceState.getString(STATE_SECTION, sectionId) : sectionId;
+                    SectionPane.remember(this, mSelectedSection);
                     SectionPane.attach(sections, mSelectedSection, this::showSection);
                     if (!sectionId.equals(mSelectedSection)) {
                         showSection(mSelectedSection);
@@ -81,6 +82,7 @@ public class SettingsBaseActivity extends AppCompatActivity implements ActivityC
 
     private void showSection(String sectionId) {
         mSelectedSection = sectionId;
+        SectionPane.remember(this, sectionId);
         Fragment fragment = Fragment.instantiate(this, SectionPane.SECTION_FRAGMENT);
         Bundle args = new Bundle();
         args.putString(SectionPane.ARG_SECTION, sectionId);

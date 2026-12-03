@@ -28,11 +28,33 @@ public final class SectionPane {
     /** The page class for one section (lives in the app module). */
     public static final String SECTION_FRAGMENT = "com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment";
 
+    /** Extra on the home activity: open straight into search (used by the Search row of the pane). */
+    public static final String EXTRA_SEARCH = "hypertweaks_open_search";
+    private static final String HOME_ACTIVITY = "com.sevtinge.hyperceiler.ui.HomePageActivity";
+    private static final String UI_PREFS = "hypertweaks_ui";
+    private static final String KEY_LAST = "last_section";
+
     public interface OnSelect {
         void onSelect(String sectionId);
     }
 
     private SectionPane() {
+    }
+
+    /** The section a wide screen opens on: the last one used, else the first. */
+    public static String startSection(Context context) {
+        List<Section> sections = new ArrayList<>(FeatureRuntime.get(context).registry().sections());
+        if (sections.isEmpty()) return null;
+        sections.sort((a, b) -> Integer.compare(a.order(), b.order()));
+        String last = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getString(KEY_LAST, null);
+        for (Section section : sections) {
+            if (section.id().equals(last)) return last;
+        }
+        return sections.get(0).id();
+    }
+
+    public static void remember(Context context, String sectionId) {
+        context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAST, sectionId).apply();
     }
 
     public static String titleOf(Context context, String sectionId) {
@@ -61,6 +83,32 @@ public final class SectionPane {
         list.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(12 * dp);
         list.setPadding(pad, Math.round(6 * dp), pad, pad);
+
+        TextView search = new TextView(context);
+        search.setText(R.string.search);
+        search.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        search.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        search.setGravity(Gravity.CENTER_VERTICAL);
+        search.setMinHeight(Math.round(56 * dp));
+        search.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), Math.round(8 * dp));
+        search.setTextColor(context.getColor(R.color.ht_pane_text));
+        Drawable searchIcon = context.getDrawable(android.R.drawable.ic_menu_search).mutate();
+        searchIcon.setTint(context.getColor(R.color.ht_pane_text));
+        int iconSize = Math.round(24 * dp);
+        searchIcon.setBounds(0, 0, iconSize, iconSize);
+        search.setCompoundDrawablesRelative(searchIcon, null, null, null);
+        search.setCompoundDrawablePadding(Math.round(16 * dp));
+        search.setClickable(true);
+        search.setFocusable(true);
+        search.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent().setClassName(context, HOME_ACTIVITY)
+                .putExtra(EXTRA_SEARCH, true);
+            context.startActivity(intent);
+        });
+        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchLp.bottomMargin = Math.round(4 * dp);
+        list.addView(search, searchLp);
 
         List<TextView> rows = new ArrayList<>();
         List<String> ids = new ArrayList<>();
