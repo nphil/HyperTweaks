@@ -205,6 +205,9 @@ public abstract class BaseLoad {
     private void loadModuleResources() {
         try {
             String pkgName = getPackageName();
+            // HYPERTWEAKS: nothing in system_server reads module resources; injecting them there
+            // kept our base.apk mapped inside the framework's resource tables.
+            if (SYSTEM_SERVER.equals(pkgName)) return;
             if (!Objects.equals(ProjectApi.mAppModulePkg, pkgName)) {
                 // 热重载已携带 application context 时直接重挂新 APK 的 loader，避免等后台轮询；
                 // 这对 SystemUI 这类长生命周期进程尤为重要。
@@ -213,12 +216,11 @@ public abstract class BaseLoad {
                     EzResources.inject(activeContext);
                     return;
                 }
-                boolean isAndroid = SYSTEM_SERVER.equals(pkgName);
                 ContextUtils.getWaitContext(context -> {
                     if (context != null) {
                         EzResources.inject(context);
                     }
-                }, isAndroid);
+                }, false);
             }
         } catch (Throwable e) {
             XposedLog.e(getTag(), "get context failed! " + e);

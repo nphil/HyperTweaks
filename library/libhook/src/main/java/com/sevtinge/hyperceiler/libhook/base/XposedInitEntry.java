@@ -251,9 +251,11 @@ public class XposedInitEntry extends XposedModule {
         if (blockReason != null) return false;
         // Reject before capture/cleanup or pausing the live config publisher. On OS4/SDK37,
         // even an identical APK's resource migration reproduced a later native resource crash.
+        // HYPERTWEAKS: system_server never hot reloads (see HotReloadCompatibility).
         // Keep the old generation intact until normal process startup loads the new APK.
         if (HotReloadCompatibility.requiresProcessRestart(
-                Build.VERSION.SDK_INT, DeviceHelper.System.isHyperOSVersion(4f))) {
+                Build.VERSION.SDK_INT, DeviceHelper.System.isHyperOSVersion(4f),
+                isSystemProcess(processName))) {
             ModuleLog.w("HyperCeiler.HotReload", "RESTART_REQUIRED: keeping live hooks/resources intact"
                 + " sdk=" + Build.VERSION.SDK_INT + " process=" + processName);
             return false;
