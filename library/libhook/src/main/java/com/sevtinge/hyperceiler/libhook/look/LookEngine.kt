@@ -100,7 +100,8 @@ object LookEngine {
             if (!decision.apply() || prepared == null) return skip(decision.reason())
 
             val loader = ResourcesLoader()
-            ParcelFileDescriptor.fromData(prepared.arsc, "look-$surface").use {
+            (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
+                .invoke(null, prepared.arsc, "look-$surface") as ParcelFileDescriptor).use {
                 loader.addProvider(ResourcesProvider.loadFromTable(it, null))
             }
             active = Active(prepared, loader, decision)
