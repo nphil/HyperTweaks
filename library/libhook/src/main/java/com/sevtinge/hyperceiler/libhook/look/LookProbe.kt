@@ -170,10 +170,14 @@ object LookProbe {
                     val own = apkPaths(app.resources).any { it.endsWith("/" + t.apk) }
                     if (!own) continue
                     sb.append(line("app-context", app.resources, t)).append('\n')
-                    val cc = app.createConfigurationContext(Configuration(app.resources.configuration))
-                    sb.append(line("configuration-context", cc.resources, t)).append('\n')
-                    val dc = app.createDisplayContext(app.display ?: continue)
-                    sb.append(line("display-context", dc.resources, t)).append('\n')
+                    runCatching {
+                        val cc = app.createConfigurationContext(Configuration(app.resources.configuration))
+                        sb.append(line("configuration-context", cc.resources, t)).append('\n')
+                    }.onFailure { sb.append("configuration-context ERR $it\n") }
+                    runCatching {
+                        val dc = app.createDisplayContext(app.display)
+                        sb.append(line("display-context", dc.resources, t)).append('\n')
+                    }.onFailure { sb.append("display-context ERR $it\n") }
                 }
                 val pal = app.resources
                 sb.append("palette system_accent1_600=#%08x system_accent1_200=#%08x\n".format(
@@ -182,6 +186,8 @@ object LookProbe {
             File(dir, "ht-look-probe-status.txt").writeText(sb.toString())
         } catch (t: Throwable) {
             XposedLog.e(TAG, "readback failed", t)
+            log.append("readback failed: $t\n")
+            flush()
         }
     }
 
