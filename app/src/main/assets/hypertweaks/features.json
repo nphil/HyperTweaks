@@ -845,7 +845,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Master switch of the Google look. Nothing is applied while it is off."
   },
   {
@@ -861,7 +861,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Applies the look to the Settings app."
   },
   {
@@ -877,7 +877,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Page background, cards and accent from the colour palette."
   },
   {
