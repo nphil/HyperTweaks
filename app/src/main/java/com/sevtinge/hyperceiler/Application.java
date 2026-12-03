@@ -20,7 +20,10 @@ package com.sevtinge.hyperceiler;
 
 import static android.os.Process.killProcess;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Process;
 import android.os.UserManager;
 
@@ -58,6 +61,25 @@ public class Application extends fan.app.Application
     @Override
     public void onCreate() {
         super.onCreate();
+        setupCrashHandler();
+        // HYPERTWEAKS: a settings-provider query can start this process before the first unlock,
+        // when credential-encrypted storage (which the startup tasks use) cannot be opened.
+        // Run the startup work once the user is unlocked; the provider needs none of it.
+        UserManager users = getSystemService(UserManager.class);
+        if (users == null || users.isUserUnlocked()) {
+            startUnlockedWork();
+        } else {
+            registerReceiver(new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    unregisterReceiver(this);
+                    startUnlockedWork();
+                }
+            }, new IntentFilter(Intent.ACTION_USER_UNLOCKED));
+        }
+    }
+
+    private void startUnlockedWork() {
         // 应用启动阶段，预热非 UI 任务（如 Shell、语言包、权限检查）
         AppInitializer.initOnAppCreate(this);
         syncHookAvailabilityIfUnlocked();
@@ -66,7 +88,6 @@ public class Application extends fan.app.Application
         // A preferences Provider query can cold-start the app without opening its UI.
         // Keep the log repository ready, but never import historical logs on that path.
         LogManager.init(this, DeviceInfoBuilder::build, null);
-        setupCrashHandler();
     }
 
 

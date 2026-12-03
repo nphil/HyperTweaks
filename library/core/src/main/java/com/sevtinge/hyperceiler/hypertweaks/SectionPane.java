@@ -1,7 +1,6 @@
 package com.sevtinge.hyperceiler.hypertweaks;
 
 import android.content.Context;
-import android.content.res.TypedArray;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -99,9 +98,8 @@ public final class SectionPane {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // The action bar floats over the content: keep the list clear of it and of the status bar.
-        TypedArray a = context.obtainStyledAttributes(new int[]{android.R.attr.actionBarSize});
-        int bar = a.getDimensionPixelSize(0, Math.round(56 * dp));
-        a.recycle();
+        // The kit's actionBarSize attribute is about 2.3x the visible bar on this tablet; the bar itself is 44dp.
+        int bar = Math.round(44 * dp);
         scroll.setOnApplyWindowInsetsListener((v, insets) -> {
             int top = insets.getInsets(android.view.WindowInsets.Type.systemBars()).top;
             v.setPadding(0, top + bar, 0, 0);
