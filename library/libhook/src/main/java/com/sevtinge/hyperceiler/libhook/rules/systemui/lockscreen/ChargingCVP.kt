@@ -46,6 +46,7 @@ import kotlin.math.abs
 
 object ChargingCVP : BaseHook() {
     private const val STATE_TEXT_VIEW = "ChargingCVP.textView"
+    private const val INDICATION_TYPE_BATTERY = 3
     private val showSpacingValue by lazy {
         PrefsBridge.getBoolean("system_ui_lock_screen_show_spacing_value")
     }
@@ -62,6 +63,17 @@ object ChargingCVP : BaseHook() {
         val clazzDependency = findClass("com.android.systemui.Dependency")
         val clazzKeyguardIndicationController =
             findClass("com.android.systemui.statusbar.KeyguardIndicationController")
+
+        // HYPERTWEAKS: Android 16 builds have no ChargeUtils.getChargingHintText (the text is built
+        // inside KeyguardIndicationController), so there the battery indication is edited on its way
+        // to the lock screen instead.
+        val hintTextMethod = (findClassIfExists("com.miui.charge.ChargeUtils")
+            ?: findClassIfExists("com.android.keyguard.charge.ChargeUtils"))
+            ?.declaredMethods?.firstOrNull { it.name == "getChargingHintText" && it.parameterCount == 3 }
+        if (hintTextMethod == null) {
+            hookBatteryIndication(clazzKeyguardIndicationController)
+            return
+        }
 
         if (showSpacingValue) {
             BaseHook.getHotReloadRuntimeState(STATE_TEXT_VIEW, TextView::class.java)
@@ -87,15 +99,82 @@ object ChargingCVP : BaseHook() {
 
 
         // 修改底部文本信息
-        findClassIfExists("com.miui.charge.ChargeUtils")?: findClass("com.android.keyguard.charge.ChargeUtils").findMethod { name("getChargingHintText"); paramCount(3) }
+        hintTextMethod.createHook {
+            after { param ->
+                param.result = param.result?.let {
+                    "${getTemp()}$it\n${getCVP()}"
+                }
+            }
+        }
+
+    }
+
+    /** The battery line of the lock screen (indication type 3), with temperature and current. */
+    private fun hookBatteryIndication(controllerClass: Class<*>) {
+        findClass("com.android.systemui.keyguard.KeyguardIndicationRotateTextViewController")
+            .findMethod { name("updateIndication"); paramCount(3) }
             .createHook {
-                after { param ->
-                    param.result = param.result?.let {
-                        "${getTemp()}$it\n${getCVP()}"
-                    }
+                before { param ->
+                    if (param.args[0] != INDICATION_TYPE_BATTERY) return@before
+                    val indication = param.args[1] ?: return@before
+                    val message = indication.getObjectFieldOrNull("mMessage") as? CharSequence
+                    if (message.isNullOrEmpty()) return@before
+                    val cvp = getCVP()
+                    indication.setObjectField(
+                        "mMessage", "${getTemp()}$message" + if (cvp.isEmpty()) "" else "\n$cvp"
+                    )
                 }
             }
 
+        findClassIfExists("com.android.systemui.statusbar.phone.KeyguardIndicationTextView")?.constructors?.toList()?.createHooks {
+            after { param ->
+                (param.thisObject as TextView).apply {
+                    isSingleLine = false
+                    textSize = 8.2f
+                }
+            }
+        }
+
+        if (showSpacingValue) {
+            controllerClass.findMethod { name("init"); paramCount(0) }
+                .createHook { after { param -> refreshWhileVisible(param.thisObject) } }
+        }
+    }
+
+    /** Re-runs the indication update every few seconds while the lock screen shows it. */
+    private fun refreshWhileVisible(controller: Any) {
+        val context = controller.getObjectFieldOrNull("mContext") as? Context ?: return
+        val handler = Handler(context.mainLooper)
+        val interval = maxOf(
+            1000L, PrefsBridge.getInt("system_ui_statusbar_lock_screen_show_spacing", 6) / 2 * 1000L
+        )
+        val tick = object : Runnable {
+            override fun run() {
+                if (controller.getObjectFieldOrNull("mVisible") == true) {
+                    runCatching { controller.callMethod("updateDeviceEntryIndication", false) }
+                }
+                handler.postDelayed(this, interval)
+            }
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                handler.removeCallbacks(tick)
+                if (intent.action == Intent.ACTION_SCREEN_ON) handler.postDelayed(tick, interval)
+            }
+        }
+        context.registerReceiver(
+            receiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            },
+            Context.RECEIVER_EXPORTED
+        )
+        BaseHook.registerReceiverHotReloadCleanup(context, receiver)
+        BaseHook.registerHotReloadCleanup { handler.removeCallbacks(tick) }
+        if ((context.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive) {
+            handler.postDelayed(tick, interval)
+        }
     }
 
     private fun setShowSpacing(

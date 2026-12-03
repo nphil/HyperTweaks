@@ -59,6 +59,7 @@ import com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.tiles.Reduc
 import com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.tiles.SnowLeopardModeTile;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.tiles.SunlightModeTile;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.AllowThirdLockScreenUseFace;
+import com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.ChargingCVP;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.DisableUnlockByBleToast;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.HideLockScreenHint;
 import com.sevtinge.hyperceiler.libhook.rules.systemui.lockscreen.HideLockScreenStatusBar;
@@ -152,6 +153,8 @@ public class SystemUIB extends BaseLoad {
         initHook(AllowThirdLockScreenUseFace.INSTANCE, PrefsBridge.getBoolean("system_ui_lock_screen_allow_third_face"));
         initHook(new DisableUnlockByBleToast(), PrefsBridge.getBoolean("system_ui_lock_screen_disable_unlock_by_ble_toast"));
         initHook(LockScreenDoubleTapToSleep.INSTANCE, PrefsBridge.getBoolean("system_ui_lock_screen_double_lock"));
+        // HYPERTWEAKS: charging details on the lock screen, Android 16 path of ChargingCVP
+        initHook(ChargingCVP.INSTANCE, PrefsBridge.getBoolean("system_ui_lock_screen_show_charging_cv"));
 
         // 状态栏图标
         initHook(new StatusBarIcon(), true);
