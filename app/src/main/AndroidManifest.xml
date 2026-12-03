@@ -24,6 +24,7 @@
          from library/provision) makes Android enforce that: this app cannot open a socket. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission
         android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS"
@@ -198,6 +199,16 @@
                 <action android:name="net.nateshome.hypertweaks.crash.Service" />
             </intent-filter>
         </service>
+
+        <!-- HYPERTWEAKS: look bundle re-check after boot and after an update of this app. -->
+        <receiver
+            android:name="com.sevtinge.hyperceiler.hypertweaks.LookBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".home.safemode.CrashReceiver"

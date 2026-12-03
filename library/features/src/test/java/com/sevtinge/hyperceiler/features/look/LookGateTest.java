@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import org.junit.Rule;
 import org.junit.Test;
@@ -47,13 +48,23 @@ public class LookGateTest {
         };
     }
 
+    private static final String APK = "/system_ext/priv-app/Settings/Settings.apk";
+    private static final Set<String> COLORS = Set.of(StyleTable.LAYER_COLORS);
+    private static final long UPDATED = 1_700_000_005_000L;
+
+    private LookGate.Prepared prepared(StyleTable t, Path apk, List<String> installed) throws Exception {
+        String json = LookGate.prepare(t, COLORS, path -> apk, installed, UPDATED);
+        return LookGate.parse(json);
+    }
+
     @Test
-    public void matchingBuildAndRecordApply() throws Exception {
+    public void matchingBuildAndBundleApply() throws Exception {
         Path apk = apk("settings apk bytes");
         StyleTable t = table(apk);
-        String record = LookGate.verify(t, path -> apk);
-        assertNotNull(record);
-        LookGate.Decision d = LookGate.decide(t.os_build, t, record, stat(apk));
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        assertNotNull(p);
+        assertTrue(p.arsc.length > 0);
+        LookGate.Decision d = LookGate.decide(t.os_build, p, COLORS, List.of(APK), UPDATED, stat(apk));
         assertTrue(d.reason(), d.apply());
     }
 
@@ -61,56 +72,75 @@ public class LookGateTest {
     public void anotherOsBuildAppliesNothing() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);
-        String record = LookGate.verify(t, path -> apk);
-        assertEquals(LookGate.REASON_OS, LookGate.decide("OS3.0.305.0.WPYMIXM", t, record, stat(apk)).reason());
-        assertEquals(LookGate.REASON_OS, LookGate.decide(null, t, record, stat(apk)).reason());
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        assertEquals(LookGate.REASON_OS, LookGate.decide("OS3.0.305.0.WPYMIXM", p, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
+        assertEquals(LookGate.REASON_OS, LookGate.decide(null, p, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
     }
 
     @Test
-    public void missingOrDamagedRecordAppliesNothing() throws Exception {
+    public void missingOrDamagedBundleAppliesNothing() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, t, null, stat(apk)).reason());
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, t, "", stat(apk)).reason());
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, t, "{not json", stat(apk)).reason());
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, t, "{\"table\":\"other\",\"apks\":[]}", stat(apk)).reason());
+        assertNull(LookGate.parse(null));
+        assertNull(LookGate.parse(""));
+        assertNull(LookGate.parse("{not json"));
+        assertNull(LookGate.parse("{\"table\":\"other\"}"));
+        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, null, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
     }
 
     @Test
-    public void changedPathSizeOrTimeAppliesNothing() throws Exception {
+    public void aBundleForOtherLayersIsNotUsed() throws Exception {
+        Path apk = apk("x");
+        StyleTable t = table(apk);
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        Set<String> more = Set.of(StyleTable.LAYER_COLORS, StyleTable.LAYER_SHAPES);
+        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, p, more, List.of(APK), UPDATED, stat(apk)).reason());
+    }
+
+    @Test
+    public void changedFileSizeTimeOrUpdateTimeAppliesNothing() throws Exception {
         Path apk = apk("abc");
         StyleTable t = table(apk);
-        String record = LookGate.verify(t, path -> apk);
-        // path gone
-        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, t, record, p -> null).reason());
-        // size differs
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        List<String> inst = List.of(APK);
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> null).reason());
         assertEquals(LookGate.REASON_FINGERPRINT,
-            LookGate.decide(t.os_build, t, record, p -> new LookGate.Stat(p, 4, 1_700_000_000_000L)).reason());
-        // modification time differs (package replaced)
+            LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> new LookGate.Stat(x, 4, 1_700_000_000_000L)).reason());
         assertEquals(LookGate.REASON_FINGERPRINT,
-            LookGate.decide(t.os_build, t, record, p -> new LookGate.Stat(p, 3, 1_700_000_001_000L)).reason());
-        // another path
-        StyleTable moved = table(apk);
-        moved.apks.get(0).path = "/product/app/Other.apk";
-        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, moved, record, stat(apk)).reason());
+            LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> new LookGate.Stat(x, 3, 1_700_000_001_000L)).reason());
+        // package replaced by an update that kept the file's size and time
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, p, COLORS, inst, UPDATED + 1, stat(apk)).reason());
     }
 
     @Test
-    public void digestRecordIsNotCreatedWhenTheApkDiffers() throws Exception {
+    public void anExtraOrMissingSplitAppliesNothing() throws Exception {
+        Path apk = apk("abc");
+        StyleTable t = table(apk);
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        assertEquals(LookGate.REASON_FINGERPRINT,
+            LookGate.decide(t.os_build, p, COLORS, List.of(APK, "/data/app/split_x.apk"), UPDATED, stat(apk)).reason());
+        // the table's file set is not what is installed: no bundle at all
+        assertNull(LookGate.prepare(t, COLORS, path -> apk, List.of(APK, "/data/app/split_x.apk"), UPDATED));
+        assertNull(LookGate.prepare(t, COLORS, path -> apk, List.of(), UPDATED));
+    }
+
+    @Test
+    public void bundleIsNotCreatedWhenTheApkDiffers() throws Exception {
         Path apk = apk("original");
         StyleTable t = table(apk);
+        List<String> inst = List.of(APK);
         Path other = apk("tampered");           // same length, other bytes
-        assertNull(LookGate.verify(t, path -> other));
+        assertNull(LookGate.prepare(t, COLORS, path -> other, inst, UPDATED));
         Path shorter = apk("short");
-        assertNull(LookGate.verify(t, path -> shorter));
-        assertNull(LookGate.verify(t, path -> null));
+        assertNull(LookGate.prepare(t, COLORS, path -> shorter, inst, UPDATED));
+        assertNull(LookGate.prepare(t, COLORS, path -> null, inst, UPDATED));
     }
 
     @Test
     public void aCanaryThatReadsDifferentlyStopsEverything() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);
-        LookGate.Decision ok = LookGate.decide(t.os_build, t, LookGate.verify(t, path -> apk), stat(apk));
+        LookGate.Decision ok = LookGate.decide(t.os_build, prepared(t, apk, List.of(APK)), COLORS, List.of(APK), UPDATED, stat(apk));
         assertTrue(LookGate.withCanaries(ok, List.of()).apply());
         LookGate.Decision bad = LookGate.withCanaries(ok, List.of("miuix_theme_radius_common"));
         assertFalse(bad.apply());

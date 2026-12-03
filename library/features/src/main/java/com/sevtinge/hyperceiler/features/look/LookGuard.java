@@ -15,8 +15,8 @@ import java.nio.file.StandardCopyOption;
  */
 public final class LookGuard {
     public static final int MAX_UNCLEARED = 2;
-    /** Delay before the main-thread task clears the counter. Settings is often killed within a minute, so this is short. */
-    public static final long CLEAR_AFTER_MS = 10_000;
+    /** Delay before the main-thread task clears the counter. */
+    public static final long CLEAR_AFTER_MS = 60_000;
     public static final String COUNTER_FILE = "look-guard";
     public static final String TRIPPED_FILE = "look-tripped";
 

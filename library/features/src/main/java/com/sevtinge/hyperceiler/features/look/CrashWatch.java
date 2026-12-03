@@ -19,6 +19,8 @@ import java.util.Set;
 public final class CrashWatch {
     public static final long WINDOW_MS = 10 * 60 * 1000;
     public static final int TRIP_COUNT = 2;
+    /** One incident is often reported twice (crash handler and drop box); reports this close together count once. */
+    public static final long DEDUP_MS = 5_000;
     public static final String FILE = "look-crashes";
     /** System property carrying the tripped packages, comma separated. */
     public static final String TRIP_PROPERTY = "persist.service.hypertweaks.look.tripped";
@@ -51,6 +53,11 @@ public final class CrashWatch {
         if (!lookOn) {
             persist();
             return false;
+        }
+        for (String[] r : reports) {
+            if (r[0].equals(pkg) && Math.abs(nowMs - Long.parseLong(r[1])) < DEDUP_MS) {
+                return false;
+            }
         }
         reports.add(new String[]{pkg, Long.toString(nowMs)});
         int n = 0;
@@ -107,5 +114,33 @@ public final class CrashWatch {
     /** Root shell command that clears the trip list (the user's re-arm). */
     public static String rearmShellCommand() {
         return "setprop " + TRIP_PROPERTY + " ''";
+    }
+
+    private static final java.util.regex.Pattern PROCESS_LINE = java.util.regex.Pattern.compile("(?m)^Process: (\\S+)");
+    private static final java.util.regex.Pattern TOMBSTONE_LINE = java.util.regex.Pattern.compile(">>> (\\S+) <<<");
+
+    /**
+     * The package behind a drop box entry of an ANR or a native crash, or null when the entry is of another kind. Tags:
+     * data_app_anr and data_app_native_crash carry a "Process:" header line, SYSTEM_TOMBSTONE the ">>> name <<<" line.
+     * A process name with a colon belongs to the package before it.
+     */
+    public static String packageOfReport(String tag, String text) {
+        if (tag == null || text == null) {
+            return null;
+        }
+        java.util.regex.Matcher m;
+        switch (tag) {
+            case "data_app_anr", "data_app_native_crash" -> m = PROCESS_LINE.matcher(text);
+            case "SYSTEM_TOMBSTONE" -> m = TOMBSTONE_LINE.matcher(text);
+            default -> {
+                return null;
+            }
+        }
+        if (!m.find()) {
+            return null;
+        }
+        String name = m.group(1);
+        int colon = name.indexOf(':');
+        return colon > 0 ? name.substring(0, colon) : name;
     }
 }

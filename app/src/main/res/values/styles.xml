@@ -23,7 +23,7 @@
     <style name="Widget.AlertDialogListItem.MultiChoice" parent="Widget.AlertDialogListItem">
         <item name="android:textAppearance">@style/TextAppearance.AlertDialogListItem.MultiChoice</item>
         <item name="android:background">@drawable/ht_dialog_item_bg</item>
-        <item name="android:foreground">?attr/dialogMultiChoiceListItemForeground</item>
+        <item name="android:foreground">?android:attr/selectableItemBackground</item>
         <item name="android:textColor">@color/ht_dialog_item_text</item>
         <item name="checkMarkCompat">?android:attr/listChoiceIndicatorMultiple</item>
     </style>

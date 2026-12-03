@@ -11,22 +11,18 @@ import android.os.SystemClock
 import android.util.TypedValue
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge
-import com.sevtinge.hyperceiler.features.look.ArscWriter
 import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.look.LookGuard
 import com.sevtinge.hyperceiler.features.look.LookSwitches
-import com.sevtinge.hyperceiler.features.look.StyleTable
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.io.File
-import java.io.InputStreamReader
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
-import java.util.zip.ZipFile
 
 /**
  * HYPERTWEAKS: the Google look engine (LOOK sections 3 to 6, mechanism L): serves our values for the resources named in a style table by
@@ -42,8 +38,7 @@ object LookEngine {
     private const val RULE_ID = "com.sevtinge.hyperceiler.libhook.look.LookEngine"
 
     private class Active(
-        val table: StyleTable,
-        val entries: List<StyleTable.Entry>,
+        val prepared: LookGate.Prepared,
         val loader: ResourcesLoader,
         var decision: LookGate.Decision
     )
@@ -53,6 +48,17 @@ object LookEngine {
     private val seen: MutableMap<Resources, Boolean> = Collections.synchronizedMap(WeakHashMap())
     private var canariesChecked = false
     private var reported = false
+    private val main = Handler(Looper.getMainLooper())
+
+    /** The only ResourcesManager methods that create Resources objects on this build; any other shape means no look. */
+    private val creationMethods = mapOf(
+        "createBaseTokenResources" to
+            "android.os.IBinder,java.lang.String,[Ljava.lang.String;,[Ljava.lang.String;,[Ljava.lang.String;,[Ljava.lang.String;," +
+            "int,android.content.res.Configuration,android.content.res.CompatibilityInfo,java.lang.ClassLoader,java.util.List",
+        "getResources" to
+            "android.os.IBinder,java.lang.String,[Ljava.lang.String;,[Ljava.lang.String;,[Ljava.lang.String;,[Ljava.lang.String;," +
+            "java.lang.Integer,android.content.res.Configuration,android.content.res.CompatibilityInfo,java.lang.ClassLoader,java.util.List"
+    )
 
     @JvmStatic
     fun install(process: String?, pkg: String, dir: File?, classLoader: ClassLoader) {
@@ -80,33 +86,28 @@ object LookEngine {
             if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
-            // Cleared by a main-thread task a few seconds from now: a start that crashes or freezes first leaves the count behind.
-            Handler(Looper.getMainLooper()).postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
+            // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
+            main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
-            val apkPath = HookStatus.moduleApk() ?: return skip("skipped:no-module-apk")
+            // The app prepared everything; here only the stored bundle is read and compared, nothing is built.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
-            val table = loadTable(apkPath, "$os-$surface") ?: return skip(LookGate.REASON_OS)
-            val decision = LookGate.decide(os, table, PrefsBridge.getString("look_verified_settings", "")) { path ->
+            val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(surface), ""))
+            val (installed, updated) = installedFiles(pkg)
+            val decision = LookGate.decide(os, prepared, layers, installed, updated) { path ->
                 val f = File(path)
                 if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
             }
-            if (!decision.apply()) return skip(decision.reason())
+            if (!decision.apply() || prepared == null) return skip(decision.reason())
 
-            val entries = table.entries.filter { it.layer in layers }
-            val arsc = ArscWriter.build(table, layers) ?: return skip("skipped:empty-table")
-            val file = File(dir, "look-$surface.arsc")
-            val tmp = File(dir, file.name + ".tmp")
-            tmp.writeBytes(arsc)
-            tmp.renameTo(file)
             val loader = ResourcesLoader()
-            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use {
+            ParcelFileDescriptor.fromData(prepared.arsc, "look-$surface").use {
                 loader.addProvider(ResourcesProvider.loadFromTable(it, null))
             }
-            active = Active(table, entries, loader, decision)
+            active = Active(prepared, loader, decision)
             HookStatus.look("state", "waiting")
             HookStatus.look("layers", layers.joinToString(","))
             HookRegistrar.require("RESOURCES_CREATED")
-            hookCreation(classLoader)
+            if (!hookCreation(classLoader)) return skip("skipped:hooks")
             attachExisting()
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
@@ -122,21 +123,28 @@ object LookEngine {
         HookStatus.look("state", reason)
     }
 
-    private fun loadTable(moduleApk: String, id: String): StyleTable? {
-        ZipFile(moduleApk).use { zip ->
-            val e = zip.getEntry("assets/hypertweaks/look/$id.json") ?: return null
-            return InputStreamReader(zip.getInputStream(e), Charsets.UTF_8).use { StyleTable.parse(it) }
-        }
+    /** Every file of the installed package (base and splits) and its last update time, from the package manager. */
+    private fun installedFiles(pkg: String): Pair<List<String>, Long> {
+        val pm = Class.forName("android.app.ActivityThread").getMethod("getPackageManager").invoke(null)
+        val m = pm.javaClass.getMethod("getPackageInfo", String::class.java, java.lang.Long.TYPE, Integer.TYPE)
+        val info = m.invoke(pm, pkg, 0L, android.os.Process.myUid() / 100000) as android.content.pm.PackageInfo
+        val ai = info.applicationInfo!!
+        return (listOf(ai.sourceDir) + (ai.splitSourceDirs?.toList() ?: emptyList())) to info.lastUpdateTime
     }
 
-    private fun hookCreation(cl: ClassLoader) {
+    private fun hookCreation(cl: ClassLoader): Boolean {
         val cls = Class.forName("android.app.ResourcesManager", false, cl)
+        var hooked = 0
         for (m in cls.declaredMethods) {
             if (m.returnType != Resources::class.java) continue
+            val want = creationMethods[m.name] ?: continue
+            if (m.parameterTypes.joinToString(",") { it.name } != want) continue
             m.createHook {
                 after { param -> (param.result as? Resources)?.let { attach(it) } }
             }
+            hooked++
         }
+        return hooked > 0
     }
 
     /** Resources objects that exist already (created before the hook). */
@@ -168,62 +176,86 @@ object LookEngine {
         return assets.map { it!!.javaClass.getMethod("getAssetPath").invoke(it) as String }
     }
 
+    private val attached: MutableSet<Resources> = Collections.newSetFromMap(WeakHashMap())
+
+    /** Attachment is serialized on the main thread: other threads hand over and wait briefly, else leave stock values. */
     private fun attach(r: Resources) {
+        if (active == null || seen.containsKey(r)) return
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            attachNow(r)
+        } else {
+            val latch = java.util.concurrent.CountDownLatch(1)
+            main.post { try { attachNow(r) } finally { latch.countDown() } }
+            latch.await(300, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private fun attachNow(r: Resources) {
         val a = active ?: return
         if (seen.containsKey(r)) return
         try {
-            val target = a.table.apks[0].path
+            val target = a.prepared.apks[0].path
             if (target !in apkPaths(r)) return
             if (!canariesChecked) {
                 canariesChecked = true
-                val bad = a.table.canaries.filter { !canaryMatches(r, it) }.map { it.name }
+                val bad = a.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
                 a.decision = LookGate.withCanaries(a.decision, bad)
                 if (!a.decision.apply()) return skip(a.decision.reason())
             }
             r.addLoaders(a.loader)
+            attached += r
             val wrong = readBack(r, a)
-            if (wrong != null) {
-                r.removeLoaders(a.loader)
-                return skip("failed:readback:$wrong")
-            }
+            if (wrong != null) return rollBack("failed:readback:$wrong")
             seen[r] = true
             if (!reported) {
                 reported = true
                 HookStatus.look("state", "applied")
                 HookStatus.ruleEvent(RULE_ID, "INSTALLED")
                 HookStatus.ruleEvent(RULE_ID, "EXECUTED")
-                for (e in a.entries) {
-                    if (e.type == "color") HookStatus.look("color." + e.name, "#%08x".format(r.getColor(e.idValue(), null)))
+                for (c in a.prepared.checks) {
+                    if (c.kind() == "c") HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(java.lang.Long.decode(c.id()).toInt(), null)))
                 }
             }
         } catch (t: Throwable) {
             XposedLog.e(TAG, "attach failed", t)
-            skip("failed:" + t.javaClass.simpleName)
+            rollBack("failed:" + t.javaClass.simpleName)
         }
+    }
+
+    /** Any failure: every loader attached in this process comes off again, nothing more is attached. */
+    private fun rollBack(reason: String) {
+        val a = active
+        active = null
+        if (a != null) {
+            for (r in attached.toList()) runCatching { r.removeLoaders(a.loader) }
+        }
+        attached.clear()
+        HookStatus.look("state", reason)
     }
 
     /** S7: every changed value must now read as ours through this Resources. Returns the first name that does not, or null. */
     private fun readBack(r: Resources, a: Active): String? {
         val night = (r.configuration.uiMode and 0x30) == 0x20
-        for (e in a.entries) {
-            val ok = if (e.type == "color") {
-                val ref = if (night && e.ref_night_id != null) e.ref_night_id else e.ref_id
-                r.getColor(e.idValue(), null) == r.getColor(java.lang.Long.decode(ref).toInt(), null)
+        for (c in a.prepared.checks) {
+            val id = java.lang.Long.decode(c.id()).toInt()
+            val ok = if (c.kind() == "c") {
+                val ref = if (night && c.refNight() != null) c.refNight() else c.ref()
+                r.getColor(id, null) == r.getColor(java.lang.Long.decode(ref).toInt(), null)
             } else {
                 val tv = TypedValue()
-                r.getValue(e.idValue(), tv, true)
-                tv.type == TypedValue.TYPE_DIMENSION && tv.data == ArscWriter.dimension(e.ours)
+                r.getValue(id, tv, true)
+                tv.type == TypedValue.TYPE_DIMENSION && tv.data == c.data()
             }
-            if (!ok) return e.name
+            if (!ok) return c.name()
         }
         return null
     }
 
     /** S1: a stock dimension that is not in our table must still read as the table says, else ids moved. */
-    private fun canaryMatches(r: Resources, c: StyleTable.Canary): Boolean {
-        val m = Regex("""(-?[0-9.]+)(dp|sp)""").matchEntire(c.value) ?: return false
+    private fun canaryMatches(r: Resources, c: LookGate.Canary): Boolean {
+        val m = Regex("""(-?[0-9.]+)(dp|sp)""").matchEntire(c.value()) ?: return false
         val tv = TypedValue()
-        r.getValue(java.lang.Long.decode(c.id).toInt(), tv, true)
+        r.getValue(java.lang.Long.decode(c.id()).toInt(), tv, true)
         if (tv.type != TypedValue.TYPE_DIMENSION) return false
         val unit = if (m.groupValues[2] == "dp") 1 else 2
         return (tv.data and 0xf) == unit && Math.abs(TypedValue.complexToFloat(tv.data) - m.groupValues[1].toFloat()) < 0.02f

@@ -60,6 +60,9 @@ class CrashMonitor(lpparam: PackageTarget) {
 
         hookAppErrors(classLoader)
 
+        // HYPERTWEAKS: ANRs and native crashes for the look's crash guard.
+        runCatching { hookDropBox(classLoader) }.onFailure { XposedLog.e(TAG, "drop box hook failed", it) }
+
         hookRescueParty(classLoader)
     }
 
@@ -281,6 +284,27 @@ class CrashMonitor(lpparam: PackageTarget) {
                     com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(pkgName, timeMillis)
 
                     handleCrashLogic(mContext, pkgName, timeMillis, crashInfo, longMsg, stackTrace)
+                }
+            }
+    }
+
+    /**
+     * HYPERTWEAKS: ANRs and native crashes of themed apps never reach handleAppCrashInActivityController. They are all written to the
+     * drop box (tags data_app_anr, data_app_native_crash, SYSTEM_TOMBSTONE), so the look's crash guard listens there; reports of one
+     * incident that arrive twice are counted once by CrashWatch.
+     */
+    private fun hookDropBox(classLoader: ClassLoader) {
+        val cls = com.sevtinge.hyperceiler.libhook.base.BaseHook.findClassIfExists("com.android.server.DropBoxManagerService", classLoader)
+            ?: return
+        cls.declaredMethods.filter { it.name == "add" && it.parameterTypes.size == 1 && it.parameterTypes[0].name == "android.os.DropBoxManager\$Entry" }
+            .forEach { m ->
+                m.createHook {
+                    after { param ->
+                        val entry = param.args[0] as? android.os.DropBoxManager.Entry ?: return@after
+                        val tag = entry.tag
+                        if (tag != "data_app_anr" && tag != "data_app_native_crash" && tag != "SYSTEM_TOMBSTONE") return@after
+                        com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onDropBox(tag, entry.getText(4096))
+                    }
                 }
             }
     }

@@ -12,12 +12,16 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collection;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.List;
 import java.util.function.Function;
 
 /**
- * Exact-build gate S1. Half (a) runs in the HyperTweaks app: {@link #verify} hashes every APK of a table and,
- * when all digests match, returns the "verified" record (path, size, modification time). Half (b) runs inside
+ * Exact-build gate S1. Half (a) runs in the HyperTweaks app: {@link #prepare} hashes every APK of a table and,
+ * when all digests match, returns the verified bundle (fingerprint, ready table). Half (b) runs inside
  * the hooked process: {@link #decide} compares that record with what the file looks like now, without reading
  * the file, and checks the OS build and the canary read-back. Anything that does not match means nothing is
  * applied in that process, with a reason.
@@ -39,10 +43,54 @@ public final class LookGate {
     private LookGate() {
     }
 
-    /** Record JSON as stored in the preferences, or null when any digest or size differs. */
-    public static String verify(StyleTable table, Function<String, Path> files) throws IOException {
+    /** One value to read back after attaching (S7): a colour that must equal a framework colour, or a dimension word. */
+    public record Check(String name, String id, String kind, String ref, String refNight, int data) {
+    }
+
+    public record Canary(String name, String id, String value) {
+    }
+
+    /** The prepared bundle the app stores for a surface: the verified fingerprint, the ready resource table and what to read back. */
+    public static final class Prepared {
+        public String table;
+        public String os;
+        public List<String> layers = new ArrayList<>();
+        public List<Stat> apks = new ArrayList<>();
+        public List<String> installed = new ArrayList<>();
+        public long updated;
+        public List<Canary> canaries = new ArrayList<>();
+        public List<Check> checks = new ArrayList<>();
+        public byte[] arsc;
+        public String arscId;
+    }
+
+    /**
+     * Half (a), in the app on a background thread: hashes every APK of the table; when all digests match and the installed set of
+     * files is exactly the table's, returns the bundle as JSON (fingerprint, ready table, read-back list). Null when anything
+     * differs or the layers give an empty table.
+     *
+     * @param installed  every file of the installed package (base and splits)
+     * @param updateTime the package manager's last update time of the package
+     */
+    public static String prepare(StyleTable table, Set<String> layers, Function<String, Path> files, Collection<String> installed,
+                                 long updateTime) throws IOException {
+        Set<String> want = new TreeSet<>();
+        for (StyleTable.Apk apk : table.apks) {
+            want.add(apk.path);
+        }
+        if (!want.equals(new TreeSet<>(installed))) {
+            return null;
+        }
+        byte[] arsc = ArscWriter.build(table, layers);
+        if (arsc == null) {
+            return null;
+        }
         JsonObject root = new JsonObject();
         root.addProperty("table", table.table_id);
+        root.addProperty("os", table.os_build);
+        JsonArray lay = new JsonArray();
+        new TreeSet<>(layers).forEach(lay::add);
+        root.add("layers", lay);
         JsonArray list = new JsonArray();
         for (StyleTable.Apk apk : table.apks) {
             Path file = files.apply(apk.path);
@@ -59,7 +107,85 @@ public final class LookGate {
             list.add(o);
         }
         root.add("apks", list);
+        JsonArray inst = new JsonArray();
+        want.forEach(inst::add);
+        root.add("installed", inst);
+        root.addProperty("updated", updateTime);
+        JsonArray can = new JsonArray();
+        for (StyleTable.Canary c : table.canaries) {
+            JsonObject o = new JsonObject();
+            o.addProperty("n", c.name);
+            o.addProperty("i", c.id);
+            o.addProperty("v", c.value);
+            can.add(o);
+        }
+        root.add("canaries", can);
+        JsonArray chk = new JsonArray();
+        for (StyleTable.Entry e : table.entries) {
+            if (!layers.contains(e.layer)) {
+                continue;
+            }
+            JsonObject o = new JsonObject();
+            o.addProperty("n", e.name);
+            o.addProperty("i", e.id);
+            if ("color".equals(e.type)) {
+                o.addProperty("k", "c");
+                o.addProperty("a", e.ref_id);
+                if (e.ref_night_id != null) {
+                    o.addProperty("b", e.ref_night_id);
+                }
+            } else {
+                o.addProperty("k", "d");
+                o.addProperty("d", ArscWriter.dimension(e.ours));
+            }
+            chk.add(o);
+        }
+        root.add("checks", chk);
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(arsc);
+        root.addProperty("arscId", Long.toHexString(crc.getValue()) + "-" + arsc.length);
+        root.addProperty("arsc", Base64.getEncoder().encodeToString(arsc));
         return root.toString();
+    }
+
+    /** The bundle, or null when it is missing or damaged. */
+    public static Prepared parse(String json) {
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
+        try {
+            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            Prepared p = new Prepared();
+            p.table = root.get("table").getAsString();
+            p.os = root.get("os").getAsString();
+            for (JsonElement e : root.getAsJsonArray("layers")) {
+                p.layers.add(e.getAsString());
+            }
+            for (JsonElement e : root.getAsJsonArray("apks")) {
+                JsonObject o = e.getAsJsonObject();
+                p.apks.add(new Stat(o.get("path").getAsString(), o.get("size").getAsLong(), o.get("mtime").getAsLong()));
+            }
+            for (JsonElement e : root.getAsJsonArray("installed")) {
+                p.installed.add(e.getAsString());
+            }
+            for (JsonElement e : root.getAsJsonArray("canaries")) {
+                JsonObject o = e.getAsJsonObject();
+                p.canaries.add(new Canary(o.get("n").getAsString(), o.get("i").getAsString(), o.get("v").getAsString()));
+            }
+            for (JsonElement e : root.getAsJsonArray("checks")) {
+                JsonObject o = e.getAsJsonObject();
+                boolean color = "c".equals(o.get("k").getAsString());
+                p.checks.add(new Check(o.get("n").getAsString(), o.get("i").getAsString(), color ? "c" : "d",
+                    color ? o.get("a").getAsString() : null, color && o.has("b") ? o.get("b").getAsString() : null,
+                    color ? 0 : o.get("d").getAsInt()));
+            }
+            p.updated = root.get("updated").getAsLong();
+            p.arscId = root.get("arscId").getAsString();
+            p.arsc = Base64.getDecoder().decode(root.get("arsc").getAsString());
+            return p;
+        } catch (RuntimeException damaged) {
+            return null;
+        }
     }
 
     public static String sha256(Path file) throws IOException {
@@ -80,41 +206,33 @@ public final class LookGate {
     }
 
     /**
-     * Decision inside the hooked process, in this order: OS build, record present and for this table, every APK of
-     * the table unchanged since it was verified. The canary read-back is a separate step (needs a Resources object):
-     * pass its result to {@link #withCanaries}.
+     * Half (b), inside the hooked process, without reading any file: OS build, bundle present and for the layers now switched on,
+     * the installed set of files exactly the verified one, each file unchanged since it was hashed. The canary read-back is a
+     * separate step (it needs a Resources object): pass its result to {@link #withCanaries}.
      *
-     * @param stat the current size and time of a path, or null when the file is not there
+     * @param prepared the stored bundle, or null
+     * @param stat     the current size and time of a path, or null when the file is not there
      */
-    public static Decision decide(String osBuild, StyleTable table, String recordJson, Function<String, Stat> stat) {
-        if (osBuild == null || !osBuild.equals(table.os_build)) {
+    public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Collection<String> installed,
+                                  long updateTime, Function<String, Stat> stat) {
+        if (prepared == null) {
+            return new Decision(false, REASON_NO_RECORD);
+        }
+        if (osBuild == null || !osBuild.equals(prepared.os)) {
             return new Decision(false, REASON_OS);
         }
-        if (recordJson == null || recordJson.isEmpty()) {
+        if (!new TreeSet<>(layers).equals(new TreeSet<>(prepared.layers))) {
             return new Decision(false, REASON_NO_RECORD);
         }
-        List<Stat> recorded = new ArrayList<>();
-        try {
-            JsonObject root = JsonParser.parseString(recordJson).getAsJsonObject();
-            if (!table.table_id.equals(root.get("table").getAsString())) {
-                return new Decision(false, REASON_NO_RECORD);
-            }
-            for (JsonElement e : root.getAsJsonArray("apks")) {
-                JsonObject o = e.getAsJsonObject();
-                recorded.add(new Stat(o.get("path").getAsString(), o.get("size").getAsLong(), o.get("mtime").getAsLong()));
-            }
-        } catch (RuntimeException damaged) {
-            return new Decision(false, REASON_NO_RECORD);
+        if (!new TreeSet<>(installed).equals(new TreeSet<>(prepared.installed))) {
+            return new Decision(false, REASON_FINGERPRINT);
         }
-        for (StyleTable.Apk apk : table.apks) {
-            Stat now = stat.apply(apk.path);
-            Stat then = null;
-            for (Stat r : recorded) {
-                if (r.path().equals(apk.path)) {
-                    then = r;
-                }
-            }
-            if (now == null || then == null || now.size() != apk.size || !now.equals(then)) {
+        if (updateTime != prepared.updated) {
+            return new Decision(false, REASON_FINGERPRINT);
+        }
+        for (Stat then : prepared.apks) {
+            Stat now = stat.apply(then.path());
+            if (now == null || !now.equals(then)) {
                 return new Decision(false, REASON_FINGERPRINT);
             }
         }
