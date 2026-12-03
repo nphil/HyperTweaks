@@ -98,7 +98,7 @@
     <string name="headtip_tip_auto_safe_mode">Safe mode turns tweaks off in an app that keeps crashing. It needs the System Framework scope, so we recommend ticking it.</string>
     <string name="headtip_tip_long_press_to_copy">Long-press or double-tap to select text, then copy it.</string>
     <string name="happy_birthday_hyperceiler">Another year of HyperTweaks. Thank you for using it.</string>
-    <string name="headtip_tip_fuck_coolapk">Tip: keep a backup of your settings before big changes.</string>
+    <string name="headtip_tip_fuck_coolapk">Back up your settings before big changes.</string>
     <string name="headtip_notice_dead_logger_errcode">The device\'s log service is not working, so HyperTweaks is limited. Restore the log service to fix this.</string>
     <string name="headtip_notice_dead_logger">The device\'s log service is not working, so HyperTweaks is limited. Restore the log service to fix this.</string>
     <string name="homepage_unsupported_version_message">This system version is not on HyperTweaks\' list.\n\n%1$s\n\nSupported versions:\n%2$s\n\nHyperTweaks closes itself in 30 seconds rather than run on an unknown system.</string>
