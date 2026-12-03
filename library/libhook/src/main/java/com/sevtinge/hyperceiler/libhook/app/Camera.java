@@ -26,6 +26,7 @@ import com.sevtinge.hyperceiler.libhook.rules.camera.CloudWatermark;
 import com.sevtinge.hyperceiler.libhook.rules.camera.CustomCameraColor;
 import com.sevtinge.hyperceiler.libhook.rules.camera.CustomWatermark;
 import com.sevtinge.hyperceiler.libhook.rules.camera.EnableLabOptions;
+import com.sevtinge.hyperceiler.libhook.rules.camera.LabOptionsText;
 import com.sevtinge.hyperceiler.libhook.rules.camera.MaxScreenBrightness;
 import com.sevtinge.hyperceiler.libhook.rules.camera.Unlock4k60;
 import com.sevtinge.hyperceiler.libhook.rules.camera.UnlockLeica;
@@ -44,6 +45,8 @@ public class Camera extends BaseLoad {
 
         // 设置
         initHook(new EnableLabOptions(), PrefsBridge.getBoolean("camera_settings_lab_options"));
+        // HYPERTWEAKS: English names for the lab rows the Camera app only has in Chinese
+        initHook(LabOptionsText.INSTANCE, PrefsBridge.getBoolean("camera_settings_lab_options"));
         initHook(new UnlockTrackEyes(), PrefsBridge.getBoolean("camera_settings_track_eyes"));
 
         initHook(new MaxScreenBrightness(), PrefsBridge.getBoolean("camera_max_brightness"));

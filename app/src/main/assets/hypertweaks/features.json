@@ -542,7 +542,8 @@
     "fragment": "com.sevtinge.hyperceiler.hooker.CameraNewFragment"
    },
    "hooks": [
-    "com.sevtinge.hyperceiler.libhook.rules.camera.EnableLabOptions"
+    "com.sevtinge.hyperceiler.libhook.rules.camera.EnableLabOptions",
+    "com.sevtinge.hyperceiler.libhook.rules.camera.LabOptionsText"
    ],
    "status": "verified",
    "note": "Audit: likely works."
