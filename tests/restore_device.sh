@@ -5,12 +5,12 @@
 ADB="/d/build-tools/android-sdk/platform-tools/adb.exe"
 URI="content://net.nateshome.hypertweaks.provider.sharedprefs"
 set -x
-"$ADB" shell setprop debug.hyperceiler.prefs_write 1
+"$ADB" shell setprop debug.hypertweaks.prefs_write 1
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg integer:home_layout_indicator_margin_bottom:121
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg boolean:home_layout_indicator_margin_bottom_enable:false
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg boolean:home_layout_hotseats_margin_bottom_enable:false
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg integer:home_layout_hotseats_margin_bottom:70
-"$ADB" shell setprop debug.hyperceiler.prefs_write 0
+"$ADB" shell setprop debug.hypertweaks.prefs_write 0
 "$ADB" shell content query --uri "$URI/pref/integer/prefs_key_home_layout_indicator_margin_bottom"
 "$ADB" shell content query --uri "$URI/pref/boolean/prefs_key_home_layout_indicator_margin_bottom_enable"
 "$ADB" shell content query --uri "$URI/pref/boolean/prefs_key_home_layout_hotseats_margin_bottom_enable"

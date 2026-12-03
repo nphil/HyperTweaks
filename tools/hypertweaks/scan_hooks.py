@@ -116,7 +116,7 @@ def split_args(args):
 
 
 def is_pref_key(key):
-    # System properties ("debug.hyperceiler.x") and templates ("debug_mode_$pkg") are not preferences.
+    # System properties ("debug.hypertweaks.x") and templates ("debug_mode_$pkg") are not preferences.
     return "." not in key and "$" not in key
 
 

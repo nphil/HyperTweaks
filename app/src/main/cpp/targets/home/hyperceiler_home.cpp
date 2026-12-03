@@ -25,7 +25,7 @@
 #endif
 
 // Runtime-discovered HyperOS 4 launcher layout targets (see home_layout_resolver.h). Gated on
-// debug.hyperceiler.home_layout_resolve so a release build stays silent.
+// debug.hypertweaks.home_layout_resolve so a release build stays silent.
 void resolve_home_layout_targets();
 void start_home_layout_hooks(const char *site, int (*hook)(void *, void *, void **),
     int (*unhook)(void *));

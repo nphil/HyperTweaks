@@ -221,7 +221,7 @@ bool hc_gestures_bind(uintptr_t base,const home_gestures::Targets&t) {
 }
 void hc_gestures_config(const home_gestures::Config &config) {
     char diagnostic[PROP_VALUE_MAX]{};
-    probe.store(__system_property_get("debug.hyperceiler.gesture_probe",diagnostic)>0&&diagnostic[0]=='1',std::memory_order_relaxed);
+    probe.store(__system_property_get("debug.hypertweaks.gesture_probe",diagnostic)>0&&diagnostic[0]=='1',std::memory_order_relaxed);
     std::lock_guard guard(lock);
     const unsigned mask=config.enabled?config.mask:0;
     const float density=float(config.density_dpi)/160.f,width=float(config.width);

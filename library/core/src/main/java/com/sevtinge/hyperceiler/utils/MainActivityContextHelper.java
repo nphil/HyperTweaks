@@ -18,9 +18,7 @@
 */
 package com.sevtinge.hyperceiler.utils;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
-import android.provider.Settings;
 
 import com.sevtinge.hyperceiler.core.R;
 
@@ -29,11 +27,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 public class MainActivityContextHelper {
-
-    @SuppressLint("HardwareIds")
-    public static String getAndroidId(Context context) {
-        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
-    }
 
     public static boolean verifyDexCRC(Context context) {
         String dexCrcStr = context.getResources().getString(R.string.crc_value);

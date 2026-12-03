@@ -615,7 +615,7 @@ std::atomic_bool g_started{false};
 std::atomic_bool g_field_writes_enabled{false};
 /* Only the title-size field is promoted to production: its exact getter and field path are
  * re-validated against the loaded Dart image before any heap write. Other experimental layout
- * field rewrites remain behind debug.hyperceiler.layout.knobs_enable. */
+ * field rewrites remain behind debug.hypertweaks.layout.knobs_enable. */
 std::atomic_int g_title_desktop_sp{12};
 std::atomic_int g_title_drawer_sp{12};
 home_dynamic::GeometryFrame g_geometry_frame[3]{};
@@ -1176,7 +1176,7 @@ std::array<KnobRuntime, HC_LAYOUT_KNOB_COUNT> g_knobs = {{
 void apply_debug_hook_overrides() {
     for (size_t index = 0; index < g_knobs.size(); ++index) {
         char name[PROP_VALUE_MAX] = {};
-        const std::string key = "debug.hyperceiler.layout.hook" + std::to_string(index);
+        const std::string key = "debug.hypertweaks.layout.hook" + std::to_string(index);
         if (__system_property_get(key.c_str(), name) <= 0 || name[0] == '\0') continue;
         if (name[0] == '-' || std::strcmp(name, "off") == 0) {
             if (g_knobs[index].hook_mode) {
@@ -2998,7 +2998,7 @@ bool bind_folder_preview() {
  */
 bool folder_probe_requested() {
     char value[PROP_VALUE_MAX] = {};
-    return __system_property_get("debug.hyperceiler.folder.probe", value) > 0 && value[0] == '1';
+    return __system_property_get("debug.hypertweaks.folder.probe", value) > 0 && value[0] == '1';
 }
 
 bool bind_folder_probe() {
@@ -5859,7 +5859,7 @@ void *worker(void *) {
      */
     char probe_top[PROP_VALUE_MAX] = {};
     const bool top_probe =
-        __system_property_get("debug.hyperceiler.layout.probe_top", probe_top) > 0
+        __system_property_get("debug.hypertweaks.layout.probe_top", probe_top) > 0
         && probe_top[0] == '1';
     if (top_probe) {
         g_knobs[2].hook_mode = true;
@@ -5939,9 +5939,9 @@ void *worker(void *) {
     }
 
     /*
-     * Calibration channel, read once per process and gated on `debug.hyperceiler.layout.override=1`.
+     * Calibration channel, read once per process and gated on `debug.hypertweaks.layout.override=1`.
      *
-     * The gate is not cosmetic: `debug.hyperceiler.layout.symbols` / `hook0..7` / `raw0..7` retarget a
+     * The gate is not cosmetic: `debug.hypertweaks.layout.symbols` / `hook0..7` / `raw0..7` retarget a
      * knob, and while they were read unconditionally a leftover property from an earlier calibration
      * run silently overrode the shipped table - which is exactly how "the settings page does nothing"
      * was produced once already. With the gate, an unset or stale property cannot influence production
@@ -5949,23 +5949,23 @@ void *worker(void *) {
      */
     char debug_gate[PROP_VALUE_MAX] = {};
     const bool debug_channel =
-        __system_property_get("debug.hyperceiler.layout.override", debug_gate) > 0
+        __system_property_get("debug.hypertweaks.layout.override", debug_gate) > 0
         && debug_gate[0] == '1';
     if (debug_channel) {
         __android_log_print(ANDROID_LOG_WARN, kTag,
             "layout calibration channel is ON; preferences are overridden by debug properties");
         char probe[PROP_VALUE_MAX] = {};
-        if (__system_property_get("debug.hyperceiler.layout.probe", probe) > 0
+        if (__system_property_get("debug.hypertweaks.layout.probe", probe) > 0
             && probe[0] == '1') {
             for (size_t index = 0; index < g_knobs.size(); ++index) {
                 char name[PROP_VALUE_MAX] = {};
-                const std::string key = "debug.hyperceiler.layout.probe" + std::to_string(index);
+                const std::string key = "debug.hypertweaks.layout.probe" + std::to_string(index);
                 if (__system_property_get(key.c_str(), name) <= 0) continue;
                 if (name[0] != '\0') g_knobs[index].symbol = name;
             }
         } else {
             char value[PROP_VALUE_MAX] = {};
-            if (__system_property_get("debug.hyperceiler.layout.symbols", value) > 0) {
+            if (__system_property_get("debug.hypertweaks.layout.symbols", value) > 0) {
                 const std::string_view text(value);
                 size_t cursor = 0;
                 for (size_t index = 0; index < g_knobs.size(); ++index) {
@@ -5979,7 +5979,7 @@ void *worker(void *) {
             }
         }
         /*
-         * `debug.hyperceiler.layout.hook0..hook7` switch a single knob to the hook strategy and name
+         * `debug.hypertweaks.layout.hook0..hook7` switch a single knob to the hook strategy and name
          * the layout aggregator it should hook. This is the calibration path for the values whose
          * accessor Dart inlines away.
          */
@@ -6052,12 +6052,12 @@ void *worker(void *) {
      * The field-rewriting path is opt-in while it is still being validated, and off by default.
      *
      * It writes into the launcher's own live objects, so a wrong path is a launcher crash rather than
-     * a no-op; a build that could do that without being asked is not shippable. `debug.hyperceiler.
+     * a no-op; a build that could do that without being asked is not shippable. `debug.hypertweaks.
      * layout.knobs_enable=1` is the explicit request.
      */
     char knobs_gate[PROP_VALUE_MAX] = {};
     const bool field_writes =
-        __system_property_get("debug.hyperceiler.layout.knobs_enable", knobs_gate) > 0
+        __system_property_get("debug.hypertweaks.layout.knobs_enable", knobs_gate) > 0
         && knobs_gate[0] == '1';
     g_field_writes_enabled.store(field_writes, std::memory_order_relaxed);
     if ((any_knob || top_probe) && field_writes) {
@@ -8175,7 +8175,7 @@ void prime_home_layout_knobs(HookFunction hook, UnhookFunction unhook) {
     g_unhook_function = unhook;
     if (!ensure_dart_library()) return;
     char debug_gate[PROP_VALUE_MAX] = {};
-    if (__system_property_get("debug.hyperceiler.layout.override", debug_gate) > 0
+    if (__system_property_get("debug.hypertweaks.layout.override", debug_gate) > 0
         && debug_gate[0] == '1') {
         apply_debug_hook_overrides();
     }
@@ -8286,7 +8286,7 @@ void prime_home_layout_probe(HookFunction hook, UnhookFunction unhook) {
         ~LoaderScope() { home_layout_engine::SetInLoaderCallback(false); }
     } loader_scope;
     char probe[PROP_VALUE_MAX] = {};
-    if (__system_property_get("debug.hyperceiler.layout.probe_top", probe) <= 0
+    if (__system_property_get("debug.hypertweaks.layout.probe_top", probe) <= 0
         || probe[0] != '1') return;
     if (hook == nullptr) return;
     g_hook_function = hook;

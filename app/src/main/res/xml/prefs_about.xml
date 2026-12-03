@@ -79,11 +79,7 @@
 
     <PreferenceCategory>
 
-        <Preference
-            android:key="prefs_key_about_contributer"
-            android:title="@string/about_contributer"
-            android:fragment="com.sevtinge.hyperceiler.about.AboutContributorsFragment" />
-
+        <!-- HYPERTWEAKS: no contributors row; it fetched the list from GitHub. -->
         <Preference android:title="@string/about_offical">
             <intent
                 android:action="android.intent.action.VIEW"

@@ -29,7 +29,6 @@ import android.os.Build
 import android.os.Process
 import com.sevtinge.hyperceiler.common.utils.ShellUtils.checkRootPermission
 import com.sevtinge.hyperceiler.common.utils.ShellUtils.rootExecCmd
-import com.sevtinge.hyperceiler.expansion.utils.TokenUtils.getDeviceToken
 import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.Hardware.isPadDevice
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils.getProp
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.LazyClass.clazzMiuiBuild
@@ -89,12 +88,6 @@ object DeviceHelper {
         fun getCharacteristics(): String = getProp("ro.build.characteristics")
 
         @JvmStatic
-        fun getSerial(): String = rootExecCmd("getprop ro.serialno").replace("\n", "")
-
-        @JvmStatic
-        fun getCpuId(): String = removeLeadingZeros(rootExecCmd("getprop ro.boot.cpuid"))
-
-        @JvmStatic
         fun getDensityDpi(): Int =
             (appContext.resources.displayMetrics.widthPixels / appContext.resources.displayMetrics.density).toInt()
 
@@ -122,22 +115,8 @@ object DeviceHelper {
         @JvmStatic
         fun colorFilter(colorInt: Int) = BlendModeColorFilter(colorInt, BlendMode.SRC_IN)
 
-        @JvmStatic
-        fun getDeviceToken(androidId: String): String {
-            val modelName = getModelName()
-            val cpuId = getCpuId()
-            val serial = getSerial()
-            return getDeviceToken(modelName, serial, androidId, cpuId)
-        }
-
-        @JvmStatic
-        fun removeLeadingZeros(input: String): String {
-            var result = input
-            while (result.startsWith("0") || result.startsWith("x")) {
-                result = result.drop(1)
-            }
-            return result
-        }
+        // HYPERTWEAKS: no device token, serial or CPU id (they existed only to feed the closed
+        // hyperceiler-expansion token, which is removed).
     }
 
     // ==================== Miui 小米设备判断 ====================

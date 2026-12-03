@@ -216,7 +216,7 @@ kotlin.jvmToolchain(25)
 
 dependencies {
     implementation(libs.viewpager2)
-    implementation(libs.expansion)
+    // HYPERTWEAKS: hyperceiler-expansion (closed sign check and device token) is removed.
     implementation(projects.library.core)
     implementation(projects.library.common)
 

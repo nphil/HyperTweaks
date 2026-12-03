@@ -1,10 +1,7 @@
 package com.sevtinge.hyperceiler.home.task;
 
-import static com.sevtinge.hyperceiler.utils.NoticeProcessor.isNeedShowTosDialog;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.common.utils.shell.ShellInit;
@@ -16,7 +13,6 @@ import com.sevtinge.hyperceiler.ui.HomePageActivity;
 import com.sevtinge.hyperceiler.utils.LSPosedScopeHelper;
 import com.sevtinge.hyperceiler.utils.LanguageHelper;
 import com.sevtinge.hyperceiler.utils.LogServiceUtils;
-import com.sevtinge.hyperceiler.utils.NoticeProcessor;
 
 import java.util.List;
 
@@ -92,21 +88,7 @@ public class AppTaskManager {
                 PageDecorator.decorate(activity);
                 LogServiceUtils.init(activity);
 
-                new Thread(() -> {
-                    NoticeProcessor.NoticeResult result = NoticeProcessor.process(context);
-                    if (result != null) {
-                        if (isNeedShowTosDialog(result)) {
-                            new Handler(Looper.getMainLooper()).post(() -> {
-                                NoticeProcessor.showTosDialog(context, result);
-                            });
-                        }
-                        if (result.id() != -100) {
-                            new Handler(Looper.getMainLooper()).post(() -> {
-                                NoticeProcessor.showNoticeDialog(context, result);
-                            });
-                        }
-                    }
-                }).start();
+                // HYPERTWEAKS: no remote notice or ToS check (no network call at all).
             }
         });
 

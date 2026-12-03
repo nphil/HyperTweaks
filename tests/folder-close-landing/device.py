@@ -34,7 +34,7 @@ def record(name,outside=False):
     (O/(name+'-final.png')).write_bytes(c('exec-out','screencap','-p'))
     print('RECORDED',name,'PID_STABLE='+pid.decode().strip(),'EXIT=0',flush=True)
 phase=sys.argv[1]
-c('shell','setprop','debug.hyperceiler.prefs_write','1')
+c('shell','setprop','debug.hypertweaks.prefs_write','1')
 if phase=='modified':
     for k in ['top','bottom']:put(f'boolean:home_layout_workspace_padding_{k}_enable:true')
     margin(0,240);time.sleep(3);restart()
@@ -47,6 +47,6 @@ elif phase=='restore':
     for k,e in json.loads((O/'test-settings-original.json').read_text()).items():
         t='integer' if e['type']=='int' else e['type']
         put(f"{t}:{k.removeprefix('prefs_key_')}:{e['value']}")
-    c('shell','setprop','debug.hyperceiler.prefs_write','0');restart()
+    c('shell','setprop','debug.hypertweaks.prefs_write','0');restart()
     print('RESTORED original four top/bottom settings; EXIT=0')
 else:raise SystemExit('phase')

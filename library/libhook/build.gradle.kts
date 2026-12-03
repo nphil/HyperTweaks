@@ -66,7 +66,6 @@ dependencies {
     }
 
     api(libs.core.ktx)
-    api(libs.expansion)
     compileOnlyApi(projects.library.hiddenApi)
 
     // libxposed API 102 (compileOnly, runs against framework on device)

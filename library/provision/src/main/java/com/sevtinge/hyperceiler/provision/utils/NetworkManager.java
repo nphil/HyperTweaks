@@ -5,9 +5,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-
 public class NetworkManager {
 
     public static boolean isNetworkConnected(Context context) {
@@ -27,14 +24,7 @@ public class NetworkManager {
         return false;
     }
 
-    public static boolean isInternetAvailable() {
-        try {
-            InetAddress address = InetAddress.getByName("cloudflare.com");
-            return !address.equals("");
-        } catch (UnknownHostException e) {
-            // Log error
-        }
-        return false;
-    }
+    // HYPERTWEAKS: the DNS probe (it resolved cloudflare.com on every check) is removed: the app
+    // makes no network call of its own; only the connectivity state is read.
 
 }

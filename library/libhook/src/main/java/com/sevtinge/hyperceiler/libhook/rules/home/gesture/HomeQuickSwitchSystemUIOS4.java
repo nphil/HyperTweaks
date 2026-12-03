@@ -251,7 +251,7 @@ public final class HomeQuickSwitchSystemUIOS4 extends BaseHook {
         }catch(Exception ex){log("previous task dispatch failed",ex);}finally{data.recycle();reply.recycle();}
     }
     private static void trace(String msg) {
-        if(android.os.SystemProperties.getBoolean("debug.hyperceiler.gesture_probe",false))log(msg,null);
+        if(android.os.SystemProperties.getBoolean("debug.hypertweaks.gesture_probe",false))log(msg,null);
     }
     private static void log(String msg,Exception ex) {
         if(ex!=null)com.sevtinge.hyperceiler.common.log.ModuleLog.w(TAG_LOG,msg,ex);else com.sevtinge.hyperceiler.common.log.ModuleLog.i(TAG_LOG,msg);

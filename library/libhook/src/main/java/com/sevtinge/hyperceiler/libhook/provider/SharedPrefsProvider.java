@@ -81,20 +81,20 @@ public class SharedPrefsProvider extends ContentProvider {
      * for a user tap - unlike a system property, which the launcher reads directly and which therefore
      * proves nothing about the real path.
      *
-     * Off unless `debug.hyperceiler.prefs_write` is 1, and restricted to the shell/root caller, so a
+     * Off unless `debug.hypertweaks.prefs_write` is 1, and restricted to the shell/root caller, so a
      * normal application can never write another app's preferences through it.
      *
      * Usage from adb:
-     *   adb shell setprop debug.hyperceiler.prefs_write 1
+     *   adb shell setprop debug.hypertweaks.prefs_write 1
      *   adb shell content call --uri content://net.nateshome.hypertweaks.provider.sharedprefs \
      *       --method hc_debug_put --arg boolean:home_layout_workspace_padding_top_enable:true
      */
     private Bundle debugPut(String arg) {
         final Bundle result = new Bundle();
         final int uid = Binder.getCallingUid();
-        if (!SystemProperties.getBoolean("debug.hyperceiler.prefs_write", false)) {
+        if (!SystemProperties.getBoolean("debug.hypertweaks.prefs_write", false)) {
             result.putBoolean("ok", false);
-            result.putString("why", "debug.hyperceiler.prefs_write is not 1");
+            result.putString("why", "debug.hypertweaks.prefs_write is not 1");
             return result;
         }
         if (uid != 2000 && uid != 0) {

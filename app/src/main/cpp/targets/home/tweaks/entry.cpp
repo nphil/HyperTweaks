@@ -46,7 +46,7 @@ constexpr const char* kModuleVersion = "2.3";
  * shared-memory read but it is not free, and this is asked on a path that runs on every pass.
  */
 // Existing debug input contract, independent of the engine/log naming.
-constexpr const char* kPropConfigBlob = "debug.hyperceiler.hometweaks.blob";
+constexpr const char* kPropConfigBlob = "debug.hypertweaks.hometweaks.blob";
 
 bool DebugPropertyEnabled(const char* name) {
     char value[PROP_VALUE_MAX] = {};

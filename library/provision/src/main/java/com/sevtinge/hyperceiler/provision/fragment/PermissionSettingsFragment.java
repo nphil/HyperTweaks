@@ -18,7 +18,6 @@
  */
 package com.sevtinge.hyperceiler.provision.fragment;
 
-import static com.sevtinge.hyperceiler.provision.utils.NetworkManager.isInternetAvailable;
 import static com.sevtinge.hyperceiler.provision.utils.NetworkManager.isNetworkConnected;
 
 import android.content.Context;
@@ -117,7 +116,8 @@ public class PermissionSettingsFragment extends BaseFragment {
     private void checkNetwork() {
         executor.execute(() -> {
             boolean connected = isNetworkConnected(requireContext());
-            boolean internet = connected && isInternetAvailable();
+            // HYPERTWEAKS: no DNS probe; the connectivity state is enough.
+            boolean internet = connected;
 
             if (!isAdded()) return;
 

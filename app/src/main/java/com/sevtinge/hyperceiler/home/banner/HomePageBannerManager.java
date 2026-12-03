@@ -2,11 +2,11 @@ package com.sevtinge.hyperceiler.home.banner;
 
 import static com.sevtinge.hyperceiler.common.log.LogStatusManager.IS_LOGGER_ALIVE;
 import static com.sevtinge.hyperceiler.common.utils.api.ProjectApi.isRelease;
-import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.SUPPORT_FULL;
+import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getAndroidVersion;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getBaseOs;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getHost;
+import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getHyperOSVersion;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getRomAuthor;
-import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getSupportStatus;
 import static com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper.System.getSystemVersionIncremental;
 import static com.sevtinge.hyperceiler.libhook.utils.api.PropUtils.getProp;
 import static com.sevtinge.hyperceiler.utils.LSPosedScopeHelper.mNotInSelectedScope;
@@ -17,8 +17,8 @@ import android.os.SystemClock;
 
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
+import com.sevtinge.hyperceiler.features.OsSupport;
 import com.sevtinge.hyperceiler.common.log.LoggerHealthChecker;
-import com.sevtinge.hyperceiler.expansion.utils.SignUtils;
 import com.sevtinge.hyperceiler.libhook.safecrash.CrashScope;
 import com.sevtinge.hyperceiler.utils.FrameworkStatusManager;
 
@@ -179,13 +179,7 @@ public class HomePageBannerManager {
     }
 
     private static BannerBean createWarningBannerIfNeeded(Context context) {
-        if (!SignUtils.isSignCheckPass(context)) {
-            return createWarningBanner(
-                "warning_sign",
-                context.getString(R.string.headtip_warn_sign_verification_failed),
-                null
-            );
-        }
+        // HYPERTWEAKS: no signed-build check (hyperceiler-expansion is removed).
         if (isUnofficialRom(context)) {
             return createWarningBanner(
                 "warning_rom",
@@ -200,10 +194,11 @@ public class HomePageBannerManager {
                 BannerCallback.ACTION_OPEN_FRAMEWORK_WARNING_HELP
             );
         }
-        if (getSupportStatus() != SUPPORT_FULL) {
+        // HYPERTWEAKS: OsSupport table instead of upstream's version list; informational only.
+        if (!OsSupport.isVerified(getAndroidVersion(), getHyperOSVersion())) {
             return createWarningBanner(
                 "warning_sysver",
-                context.getString(R.string.headtip_warn_unsupport_sysver),
+                context.getString(R.string.hypertweaks_os_unverified),
                 null
             );
         }

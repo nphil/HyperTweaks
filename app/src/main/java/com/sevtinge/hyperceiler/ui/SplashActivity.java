@@ -25,7 +25,7 @@ import android.os.Bundle;
 import androidx.annotation.Nullable;
 
 import com.sevtinge.hyperceiler.home.safemode.AppCrashStore;
-import com.sevtinge.hyperceiler.provision.activity.DefaultActivity;
+import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 
 import fan.appcompat.app.AppCompatActivity;
 import fan.provision.OobeUtils;
@@ -46,16 +46,14 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
 
-        Intent intent;
-        // 根据逻辑分发
-        if (OobeUtils.isProvisioned(this)) {
-            // 跳转到主页
-            intent = new Intent(this, HomePageActivity.class);
-        } else {
-            // 跳转到引导页
-            intent = new Intent(this, DefaultActivity.class);
+        // HYPERTWEAKS: no first-run guide. It would fetch the terms text from GitHub and check
+        // the network before letting the user go on, so provisioning is completed here exactly
+        // as the guide's last step does (locale frozen, provisioned flag set, hooks allowed).
+        if (!OobeUtils.isProvisioned(this)) {
+            AppLanguageHelper.freezeCurrentLocaleIfUnset(this);
+            OobeUtils.setProvisioned(this, true);
         }
-        startActivity(intent);
+        startActivity(new Intent(this, HomePageActivity.class));
         // 3. 必须 finish，否则用户按返回键会回到空白的 Splash 页面
         finish();
     }

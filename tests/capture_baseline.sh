@@ -3,9 +3,9 @@
 ADB="/d/build-tools/android-sdk/platform-tools/adb.exe"
 URI="content://net.nateshome.hypertweaks.provider.sharedprefs"
 OUT="$1"
-"$ADB" shell setprop debug.hyperceiler.prefs_write 1
-"$ADB" shell setprop debug.hyperceiler.layout.override 0
-"$ADB" shell setprop debug.hyperceiler.layout.hook5 off
+"$ADB" shell setprop debug.hypertweaks.prefs_write 1
+"$ADB" shell setprop debug.hypertweaks.layout.override 0
+"$ADB" shell setprop debug.hypertweaks.layout.hook5 off
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg boolean:home_layout_indicator_margin_bottom_enable:false
 "$ADB" shell content call --uri "$URI" --method hc_debug_put --arg boolean:home_layout_hotseats_margin_bottom_enable:false
 "$ADB" logcat -c

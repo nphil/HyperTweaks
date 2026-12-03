@@ -26,7 +26,7 @@ public final class HomeQuickSwitchOS4 {
     static boolean synchronous(int flags) { return (flags & android.os.IBinder.FLAG_ONEWAY) == 0; }
 
     private static void diagnostic(String text) {
-        if (android.os.SystemProperties.getBoolean("debug.hyperceiler.gesture_probe", false))
+        if (android.os.SystemProperties.getBoolean("debug.hypertweaks.gesture_probe", false))
             com.sevtinge.hyperceiler.common.log.ModuleLog.i("HyperCeiler.HomeGesture", text);
     }
 
