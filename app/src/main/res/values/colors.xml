@@ -16,7 +16,7 @@
 
     <color name="app_update_card_bg">#99ffffff</color>
 
-    <color name="app_device_info_item_summary_color">#66000000</color>
+    <color name="app_device_info_item_summary_color">@android:color/system_on_surface_variant_light</color>
     <color name="app_device_info_item_background_color">#ffffffff</color>
 
 
@@ -59,4 +59,7 @@
     <color name="textview_white">#F1FFFFFF</color>
     <color name="textview_blue">#0D84FF</color>
 
+
+    <!-- Secondary text under About's "Device", "Android version", "OS version" (and other second titles): the library's half-transparent grey was 3.9:1. -->
+    <color name="textview_black_summary">@android:color/system_on_surface_variant_light</color>
 </resources>

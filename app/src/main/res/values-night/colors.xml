@@ -21,7 +21,7 @@
 
     <color name="app_update_card_bg">#1fffffff</color>
 
-    <color name="app_device_info_item_summary_color">#80ffffff</color>
+    <color name="app_device_info_item_summary_color">@android:color/system_on_surface_variant_dark</color>
     <color name="app_device_info_item_background_color">#24ffffff</color>
 
     <color name="custom_order_item_bg_color">@color/miuix_default_color_container_list_solid_dark</color>
@@ -51,4 +51,7 @@
 
     <color name="textview_white">#FF000000</color>
     <color name="textview_black">#BEFFFFFF</color>
+
+    <!-- Secondary text under About's "Device", "Android version", "OS version" (and other second titles): the library's half-transparent grey was 3.9:1. -->
+    <color name="textview_black_summary">@android:color/system_on_surface_variant_dark</color>
 </resources>

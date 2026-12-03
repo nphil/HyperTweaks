@@ -47,4 +47,14 @@
     <color name="miuix_appcompat_spinner_integrated_text_color_normal_dark">@android:color/system_on_surface_variant_dark</color>
     <color name="miuix_appcompat_dialog_default_list_text_color_checked_light">@android:color/system_primary_light</color>
     <color name="miuix_appcompat_dialog_default_list_text_color_checked_dark">@android:color/system_primary_dark</color>
+
+    <!-- Text of a picked item in popup lists (the Settings pickers' drop-downs) and in preference rows: the kit's blue (3.6:1) becomes the palette's primary. -->
+    <color name="miuix_appcompat_list_text_color_checked_light">@android:color/system_primary_light</color>
+    <color name="miuix_appcompat_list_text_color_checked_dark">@android:color/system_primary_dark</color>
+    <color name="miuix_appcompat_list_secondary_text_color_checked_light">@android:color/system_primary_light</color>
+    <color name="miuix_appcompat_list_secondary_text_color_checked_dark">@android:color/system_primary_dark</color>
+    <color name="miuix_preference_primary_text_color_checked_light">@android:color/system_primary_light</color>
+    <color name="miuix_preference_primary_text_color_checked_dark">@android:color/system_primary_dark</color>
+    <color name="miuix_preference_secondary_text_color_checked_light">@android:color/system_primary_light</color>
+    <color name="miuix_preference_secondary_text_color_checked_dark">@android:color/system_primary_dark</color>
 </resources>
