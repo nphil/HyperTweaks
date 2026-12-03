@@ -46,7 +46,17 @@ public class PrefsBridge {
         isHookProcess = false;
         Context protectedContext = getProtectedContext(baseContext);
         mAppContext = protectedContext;
-        mPhysicalPrefs = protectedContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        synchronized (sFrameworkStatusWriteLock) {
+            mPhysicalPrefs = protectedContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+        // HYPERTWEAKS: the module service can bind before this point (registerListener runs first and delivers an
+        // already-received binder at once); setRemotePrefs then found no local prefs and skipped its sync, so values
+        // written to the file while the app was not running never reached the hooks. Sync now, off the main thread.
+        new Thread(() -> {
+            synchronized (sFrameworkStatusWriteLock) {
+                if (mRemotePrefs != null) syncPhysicalToRemote();
+            }
+        }, "HyperTweaks-prefs-sync").start();
     }
 
     public static Context getProtectedContext(Context context) {
