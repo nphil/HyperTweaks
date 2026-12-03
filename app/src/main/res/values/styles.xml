@@ -15,4 +15,16 @@
     <style name="HeaderRecyclerViewCardStyle" parent="RecyclerViewCardStyle.DayNight">
         <item name="cardGroupMarginTop">333dp</item>
     </style>
+
+    <!-- HYPERTWEAKS: same names as the kit's, so these win; text and row colours follow the palette. -->
+    <style name="TextAppearance.AlertDialogListItem.MultiChoice" parent="TextAppearance.AlertDialogListItem">
+        <item name="android:textColor">@color/ht_dialog_item_text</item>
+    </style>
+    <style name="Widget.AlertDialogListItem.MultiChoice" parent="Widget.AlertDialogListItem">
+        <item name="android:textAppearance">@style/TextAppearance.AlertDialogListItem.MultiChoice</item>
+        <item name="android:background">@drawable/ht_dialog_item_bg</item>
+        <item name="android:foreground">?attr/dialogMultiChoiceListItemForeground</item>
+        <item name="android:textColor">@color/ht_dialog_item_text</item>
+        <item name="checkMarkCompat">?android:attr/listChoiceIndicatorMultiple</item>
+    </style>
 </resources>
