@@ -23,4 +23,9 @@
 
     <!-- Larger page headings -->
     <dimen name="miuix_appcompat_expand_title_text_size">36sp</dimen>
+    <dimen name="miuix_appcompat_title_text_size">24sp</dimen>
+
+    <!-- Touch targets: the action bar's back and menu buttons -->
+    <dimen name="miuix_theme_title_button_width">48dp</dimen>
+    <dimen name="miuix_theme_title_button_height">48dp</dimen>
 </resources>
