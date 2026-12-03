@@ -813,6 +813,24 @@
    ],
    "status": "dropped",
    "note": "Hook default is on and it needs the separate Guided Access switch, which is not used. Written off explicitly."
+  },
+  {
+   "id": "system_theme_entry_redirect",
+   "section": "system",
+   "target": "com.android.settings",
+   "keys": [
+    "system_settings_theme_entry_redirect"
+   ],
+   "screen": {
+    "xml": "system_settings",
+    "fragment": "com.sevtinge.hyperceiler.hooker.SystemSettingsFragment"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ThemeEntryRedirect"
+   ],
+   "status": "untested",
+   "note": "New in HyperTweaks: the Settings Personalization/Wallpaper rows start the frozen Theme Manager and do nothing.",
+   "title": "Wallpaper entries when Theme Manager is frozen"
   }
  ]
 }

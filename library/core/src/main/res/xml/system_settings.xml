@@ -57,6 +57,13 @@
             android:summary="@string/system_settings_unlock_xiaomihyperai_entrance_desc"
             android:title="@string/system_settings_unlock_xiaomihyperai_entrance" />
 
+        <!-- HYPERTWEAKS: -->
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="prefs_key_system_settings_theme_entry_redirect"
+            android:summary="@string/system_settings_theme_entry_redirect_desc"
+            android:title="@string/system_settings_theme_entry_redirect" />
+
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/system_settings_connection_sharing_title">

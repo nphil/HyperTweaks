@@ -42,6 +42,7 @@ import com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManageOverlayP
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission;
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.RunningServices;
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.ShowAutoUIMode;
+import com.sevtinge.hyperceiler.libhook.rules.systemsettings.ThemeEntryRedirect;
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockMaxFps;
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockNeverSleepScreen;
 import com.sevtinge.hyperceiler.libhook.rules.systemsettings.UnlockNeverSleepScreenOS4;
@@ -73,6 +74,9 @@ public class SystemSettingsB extends BaseLoad {
         initHook(new LinkTurbo(), PrefsBridge.getBoolean("system_settings_linkturbo"));
         initHook(new NewNFCPage(), PrefsBridge.getBoolean("system_settings_new_nfc_page"));
         initHook(new MoreVpnTypes(), PrefsBridge.getBoolean("system_settings_more_vpn_types"));
+
+        // HYPERTWEAKS: Theme Manager rows (Personalization, Wallpaper) when Theme Manager is frozen
+        initHook(ThemeEntryRedirect.INSTANCE, PrefsBridge.getBoolean("system_settings_theme_entry_redirect", true));
 
         // 特色功能
         initHook(UnlockTaplusForSettings.INSTANCE, PrefsBridge.getBoolean("content_extension_unlock_taplus"));

@@ -111,6 +111,8 @@
     <string name="home_recent_hide_text_summary">Hide app names in recent task card headers; takes effect after restarting the launcher</string>
     <string name="mishare_use_default_browser">Open shared web links in the default browser</string>
     <string name="voiceassist_use_default_browser">Open recognized web links in the default browser</string>
+    <string name="system_settings_theme_entry_redirect">Wallpaper entries when Theme Manager is frozen</string>
+    <string name="system_settings_theme_entry_redirect_desc">The Personalization and Wallpaper rows in Settings open a wallpaper picker instead of doing nothing.</string>
     <string name="system_settings_router_use_default_browser">Open Xiaomi router management in the default browser</string>
     <string name="quicksearchbox_use_default_browser">Search with the default browser</string>
     <string name="quicksearchbox_use_default_browser_desc">Remove the Xiaomi browser dependency from web, AI, and OneSearch, and open search links in the default browser</string>
