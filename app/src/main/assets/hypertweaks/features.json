@@ -830,8 +830,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ThemeEntryRedirect"
    ],
    "status": "untested",
-   "note": "New in HyperTweaks: the Settings Personalization/Wallpaper rows start the frozen Theme Manager and do nothing.",
-   "title": "Wallpaper entries when Theme Manager is frozen"
+   "note": "New in HyperTweaks: the Settings Personalization/Wallpaper rows start the frozen Theme Manager and do nothing."
   }
  ]
 }

@@ -26,7 +26,8 @@ public class RegistryMatchesUpstreamTest {
         "camera_lab_options", "camera_4k60",
         "sound_recorder_no_ai_watermark", "sound_recorder_scenes", "sound_recorder_ai", "remote_controller_no_ads",
         "system_esc_key", "system_unknown_sources", "system_more_vpn_types", "system_overlay_permission_shortcut",
-        "system_accessibility_permission_shortcut", "system_more_notification_settings", "system_linkturbo"));
+        "system_accessibility_permission_shortcut", "system_more_notification_settings", "system_linkturbo",
+        "system_theme_entry_redirect"));
 
     private final FeatureRegistry registry;
     private final HookKeyIndex hooks;

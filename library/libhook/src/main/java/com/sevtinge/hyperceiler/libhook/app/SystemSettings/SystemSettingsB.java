@@ -76,7 +76,7 @@ public class SystemSettingsB extends BaseLoad {
         initHook(new MoreVpnTypes(), PrefsBridge.getBoolean("system_settings_more_vpn_types"));
 
         // HYPERTWEAKS: Theme Manager rows (Personalization, Wallpaper) when Theme Manager is frozen
-        initHook(ThemeEntryRedirect.INSTANCE, PrefsBridge.getBoolean("system_settings_theme_entry_redirect", true));
+        initHook(ThemeEntryRedirect.INSTANCE, PrefsBridge.getBoolean("system_settings_theme_entry_redirect"));
 
         // 特色功能
         initHook(UnlockTaplusForSettings.INSTANCE, PrefsBridge.getBoolean("content_extension_unlock_taplus"));
