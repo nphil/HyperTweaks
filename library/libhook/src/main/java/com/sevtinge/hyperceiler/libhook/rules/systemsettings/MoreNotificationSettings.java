@@ -79,7 +79,24 @@ public class MoreNotificationSettings extends BaseHook {
         });
     }
 
+    // HYPERTWEAKS: Android 16 builds have no MiuiNotificationMenuRow.onClickInfoItem (the click
+    // handler is an anonymous lambda), so there the shortcut hooks the helper it ends in.
     private void hookOnClickInfoItem() {
+        Class<?> menuRow = findClassIfExists(
+            "com.android.systemui.statusbar.notification.row.MiuiNotificationMenuRow", getClassLoader());
+        boolean hasInfoItem = false;
+        if (menuRow != null) {
+            for (java.lang.reflect.Method m : menuRow.getDeclaredMethods()) {
+                if ("onClickInfoItem".equals(m.getName())) {
+                    hasInfoItem = true;
+                    break;
+                }
+            }
+        }
+        if (!hasInfoItem) {
+            hookStartAppNotificationSettings();
+            return;
+        }
         hookAllMethods("com.android.systemui.statusbar.notification.row.MiuiNotificationMenuRow",
             "onClickInfoItem", new IMethodHook() {
                 @Override
@@ -115,6 +132,30 @@ public class MoreNotificationSettings extends BaseHook {
 
                     } catch (Throwable t) {
                         XposedLog.e(TAG, getPackageName(), "onClickInfoItem hook error", t);
+                    }
+                }
+            });
+    }
+
+    /** startAppNotificationSettings(Context, packageName, appName, channelId, uid) */
+    private void hookStartAppNotificationSettings() {
+        hookAllMethods("com.miui.systemui.notification.NotificationSettingsHelper",
+            "startAppNotificationSettings", new IMethodHook() {
+                @Override
+                public void before(HookParam param) {
+                    try {
+                        Object[] args = param.getArgs();
+                        Context context = (Context) args[0];
+                        String pkg = (String) args[1];
+                        String channelId = (String) args[3];
+                        int uid = (int) args[4];
+                        if (channelId == null || "miscellaneous".equals(channelId)) return;
+
+                        Intent intent = createIntent(pkg, uid, channelId);
+                        callMethod(context, "startActivityAsUser", intent, android.os.Process.myUserHandle());
+                        param.setResult(null);
+                    } catch (Throwable t) {
+                        XposedLog.e(TAG, getPackageName(), "startAppNotificationSettings hook error", t);
                     }
                 }
             });
@@ -210,9 +251,11 @@ public class MoreNotificationSettings extends BaseHook {
     }
 
     private Intent createIntent(Object notification, String channelId) {
-        String pkgName = (String) callMethod(notification, "getPackageName");
-        int uid = (int) callMethod(notification, "getAppUid");
+        return createIntent((String) callMethod(notification, "getPackageName"),
+            (int) callMethod(notification, "getAppUid"), channelId);
+    }
 
+    private Intent createIntent(String pkgName, int uid, String channelId) {
         Bundle bundle = new Bundle();
         bundle.putString("android.provider.extra.CHANNEL_ID", channelId);
         bundle.putString("package", pkgName);
