@@ -2,5 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="
         @drawable/statusbar_signal_*,
-        @drawable/ic_task_*"
+        @drawable/ic_task_*,
+        @xml/*"
     tools:shrinkMode="strict" />
