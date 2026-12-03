@@ -21,8 +21,11 @@ package com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.graphics.Typeface
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -180,6 +183,8 @@ object BatteryDetailIndicator : BaseHook() {
     private val mStatusbarTextIcons = CopyOnWriteArrayList<View>()
     private val clockCache = Collections.synchronizedMap(WeakHashMap<View, WeakReference<TextView>>())
     @Volatile private var cachedClockId = -1
+    // HYPERTWEAKS: false once the battery sysfs files proved unreadable (the tablet's SELinux policy denies SystemUI that directory).
+    @Volatile private var batterySysfsReadable = true
 
     private var workerThread: HandlerThread? = null
     private var workerHandler: Handler? = null
@@ -701,7 +706,9 @@ object BatteryDetailIndicator : BaseHook() {
                 return
             }
 
-            val props = MetricsHelper.readBatteryUeventProps()
+            // HYPERTWEAKS: where sysfs is denied, BatteryManager reports the same three numbers.
+            val props = (if (batterySysfsReadable) MetricsHelper.readBatteryUeventProps() else null)
+                ?: MetricsHelper.readBatteryManagerProps(context).also { batterySysfsReadable = false }
             val showBatteryInfo = shouldShowBatteryInfo(props)
             val batteryInfo = if (showBatteryInfo && props != null) MetricsHelper.buildBatteryInfoText(props) else ""
 
@@ -778,6 +785,26 @@ object BatteryDetailIndicator : BaseHook() {
             return try {
                 FileInputStream(BATTERY_UEVENT_PATH).use { fis ->
                     Properties().apply { load(fis) }
+                }
+            } catch (_: Throwable) {
+                null
+            }
+        }
+
+        /** HYPERTWEAKS: the temperature, voltage, current and status the system battery service reports, in uevent units. */
+        fun readBatteryManagerProps(context: Context?): Properties? {
+            return try {
+                val ctx = context ?: return null
+                val sticky = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+                val manager = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+                val currentNow = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+                Properties().apply {
+                    setProperty(PROP_POWER_SUPPLY_TEMP, sticky.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0).toString())
+                    setProperty(PROP_POWER_SUPPLY_VOLTAGE_NOW, (sticky.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) * 1000L).toString())
+                    // Integer.MIN_VALUE means the device does not report a current.
+                    setProperty(PROP_POWER_SUPPLY_CURRENT_NOW, (if (currentNow == null || currentNow == Int.MIN_VALUE) 0 else currentNow).toString())
+                    val charging = sticky.getIntExtra(BatteryManager.EXTRA_STATUS, 0) == BatteryManager.BATTERY_STATUS_CHARGING
+                    setProperty(PROP_POWER_SUPPLY_STATUS, if (charging) "Charging" else "Discharging")
                 }
             } catch (_: Throwable) {
                 null
