@@ -17,6 +17,8 @@ import android.os.SystemClock;
 
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
+import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.features.OsGate;
 import com.sevtinge.hyperceiler.features.OsSupport;
 import com.sevtinge.hyperceiler.hypertweaks.GuardState;
 import com.sevtinge.hyperceiler.common.log.LoggerHealthChecker;
@@ -208,7 +210,9 @@ public class HomePageBannerManager {
         if (!OsSupport.isVerified(getAndroidVersion(), getHyperOSVersion())) {
             return createWarningBanner(
                 "warning_sysver",
-                context.getString(R.string.hypertweaks_os_unverified),
+                context.getString(PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false)
+                    ? R.string.hypertweaks_os_unverified_allowed
+                    : R.string.hypertweaks_os_unverified),
                 null
             );
         }

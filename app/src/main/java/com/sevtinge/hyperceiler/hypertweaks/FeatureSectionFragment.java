@@ -16,6 +16,7 @@ import com.sevtinge.hyperceiler.diagnostics.HookDiagnosticsActivity;
 import com.sevtinge.hyperceiler.features.Feature;
 import com.sevtinge.hyperceiler.features.FeatureStatus;
 import com.sevtinge.hyperceiler.features.FeatureVisibility;
+import com.sevtinge.hyperceiler.features.OsGate;
 import com.sevtinge.hyperceiler.home.SubSettingLauncher;
 import com.sevtinge.hyperceiler.home.safemode.SafeModeFragment;
 import com.sevtinge.hyperceiler.search.SearchHelper;
@@ -144,6 +145,13 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             return true;
         });
         screen.addPreference(showUntested);
+
+        SwitchPreference unverifiedOs = new SwitchPreference(context);
+        unverifiedOs.setKey(PREFIX + OsGate.RUN_UNVERIFIED_KEY);
+        unverifiedOs.setTitle(R.string.hypertweaks_run_unverified_title);
+        unverifiedOs.setSummary(R.string.hypertweaks_run_unverified_summary);
+        unverifiedOs.setDefaultValue(false);
+        screen.addPreference(unverifiedOs);
 
         Preference guard = new Preference(context);
         guard.setKey("hypertweaks_status_guard");

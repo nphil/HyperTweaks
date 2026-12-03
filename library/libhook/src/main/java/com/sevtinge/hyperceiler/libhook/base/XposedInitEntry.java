@@ -34,6 +34,7 @@ import com.sevtinge.hyperceiler.common.log.ModuleLog;
 import com.sevtinge.hyperceiler.common.log.XposedLog;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.features.BootGuard;
+import com.sevtinge.hyperceiler.features.OsGate;
 import com.sevtinge.hyperceiler.libhook.app.CorePatch.CorePatch;
 import com.sevtinge.hyperceiler.libhook.rules.home.dock.HomeLayoutNativeEndpointOS4;
 import com.sevtinge.hyperceiler.libhook.rules.home.other.NativeHomeHooksOS4;
@@ -356,6 +357,12 @@ public class XposedInitEntry extends XposedModule {
         final String name = processName;
         if (name == null || !name.startsWith(LAUNCHER_PACKAGE)) return;
         try {
+            // HYPERTWEAKS: the native library must not load on an unverified OS. At module entry the
+            // preferences may not be ready, so only a ready "run on unverified OS" opens the gate.
+            if (!OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getHyperOSVersion(),
+                prefsInited && PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false)).load()) {
+                return;
+            }
             ModuleLog.i(LAUNCHER_ENTRY_TAG,
                 "stage=module-entry pkg=" + LAUNCHER_PACKAGE + " process=" + name);
             NativeHomeHooksOS4.INSTANCE.ensureLoadedFromModuleEntry(name, prefsInited);
@@ -585,7 +592,19 @@ public class XposedInitEntry extends XposedModule {
             XposedLog.w(TAG, packageName, "Skip loading hooks because hook loading is disabled by app state.");
             return true;
         }
+        // HYPERTWEAKS: outside the verified OS range nothing loads unless the user allowed it.
+        if (!osGate().load()) {
+            HookDiagnostics.event("module.target","目标进程初始化","SKIPPED","OS_GATE","OS_UNVERIFIED","Hook loading blocked: OS is outside the verified range");
+            XposedLog.w(TAG, packageName, "Skip loading hooks because this OS is outside the verified range.");
+            return true;
+        }
         return false;
+    }
+
+    /** Only valid once the module preferences are initialized. */
+    private static OsGate.Decision osGate() {
+        return OsGate.decide(Build.VERSION.SDK_INT, DeviceHelper.System.getHyperOSVersion(),
+            PrefsBridge.getBoolean(OsGate.RUN_UNVERIFIED_KEY, false));
     }
 
     private void attachHookLogLevelObserver(boolean isSystem) {
