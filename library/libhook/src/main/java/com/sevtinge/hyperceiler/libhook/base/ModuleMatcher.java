@@ -65,11 +65,13 @@ public class ModuleMatcher {
     public boolean shouldLoad(DataBase data, String packageName) {
         // 安全模式检查（最高优先级）
         if (isInSafeMode(packageName)) {
+            HookStatus.skipped("safe-mode"); // HYPERTWEAKS: shown in the hook status
             return false;
         }
 
         // 安全检查（修改检测）
         if (!passSecurityCheck(packageName)) {
+            HookStatus.skipped("modified-app"); // HYPERTWEAKS: shown in the hook status
             return false;
         }
 

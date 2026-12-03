@@ -45,6 +45,7 @@ import com.sevtinge.hyperceiler.libhook.utils.api.ContextUtils;
 import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper;
 import com.sevtinge.hyperceiler.libhook.utils.api.ThreadPoolManager;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Objects;
@@ -127,7 +128,19 @@ public class XposedInitEntry extends XposedModule {
         } catch (Throwable t) {
             blockReason = "guard-error";
         }
+        publishStatusTarget(process, BaseLoad.SYSTEM_SERVER, new File(BootGuard.DIR));
+        HookStatus.skipped(blockReason);
         return true;
+    }
+
+    /** Tells the status writer where this process's file goes. Never throws. */
+    private void publishStatusTarget(@Nullable String process, String pkg, @Nullable File dir) {
+        if (dir == null) return;
+        try {
+            HookStatus.setTarget(process, pkg, dir, getModuleApplicationInfo().sourceDir);
+        } catch (Throwable ignored) {
+            // Observation only.
+        }
     }
 
     /**
@@ -200,6 +213,7 @@ public class XposedInitEntry extends XposedModule {
     public void onSystemServerStarting(@NonNull SystemServerStartingParam lpparam) {
         if (blockReason != null) return;
         mTarget = PackageTarget.ofSystemServer(lpparam);
+        publishStatusTarget(processName, BaseLoad.SYSTEM_SERVER, new File(BootGuard.DIR));
         EzXposed.initOnSystemServerStarting(lpparam);
     }
 
@@ -209,6 +223,7 @@ public class XposedInitEntry extends XposedModule {
         super.onPackageReady(lpparam);
         if (!lpparam.isFirstPackage()) return;
         mTarget = PackageTarget.ofPackageReady(lpparam);
+        publishStatusTarget(processName, lpparam.getPackageName(), HookStatus.appDir(lpparam.getApplicationInfo()));
         EzXposed.initOnPackageReady(lpparam);
     }
 
@@ -590,12 +605,14 @@ public class XposedInitEntry extends XposedModule {
         if (!isHookEnabled()) {
             HookDiagnostics.event("module.target","目标进程初始化","DISABLED","CONFIGURATION","MODULE_DISABLED","Hook loading disabled by existing app state");
             XposedLog.w(TAG, packageName, "Skip loading hooks because hook loading is disabled by app state.");
+            HookStatus.skipped("disabled");
             return true;
         }
         // HYPERTWEAKS: outside the verified OS range nothing loads unless the user allowed it.
         if (!osGate().load()) {
             HookDiagnostics.event("module.target","目标进程初始化","SKIPPED","OS_GATE","OS_UNVERIFIED","Hook loading blocked: OS is outside the verified range");
             XposedLog.w(TAG, packageName, "Skip loading hooks because this OS is outside the verified range.");
+            HookStatus.skipped(OsGate.SKIP_REASON);
             return true;
         }
         return false;

@@ -49,7 +49,7 @@ public final class HookDiagnostics {
     public static Scope scope(BaseHook hook){return new Scope(hook.getClass().getName());}
     public static String owner(){String id=OWNER.get();return id==null?"java.unattributed":id;}
     public static void lifecycle(BaseHook hook,String phase,String stage,String code){
-        if(enabled&&hook!=null)event(hook.getClass().getName(),hook.TAG,phase,stage,code,"");
+        if(hook!=null)event(hook.getClass().getName(),hook.TAG,phase,stage,code,""); // HYPERTWEAKS: status is kept for every process
     }
     public static void failure(String id,String stage,Throwable error){
         try{
@@ -60,6 +60,7 @@ public final class HookDiagnostics {
         }catch(Throwable ignored){}
     }
     public static void event(String id,String feature,String phase,String stage,String code,String detail){
+        HookStatus.onEvent(id,phase,code); // HYPERTWEAKS: for all processes, not only the launcher
         if(!enabled)return;
         try{
             String key=id+"/"+phase+"/"+code;
@@ -110,7 +111,6 @@ public final class HookDiagnostics {
         return out;
     }
     public static <T>T install(Observation o,Supplier<T> installer){
-        if(!enabled)return installer.get();
         try{T result=installer.get();o.installed(result);return result;}
         catch(Throwable e){failure(o.id,"INSTALL",e);return HookDiagnostics.<RuntimeException,T>throwValue(e);}
     }
