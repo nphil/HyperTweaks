@@ -231,8 +231,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.battery.BatteryDetailIndicator"
    ],
-   "status": "untestable",
-   "note": "Being checked; nothing shows in the status bar yet.",
+   "status": "verified",
+   "note": "Verified on the pad: the status bar shows temperature and current next to the clock. SystemUI may not read the battery files here, so the numbers come from the Android battery service.",
    "title": "Battery details in status bar"
   },
   {
@@ -269,8 +269,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeed",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.statusbar.network.NewNetworkSpeedStyle"
    ],
-   "status": "untestable",
-   "note": "Being checked; no visible change yet.",
+   "status": "verified",
+   "note": "Verified on the pad: with the 'up and down on one line' style the bar shows both speeds. With the default style (0) nothing changes on screen.",
    "title": "Network speed in status bar"
   },
   {
@@ -288,8 +288,8 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.ControlCenterStyle",
     "com.sevtinge.hyperceiler.libhook.rules.systemui.controlcenter.ControlCenterStyle"
    ],
-   "status": "untestable",
-   "note": "Being checked; no visible change yet."
+   "status": "verified",
+   "note": "Verified on the pad: when the system pushes the new control center, this keeps the old style choice available."
   },
   {
    "id": "lockscreen_charging_details",
