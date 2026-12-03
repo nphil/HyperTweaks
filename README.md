@@ -30,6 +30,35 @@ Verified on the Pad 8 Pro (HyperOS 3.0.304.0):
 
 | Feature | Where |
 |---|---|
+| HyperTweaks entry in Settings (`settings_entry`) | Settings |
+| AI image engine: super resolution (`display_ai_picture_sr`) | Display |
+| AI image engine: MEMC (`display_ai_picture_memc`) | Display |
+| AI image engine: AI image enhancement (`display_ai_picture_ai`) | Display |
+| Camera lab options, extra "Experimental features" tab (`camera_lab_options`) | Camera |
+| Network acceleration (`system_linkturbo`) | Wi-Fi |
+
+Everything else is hidden.
+- **Hidden means off.** Hidden features are written off in the stored settings, so a switch you cannot see cannot keep running.
+- **Verified vs untested.** Each feature has a status. Only `verified` features show by default; `untested` ones sit behind a "Show untested" switch that is off; `dropped` ones never show.
+- **No network.** The upstream notice, update and contributor fetches are removed and the app does not request the `INTERNET` permission.
+- **Installs next to HyperCeiler.** Package name, provider, permissions, prefs and system properties are renamed. Kotlin/Java package names are unchanged (`com.sevtinge.hyperceiler.*`) so upstream fixes keep merging.
+
+## Safety
+
+- **Boot-loop guard.** If the tablet fails to finish booting twice in a row, HyperTweaks switches its system-level tweaks off by itself. The app shows that the guard tripped and lets you re-arm it.
+- **OS gate.** Outside the verified range (so far Android 16 / HyperOS 3.0) the app opens normally but says the tweaks are unverified, and the tweaks stay off until that OS has been checked.
+- **Safe mode.** Upstream's safe mode is kept: repeated crashes of SystemUI, Home, Settings or Security Center skip that app's hooks.
+- **Hook status.** Each feature reports per app whether its hooks attached, did nothing (`no-op`), failed, are off or are waiting. The Status page lists failures first.
+- **No hook for modified apps.** Hooks are skipped for Home, Camera and Security Center if they are not Xiaomi-signed.
+
+Design details: [docs/hypertweaks/DESIGN.md](docs/hypertweaks/DESIGN.md).
+
+## Features
+
+Verified on the Pad 8 Pro (HyperOS 3.0.304.0):
+
+| Feature | Where |
+|---|---|
 | HyperTweaks entry in Settings | Settings |
 | AI image engine: super resolution, MEMC, AI image enhancement | Display |
 | Camera lab options (extra "Experimental features" tab) | Camera |
