@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: English text for UI-kit strings whose default-language value shipped in Chinese (same names, so these win). -->
+<resources>
+    <string name="accessibility_tab_state_description_unselect">Not selected</string>
+    <string name="miuix_appcompat_accessibility_collapse_state">Collapsed</string>
+    <string name="miuix_appcompat_accessibility_expand_state">Expanded</string>
+    <string name="miuix_appcompat_accessibility_new_message">New message</string>
+    <string name="miuix_popup_window_default_title">Pop-up window</string>
+    <plurals name="miuix_appcompat_items_selected">
+        <item quantity="one">%d item selected</item>
+        <item quantity="other">%d items selected</item>
+    </plurals>
+</resources>

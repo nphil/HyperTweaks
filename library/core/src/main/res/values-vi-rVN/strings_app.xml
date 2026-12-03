@@ -49,14 +49,6 @@
     <string name="delete_all_dexkit_cache_success">Đã xóa thành công tất cả bộ đệm DexKit</string>
     <string name="set_homepage_entrance">Thiết lập lối vào trang chủ</string>
     <string name="set_homepage_entrance_about">Lưu ý:\nCài đặt này chỉ là cài đặt hiển thị lối vào trang chủ và các chức năng đã bật sẽ không bị tắt!\nViệc đóng cổng sẽ có hiệu lực trong thời gian thực và ứng dụng cần được khởi động lại để xuất hiện lại.</string>
-    <string name="help_cant_see_apps_title">Không thể tìm thấy các tính năng của ứng dụng trên trang chủ?</string>
-    <string name="help_cant_see_apps_desc">Để duy trì tính đơn giản và khả năng sử dụng của trang chủ, chúng tôi đã ẩn quyền truy cập vào các loại tính năng ứng dụng sau:\n\n - Các tính năng hiện đang bị tắt hoặc ẩn\n - Các tính năng không tìm thấy trên thiết bị của bạn\n - Các tính năng không tương thích với phiên bản hiện tại của hệ thống hoặc ứng dụng\n\nVui lòng khắc phục sự cố dựa trên thông tin trên, khởi động lại HyperTweaks và thử lại. Nếu bạn vẫn không tìm thấy các tính năng ứng dụng, thì có thể đó là lỗi. Vui lòng cung cấp phản hồi kịp thời và hiệu quả cho chúng tôi.\n\nCác tính năng ứng dụng hiện đang bị ẩn:</string>
-    <string name="help_cant_see_apps_uninstall">Ứng dụng đã gỡ cài đặt:\n</string>
-    <string name="help_cant_see_apps_disable">Ứng dụng bị tắt hoặc bị ẩn:\n</string>
-    <string name="help_cant_see_apps_scope">Không được chọn là phạm vi:\n</string>
-    <string name="help_cant_see_apps_desc_no_hidden">Để duy trì tính đơn giản và khả năng sử dụng của trang chủ, chúng tôi đã ẩn quyền truy cập vào các loại tính năng ứng dụng sau:\n\n - Các tính năng hiện đang bị tắt hoặc ẩn\n - Các tính năng không tìm thấy trên thiết bị của bạn\n - Các tính năng không tương thích với phiên bản hiện tại của hệ thống hoặc ứng dụng\n\nVui lòng khắc phục sự cố dựa trên thông tin trên, khởi động lại HyperTweaks và thử lại. Nếu bạn vẫn không tìm thấy các tính năng ứng dụng, thì có thể đó là lỗi. Vui lòng cung cấp phản hồi kịp thời và hiệu quả cho chúng tôi.\n\nHiện tại không có tính năng ẩn nào!</string>
-    <string name="help_cant_see_apps_switch">Ẩn trợ giúp này trong trang chủ</string>
-    <string name="help_cant_see_apps_switch_desc">Bạn vẫn có thể tìm thấy trang này trong mục Giới thiệu &gt; Trợ giúp. Quay lại trang chủ để áp dụng.</string>
     <string name="help_support_version_title">Danh sách phiên bản hệ thống hỗ trợ phiên bản ứng dụng hiện tại</string>
     <string name="help_support_version_desc_3">Phiên bản hệ thống hiện tại đã được điều chỉnh đầy đủ.</string>
     <string name="help_support_version_desc_4">Phiên bản hệ thống hiện tại chưa được điều chỉnh (hoàn toàn).</string>

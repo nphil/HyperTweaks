@@ -21,7 +21,6 @@ public class HeaderManager {
     public static final String PREF_REMOVE_LIST = "header_remove_list";
     public static final String PREF_REMOVE_LIST_SCOPE_SYNC = "header_remove_list_scope_sync";
     public static final String PREF_SCOPE_SYNC = "prefs_key_settings_scope_sync";
-    public static final String PREF_HIDE_CANT_SEE_APPS_GUIDE = "prefs_key_help_cant_see_apps_switch";
     private static final String SYSTEM_SCOPE_PACKAGE = "system";
 
     public static List<Header> getDisplayHeaders(Context context, List<Header> allHeaders) {
@@ -216,10 +215,6 @@ public class HeaderManager {
         return PrefsBridge.getBoolean(PREF_SCOPE_SYNC, false);
     }
 
-    public static boolean shouldShowCantSeeAppsGuide(Context context) {
-        return context != null && !PrefsBridge.getBoolean(PREF_HIDE_CANT_SEE_APPS_GUIDE, false);
-    }
-
     public static HiddenReport buildHiddenReport(Context context) {
         return buildHiddenReport(context, loadHomeHeaders(context));
     }
@@ -266,49 +261,12 @@ public class HeaderManager {
         return report;
     }
 
-    public static String buildHiddenSummary(Context context, HiddenReport report) {
-        if (context == null) {
-            return "";
-        }
-
-        if (report == null) {
-            report = new HiddenReport();
-        }
-
-        String summary = context.getString(
-            report.hasEntries()
-                ? com.sevtinge.hyperceiler.core.R.string.help_cant_see_apps_desc
-                : com.sevtinge.hyperceiler.core.R.string.help_cant_see_apps_desc_no_hidden
-        );
-
-        if (!report.hiddenApps.isEmpty()) {
-            summary = summary + "\n\n"
-                + context.getString(com.sevtinge.hyperceiler.core.R.string.help_cant_see_apps_disable)
-                + TextUtils.join("\n", report.hiddenApps);
-        }
-
-        if (!report.unavailableApps.isEmpty()) {
-            summary = summary + "\n\n"
-                + context.getString(com.sevtinge.hyperceiler.core.R.string.help_cant_see_apps_uninstall)
-                + TextUtils.join("\n", report.unavailableApps);
-        }
-
-        if (!report.noScopedApps.isEmpty()) {
-            summary = summary + "\n\n"
-                + context.getString(com.sevtinge.hyperceiler.core.R.string.help_cant_see_apps_scope)
-                + TextUtils.join("\n", report.noScopedApps);
-        }
-
-        return summary;
-    }
-
     public static String computeHomeStateSignature(Context context) {
         List<Header> headers = loadHomeHeaders(context);
         List<Header> displayHeaders = getDisplayHeaders(context, headers);
         StringBuilder signature = new StringBuilder();
 
         signature.append("scopeSync=").append(isScopeSyncEnabled()).append(';');
-        signature.append("showGuide=").append(shouldShowCantSeeAppsGuide(context)).append(';');
         if (context != null) {
             signature.append("locale=").append(LanguageHelper.getCurrentLocale(context).toLanguageTag()).append(';');
         }
