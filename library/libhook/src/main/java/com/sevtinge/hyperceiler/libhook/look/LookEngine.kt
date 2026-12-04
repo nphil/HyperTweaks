@@ -162,10 +162,7 @@ object LookEngine {
     /** The stored bundle of one table, its fingerprint decision and (when it has entries) the resource table loader. */
     private fun prepareTable(t: LookSwitches.Target, os: String, layers: Set<String>, surfaces: Set<String>): TableResult {
         val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
-        val decision = LookGate.decide(os, prepared, layers, surfaces, prepared?.installed ?: emptyList(), prepared?.updated ?: 0L) { path ->
-            val f = File(path)
-            if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
-        }
+        val decision = LookGate.decide(os, prepared, layers, surfaces, ::statOf)
         if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null)
         val loader = ResourcesLoader()
         (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
@@ -173,6 +170,12 @@ object LookEngine {
             loader.addProvider(ResourcesProvider.loadFromTable(it, null))
         }
         return TableResult(prepared, decision, loader)
+    }
+
+    /** Size and time of a file as it is now, for the gate; null when it is not there. */
+    private fun statOf(path: String): LookGate.Stat? {
+        val f = File(path)
+        return if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
     }
 
     /** Microseconds as "1.23" ms without String.format (its first call costs a fraction of a millisecond). */
@@ -300,6 +303,13 @@ object LookEngine {
                 if (b.prepared.apks[0].path !in paths) continue
                 if (!b.canariesChecked) {
                     b.canariesChecked = true
+                    // S1: the files the process loads for this package now must be exactly the verified ones (a split added since the
+                    // digests were checked changes what the package's resources are), each by size and time.
+                    val live = LookGate.checkInstalledSet(b.prepared, paths, ::statOf)
+                    if (!live.apply()) {
+                        b.decision = live
+                        return rollBack(live.reason())
+                    }
                     val bad = b.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
                     b.decision = LookGate.withCanaries(b.decision, bad)
                     if (!b.decision.apply()) return rollBack(b.decision.reason())

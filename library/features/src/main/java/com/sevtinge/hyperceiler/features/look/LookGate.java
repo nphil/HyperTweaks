@@ -230,21 +230,20 @@ public final class LookGate {
     }
 
     /**
-     * Half (b), inside the hooked process, without reading any file: OS build, bundle present and for the layers now switched on,
-     * the installed set of files exactly the verified one, each file unchanged since it was hashed. The canary read-back is a
-     * separate step (it needs a Resources object): pass its result to {@link #withCanaries}.
+     * Half (b), inside the hooked process, without reading any file: OS build, bundle present and for the layers and surfaces now
+     * switched on, each file of the record still the size and time it was hashed at. Which files the package has right now is a
+     * separate step ({@link #checkInstalledSet}, it needs a live Resources object), and so is the canary read-back
+     * ({@link #withCanaries}).
+     *
+     * <p>The package manager's update time is not compared in the process: asking for it is a binder call that took 1 to 3 s while the
+     * system was busy. Every file of the package is compared by size and time instead, and a replaced package has new files.
      *
      * @param prepared the stored bundle, or null
+     * @param surfaces the switched-on surfaces the record must have been built for, or null to skip that check
      * @param stat     the current size and time of a path, or null when the file is not there
      */
-    public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Collection<String> installed,
-                                  long updateTime, Function<String, Stat> stat) {
-        return decide(osBuild, prepared, layers, null, installed, updateTime, stat);
-    }
-
-    /** As above; with {@code surfaces} the record must also have been built for exactly the switched-on surfaces. */
-    public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Set<String> surfaces, Collection<String> installed,
-                                  long updateTime, Function<String, Stat> stat) {
+    public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Set<String> surfaces,
+                                  Function<String, Stat> stat) {
         if (prepared == null) {
             return new Decision(false, REASON_NO_RECORD);
         }
@@ -257,16 +256,52 @@ public final class LookGate {
         if (surfaces != null && !new TreeSet<>(surfaces).equals(new TreeSet<>(prepared.surfaces))) {
             return new Decision(false, REASON_NO_RECORD);
         }
-        if (!new TreeSet<>(installed).equals(new TreeSet<>(prepared.installed))) {
-            return new Decision(false, REASON_FINGERPRINT);
-        }
-        if (updateTime != prepared.updated) {
-            return new Decision(false, REASON_FINGERPRINT);
-        }
         for (Stat then : prepared.apks) {
             Stat now = stat.apply(then.path());
             if (now == null || !now.equals(then)) {
                 return new Decision(false, REASON_FINGERPRINT);
+            }
+        }
+        return new Decision(true, OK);
+    }
+
+    /**
+     * The files of the package as the process loads them right now: the paths among {@code assetPaths} (every APK a live Resources
+     * object holds) that sit in the folder of the table's base APK. A package keeps its base and all its splits in that one folder.
+     */
+    public static List<String> liveFiles(Prepared prepared, Collection<String> assetPaths) {
+        if (prepared.apks.isEmpty()) {
+            return new ArrayList<>();
+        }
+        String base = prepared.apks.get(0).path();
+        String dir = base.substring(0, base.lastIndexOf('/') + 1);
+        Set<String> live = new TreeSet<>();
+        for (String path : assetPaths) {
+            if (path != null && path.startsWith(dir) && path.indexOf('/', dir.length()) < 0) {
+                live.add(path);
+            }
+        }
+        return new ArrayList<>(live);
+    }
+
+    /**
+     * The installed set must be exactly the verified one: a split that was added (or one that is gone) since the digests were checked
+     * changes what the package's resources are, so nothing is applied. Each live file is compared by size and time too.
+     */
+    public static Decision checkInstalledSet(Prepared prepared, Collection<String> assetPaths, Function<String, Stat> stat) {
+        List<String> live = liveFiles(prepared, assetPaths);
+        if (!new TreeSet<>(live).equals(new TreeSet<>(prepared.installed))) {
+            return new Decision(false, REASON_FINGERPRINT);
+        }
+        for (String path : live) {
+            Stat now = stat.apply(path);
+            if (now == null) {
+                return new Decision(false, REASON_FINGERPRINT);
+            }
+            for (Stat then : prepared.apks) {
+                if (then.path().equals(path) && !then.equals(now)) {
+                    return new Decision(false, REASON_FINGERPRINT);
+                }
             }
         }
         return new Decision(true, OK);

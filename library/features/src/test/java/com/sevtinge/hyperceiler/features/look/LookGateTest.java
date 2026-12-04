@@ -64,7 +64,7 @@ public class LookGateTest {
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
         assertNotNull(p);
         assertTrue(p.arsc.length > 0);
-        LookGate.Decision d = LookGate.decide(t.os_build, p, COLORS, List.of(APK), UPDATED, stat(apk));
+        LookGate.Decision d = LookGate.decide(t.os_build, p, COLORS, null, stat(apk));
         assertTrue(d.reason(), d.apply());
     }
 
@@ -75,9 +75,9 @@ public class LookGateTest {
         String json = LookGate.prepare(t, COLORS, Set.of("settings"), path -> apk, List.of(APK), UPDATED);
         LookGate.Prepared p = LookGate.parse(json);
         assertEquals(List.of("settings"), p.surfaces);
-        assertTrue(LookGate.decide(t.os_build, p, COLORS, Set.of("settings"), List.of(APK), UPDATED, stat(apk)).apply());
+        assertTrue(LookGate.decide(t.os_build, p, COLORS, Set.of("settings"), stat(apk)).apply());
         assertEquals(LookGate.REASON_NO_RECORD,
-            LookGate.decide(t.os_build, p, COLORS, Set.of("settings", "shade"), List.of(APK), UPDATED, stat(apk)).reason());
+            LookGate.decide(t.os_build, p, COLORS, Set.of("settings", "shade"), stat(apk)).reason());
     }
 
     @Test
@@ -95,8 +95,8 @@ public class LookGateTest {
         Path apk = apk("x");
         StyleTable t = table(apk);
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
-        assertEquals(LookGate.REASON_OS, LookGate.decide("OS3.0.305.0.WPYMIXM", p, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
-        assertEquals(LookGate.REASON_OS, LookGate.decide(null, p, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
+        assertEquals(LookGate.REASON_OS, LookGate.decide("OS3.0.305.0.WPYMIXM", p, COLORS, null, stat(apk)).reason());
+        assertEquals(LookGate.REASON_OS, LookGate.decide(null, p, COLORS, null, stat(apk)).reason());
     }
 
     @Test
@@ -107,7 +107,7 @@ public class LookGateTest {
         assertNull(LookGate.parse(""));
         assertNull(LookGate.parse("{not json"));
         assertNull(LookGate.parse("{\"table\":\"other\"}"));
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, null, COLORS, List.of(APK), UPDATED, stat(apk)).reason());
+        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, null, COLORS, null, stat(apk)).reason());
     }
 
     @Test
@@ -116,31 +116,52 @@ public class LookGateTest {
         StyleTable t = table(apk);
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
         Set<String> more = Set.of(StyleTable.LAYER_COLORS, StyleTable.LAYER_SHAPES);
-        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, p, more, List.of(APK), UPDATED, stat(apk)).reason());
+        assertEquals(LookGate.REASON_NO_RECORD, LookGate.decide(t.os_build, p, more, null, stat(apk)).reason());
     }
 
     @Test
-    public void changedFileSizeTimeOrUpdateTimeAppliesNothing() throws Exception {
+    public void changedFileSizeOrTimeAppliesNothing() throws Exception {
         Path apk = apk("abc");
         StyleTable t = table(apk);
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
-        List<String> inst = List.of(APK);
-        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> null).reason());
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, p, COLORS, null, x -> null).reason());
         assertEquals(LookGate.REASON_FINGERPRINT,
-            LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> new LookGate.Stat(x, 4, 1_700_000_000_000L)).reason());
+            LookGate.decide(t.os_build, p, COLORS, null, x -> new LookGate.Stat(x, 4, 1_700_000_000_000L)).reason());
         assertEquals(LookGate.REASON_FINGERPRINT,
-            LookGate.decide(t.os_build, p, COLORS, inst, UPDATED, x -> new LookGate.Stat(x, 3, 1_700_000_001_000L)).reason());
-        // package replaced by an update that kept the file's size and time
-        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.decide(t.os_build, p, COLORS, inst, UPDATED + 1, stat(apk)).reason());
+            LookGate.decide(t.os_build, p, COLORS, null, x -> new LookGate.Stat(x, 3, 1_700_000_001_000L)).reason());
     }
 
     @Test
-    public void anExtraOrMissingSplitAppliesNothing() throws Exception {
+    public void aSplitAddedSinceTheDigestsWereCheckedAppliesNothing() throws Exception {
         Path apk = apk("abc");
         StyleTable t = table(apk);
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        // what the process loads now: the same base, other APKs elsewhere, and a split next to the base that the record never saw
+        List<String> same = List.of("/system/framework/framework-res.apk", APK);
+        assertTrue(LookGate.checkInstalledSet(p, same, stat(apk)).apply());
+        List<String> withSplit = List.of("/system/framework/framework-res.apk", APK, "/system_ext/priv-app/Settings/split_config.xxhdpi.apk");
+        assertEquals(List.of(APK, "/system_ext/priv-app/Settings/split_config.xxhdpi.apk"), LookGate.liveFiles(p, withSplit));
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.checkInstalledSet(p, withSplit, stat(apk)).reason());
+    }
+
+    @Test
+    public void aBaseOrSplitThatIsGoneOrChangedAppliesNothing() throws Exception {
+        Path apk = apk("abc");
+        StyleTable t = table(apk);
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.checkInstalledSet(p, List.of("/system/framework/framework-res.apk"), stat(apk)).reason());
+        assertEquals(LookGate.REASON_FINGERPRINT, LookGate.checkInstalledSet(p, List.of(APK), x -> null).reason());
         assertEquals(LookGate.REASON_FINGERPRINT,
-            LookGate.decide(t.os_build, p, COLORS, List.of(APK, "/data/app/split_x.apk"), UPDATED, stat(apk)).reason());
+            LookGate.checkInstalledSet(p, List.of(APK), x -> new LookGate.Stat(x, 3, 1_700_000_009_000L)).reason());
+        // a file in a sub-folder or another folder with a similar name is not part of the package
+        assertEquals(List.of(APK), LookGate.liveFiles(p, List.of(APK, "/system_ext/priv-app/Settings/oat/Settings.vdex",
+            "/system_ext/priv-app/SettingsOther/x.apk")));
+    }
+
+    @Test
+    public void installingPackagesWithAnotherFileSetIsNotBundled() throws Exception {
+        Path apk = apk("abc");
+        StyleTable t = table(apk);
         // the table's file set is not what is installed: no bundle at all
         assertNull(LookGate.prepare(t, COLORS, path -> apk, List.of(APK, "/data/app/split_x.apk"), UPDATED));
         assertNull(LookGate.prepare(t, COLORS, path -> apk, List.of(), UPDATED));
@@ -162,7 +183,7 @@ public class LookGateTest {
     public void aCanaryThatReadsDifferentlyStopsEverything() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);
-        LookGate.Decision ok = LookGate.decide(t.os_build, prepared(t, apk, List.of(APK)), COLORS, List.of(APK), UPDATED, stat(apk));
+        LookGate.Decision ok = LookGate.decide(t.os_build, prepared(t, apk, List.of(APK)), COLORS, null, stat(apk));
         assertTrue(LookGate.withCanaries(ok, List.of()).apply());
         LookGate.Decision bad = LookGate.withCanaries(ok, List.of("miuix_theme_radius_common"));
         assertFalse(bad.apply());
