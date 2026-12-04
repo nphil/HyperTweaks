@@ -112,7 +112,6 @@ object LookEngine {
             if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
-            val tGuard = SystemClock.elapsedRealtimeNanos()
             // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
             main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
@@ -120,10 +119,8 @@ object LookEngine {
             // process must pass, else nothing is applied: a surface is never half converted.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
-            val tableMs = ArrayList<String>()
             for (t in LookSwitches.targets(pkg, surfaces)) {
                 val r = prepareTable(t, os, layers, surfaces)
-                tableMs += "%s %s".format(t.table(), r.timing)
                 if (!r.decision.apply() || r.prepared == null) return skip(r.decision.reason())
                 if (r.loader != null) bundles += Bundle(t.table(), r.prepared, r.loader, r.decision)
             }
@@ -139,9 +136,7 @@ object LookEngine {
             attachExisting()
             val tDone = SystemClock.elapsedRealtimeNanos()
             // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
-            HookStatus.look("phase_ms", "gate %.2f hooks %.2f attach %.2f".format((tGate - t0) / 1e6, (tHooks - tGate) / 1e6, (tDone - tHooks) / 1e6))
-            // HYPERTWEAKS: the gate in parts (ms): preferences, crash guard, then per table read / compare / loader.
-            HookStatus.look("gate_ms", "prefs %.2f guard %.2f tables %s".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6, tableMs.joinToString(" ")))
+            HookStatus.look("phase_ms", "gate " + us(tGate - t0) + " hooks " + us(tHooks - tGate) + " attach " + us(tDone - tHooks))
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null
@@ -162,28 +157,28 @@ object LookEngine {
         HookStatus.look("state", reason)
     }
 
-    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?, val timing: String)
+    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?)
 
     /** The stored bundle of one table, its fingerprint decision and (when it has entries) the resource table loader. */
     private fun prepareTable(t: LookSwitches.Target, os: String, layers: Set<String>, surfaces: Set<String>): TableResult {
-        val t0 = SystemClock.elapsedRealtimeNanos()
-        val record = PrefsBridge.getString(LookSwitches.recordKey(t.table), "")
-        val t1 = SystemClock.elapsedRealtimeNanos()
-        val prepared = LookGate.parse(record)
-        val t2 = SystemClock.elapsedRealtimeNanos()
+        val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
         val decision = LookGate.decide(os, prepared, layers, surfaces, prepared?.installed ?: emptyList(), prepared?.updated ?: 0L) { path ->
             val f = File(path)
             if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
         }
-        val t3 = SystemClock.elapsedRealtimeNanos()
-        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null, "")
+        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null)
         val loader = ResourcesLoader()
         (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
             .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
             loader.addProvider(ResourcesProvider.loadFromTable(it, null))
         }
-        val t4 = SystemClock.elapsedRealtimeNanos()
-        return TableResult(prepared, decision, loader, "(read %.2f parse %.2f compare %.2f loader %.2f)".format((t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, (t4 - t3) / 1e6))
+        return TableResult(prepared, decision, loader)
+    }
+
+    /** Microseconds as "1.23" ms without String.format (its first call costs a fraction of a millisecond). */
+    private fun us(ns: Long): String {
+        val u = ns / 10_000
+        return (u / 100).toString() + "." + (u % 100).toString().padStart(2, '0')
     }
 
     private fun hookCreation(cl: ClassLoader): Boolean {
