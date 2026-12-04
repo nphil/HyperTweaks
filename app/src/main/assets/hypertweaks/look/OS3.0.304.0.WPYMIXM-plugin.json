@@ -90,6 +90,48 @@
  ],
  "entries": [
   {
+   "name": "mi_blur_max_radius_collapsed",
+   "id": "0x7f0704fd",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "25dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "60dp"
+    }
+   ],
+   "surface": "cc"
+  },
+  {
+   "name": "mi_blur_max_radius_expanded",
+   "id": "0x7f0704fe",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "25dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "100dp"
+    }
+   ],
+   "surface": "cc"
+  },
+  {
+   "name": "secondary_max_blur_radius",
+   "id": "0x7f070b3d",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "25dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "40dp"
+    }
+   ],
+   "surface": "cc"
+  },
+  {
    "name": "qs_enabled_color",
    "id": "0x7f0608f7",
    "type": "color",
@@ -315,8 +357,8 @@
    "id": "0x7f0600ce",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_high_light",
-   "ref_id": "0x01060071",
+   "ref": "system_surface_container_high_dark",
+   "ref_id": "0x0106009c",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -678,6 +720,23 @@
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff959595"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "qs_customize_entry_button_text_color",
+   "id": "0x7f0608f0",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_light",
+   "ref_id": "0x0106006d",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#e6ffffff"
     }
    ],
    "ref_night": "system_on_surface_dark",

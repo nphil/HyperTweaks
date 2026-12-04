@@ -1,6 +1,9 @@
 package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.Context
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.view.View
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookSwitches
@@ -29,7 +32,14 @@ internal object LookCc {
     private var off = false
     private val done: MutableSet<ClassLoader> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
-    fun install(host: ClassLoader): Boolean {
+    private const val TILE_ICON = "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
+    private const val ACTIVE_CORNER_DP = 24f
+
+    /** The shapes layer is on: active tiles get the 24 dp corner. */
+    private var shapes = false
+
+    fun install(host: ClassLoader, shapesOn: Boolean): Boolean {
+        shapes = shapesOn
         HookRegistrar.require("PLUGIN_LOADED")
         val factory = Class.forName(FACTORY, false, host)
         val create = factory.declaredMethods.filter { it.name == "createPluginContext" && it.parameterCount == 0 }
@@ -79,5 +89,39 @@ internal object LookCc {
         flag.isAccessible = true
         flag.setBoolean(null, true)
         HookStatus.look("cc", "applied")
+        if (shapes) hookTiles(loader)
+    }
+
+    /** Active tiles take a 24 dp corner when the tile builds its background; the inactive tile stays Xiaomi's circle. */
+    private fun hookTiles(loader: ClassLoader) {
+        val tile = Class.forName(TILE_ICON, false, loader)
+        val build = tile.declaredMethods.filter {
+            it.name == "getActiveBackgroundDrawable" && it.parameterCount == 1 && Drawable::class.java.isAssignableFrom(it.returnType)
+        }
+        val card = tile.getDeclaredField("card")
+        if (build.size != 1 || card.type != java.lang.Boolean.TYPE) {
+            HookStatus.look("cc_tiles", "skipped:shape")
+            return
+        }
+        card.isAccessible = true
+        HookRegistrar.require("CC_TILE_BG")
+        build[0].createHook {
+            after { param ->
+                if (!off) {
+                    try {
+                        val view = param.thisObject as? View
+                        val bg = param.result as? GradientDrawable
+                        if (view != null && bg != null && !card.getBoolean(view)) {
+                            (bg.mutate() as GradientDrawable).cornerRadius = ACTIVE_CORNER_DP * view.resources.displayMetrics.density
+                        }
+                    } catch (t: Throwable) {
+                        off = true
+                        XposedLog.e(TAG, "control center tiles failed", t)
+                        HookStatus.look("cc_tiles", "failed:" + t.javaClass.simpleName)
+                    }
+                }
+            }
+        }
+        HookStatus.look("cc_tiles", "applied")
     }
 }

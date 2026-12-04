@@ -25,7 +25,9 @@ public final class HookRegistrar {
         /** After the SystemUI plugin factory creates a plugin context (PluginInstance$PluginFactory.createPluginContext), item 3: once per plugin load at SystemUI start. */
         PLUGIN_LOADED,
         /** Before the Control Center plugin's super power state setter (ControlCenterUtils.setSuperPowerModeOn), item 3: only when the system's super power state changes. */
-        CC_BLUR_STATE
+        CC_BLUR_STATE,
+        /** After the Control Center tile icon view builds an active background (QSTileItemIconView.getActiveBackgroundDrawable), item 3: on a tile state or configuration change, never per frame. */
+        CC_TILE_BG
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

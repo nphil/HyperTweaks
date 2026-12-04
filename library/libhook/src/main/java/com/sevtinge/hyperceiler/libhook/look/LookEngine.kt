@@ -96,6 +96,7 @@ object LookEngine {
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
+            itemShapes = StyleTable.LAYER_SHAPES in layers
             hostLoader = classLoader
             if (layers.isEmpty()) {
                 HookStatus.look("state", "off")
@@ -220,6 +221,7 @@ object LookEngine {
 
     /** T3 items switched on for this process; they start with the first good attach and only then (LOOK section 9). */
     private var items: Set<String> = emptySet()
+    private var itemShapes = false
     private var hostLoader: ClassLoader? = null
 
     /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
@@ -245,7 +247,7 @@ object LookEngine {
         }
         if ("cc" in items) {
             try {
-                if (!LookCc.install(cl)) HookStatus.look("cc", "skipped:hooks")
+                if (!LookCc.install(cl, itemShapes)) HookStatus.look("cc", "skipped:hooks")
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "control center install failed", t)
                 HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
