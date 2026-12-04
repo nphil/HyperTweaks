@@ -531,6 +531,23 @@
    "note": "Switches the display to the faster-response mode."
   },
   {
+   "id": "display_dynamic_144hz",
+   "section": "display",
+   "target": "system",
+   "keys": [
+    "system_framework_dynamic_144hz"
+   ],
+   "screen": {
+    "xml": "framework_display",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.DisplaySettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.Dynamic144Hz"
+   ],
+   "status": "untested",
+   "note": "Raises the top of the default (dynamic) refresh rate from 120 Hz to 144 Hz. Takes effect after a restart."
+  },
+  {
    "id": "camera_lab_options",
    "section": "apps",
    "target": "com.android.camera",

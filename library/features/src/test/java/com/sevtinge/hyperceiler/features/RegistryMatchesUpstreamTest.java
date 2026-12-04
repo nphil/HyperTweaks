@@ -23,7 +23,7 @@ public class RegistryMatchesUpstreamTest {
         "look_master", "look_settings", "look_layer_colors", "look_layer_shapes", "look_layer_type",
         "theme_manager_download_more", "theme_manager_local_import", "theme_manager_no_ads", "theme_manager_ai_wallpaper",
         "display_max_refresh_rate", "display_frame_rate_list", "display_ai_picture_sr", "display_ai_picture_memc",
-        "display_ai_picture_ai", "display_speed_mode",
+        "display_ai_picture_ai", "display_speed_mode", "display_dynamic_144hz",
         "camera_lab_options", "camera_4k60",
         "sound_recorder_no_ai_watermark", "sound_recorder_scenes", "sound_recorder_ai", "remote_controller_no_ads",
         "system_esc_key", "system_unknown_sources", "system_more_vpn_types", "system_overlay_permission_shortcut",

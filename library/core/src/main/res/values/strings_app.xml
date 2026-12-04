@@ -501,6 +501,8 @@
     <string name="system_framework_other_disable_thermal_desc">Removes the heat limits on refresh rate and blur.</string>
     <string name="system_framework_other_disable_thermal">Ignore heat limits</string>
     <string name="system_framework_enhance_recents_visibility_desc">Shows apps in Recents that the system hides.</string>
+    <string name="system_framework_dynamic_144hz">144 Hz in the default refresh mode</string>
+    <string name="system_framework_dynamic_144hz_desc">Lets the default (dynamic) refresh rate go up to 144 Hz instead of 120 Hz while you scroll or animate; it still drops when the screen is idle. Needs a restart of the tablet. Does nothing if you picked a fixed rate.</string>
     <string name="system_framework_enhance_recents_visibility">Show hidden apps in Recents</string>
     <string name="system_framework_other_disable_gesture_monitor">Turn off the gesture monitor</string>
     <string name="system_framework_other_disable_gesture_monitor_desc">Uses less CPU, but gestures that rely on it stop working, such as the three-finger screenshot.</string>
