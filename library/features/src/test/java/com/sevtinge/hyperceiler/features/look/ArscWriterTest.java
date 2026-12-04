@@ -160,10 +160,15 @@ public class ArscWriterTest {
     public void shadeEntriesAreWrittenForTheirSurfaceOnlyWithBlendModesAsIntegers() throws Exception {
         StyleTable t = TestTables.systemui();
         Set<String> colorsAndShapes = Set.of(StyleTable.LAYER_COLORS, StyleTable.LAYER_SHAPES);
-        assertNull(ArscWriter.build(t, colorsAndShapes, Set.of("dialogs")));
+        assertNull(ArscWriter.build(t, colorsAndShapes, Set.of("cc")));
         Parsed p = parse(ArscWriter.build(t, colorsAndShapes, Set.of("shade")));
         int ints = 0;
         for (StyleTable.Entry e : t.entries) {
+            if (!"shade".equals(e.surface)) {
+                // A dialogs entry is not written while only the shade is on.
+                assertNull(e.name, p.values.get(((e.idValue() >> 16) & 0xFF) + ":" + (e.idValue() & 0xFFFF) + ":" + e.configs.get(0).config));
+                continue;
+            }
             if (!"integer".equals(e.type)) {
                 continue;
             }
@@ -180,6 +185,8 @@ public class ArscWriterTest {
         assertEquals(4, ints);
         // The type layer has nothing in this table: no font entries.
         assertNull(ArscWriter.build(t, Set.of(StyleTable.LAYER_TYPE), Set.of("shade")));
+        // The dialogs surface carries the dialog font sizes in the type layer.
+        assertNotNull(ArscWriter.build(t, Set.of(StyleTable.LAYER_TYPE), Set.of("dialogs")));
     }
 
     @Test
