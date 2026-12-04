@@ -286,14 +286,21 @@ object LookEngine {
     private val assetPathMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getAssetPath") }
 
     // HYPERTWEAKS: ApkAssets.getAssetPath() does not check that the object is still open; on a closed one it takes a lock at address 0
-    // and kills the process natively. getDebugName() only reads the Java field and says "<destroyed>" for a closed one.
+    // and kills the process natively. getDebugName() only reads the Java field and says "<destroyed>" for a closed one. ApkAssets.close()
+    // and both getters synchronize on the ApkAssets itself, so holding its monitor across the check and the read keeps close() from running in between.
     private val debugNameMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getDebugName") }
 
     /** The APK paths this Resources object loads, or null when one of its ApkAssets is already closed (somebody else's loader): leave it alone. */
     private fun apkPaths(r: Resources): List<String>? {
         val assets = apkAssetsMethod.invoke(r.assets) as Array<*>
-        if (assets.any { debugNameMethod.invoke(it) == "<destroyed>" }) return null
-        return assets.map { assetPathMethod.invoke(it) as String }
+        val paths = ArrayList<String>(assets.size)
+        for (a in assets) {
+            synchronized(a!!) {
+                if (debugNameMethod.invoke(a) == "<destroyed>") return null
+                paths += assetPathMethod.invoke(a) as String
+            }
+        }
+        return paths
     }
 
     private val attached: MutableSet<Resources> = Collections.newSetFromMap(WeakHashMap())
