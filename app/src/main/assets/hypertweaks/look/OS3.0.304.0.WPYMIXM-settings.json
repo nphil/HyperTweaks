@@ -155,6 +155,58 @@
    ]
   },
   {
+   "name": "miuix_default_card_drawable_radius",
+   "id": "0x7f070a7a",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f070b77"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_high_light_radius",
+   "id": "0x7f070ae9",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f070b77"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_navigation_item_mask_radius",
+   "id": "0x7f070b11",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f070b77"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_checkable_item_mask_radius",
+   "id": "0x7f070adc",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "20dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f070b77"
+    }
+   ]
+  },
+  {
    "name": "miuix_recyclerview_card_group_margin_start",
    "id": "0x7f070b2c",
    "type": "dimen",
