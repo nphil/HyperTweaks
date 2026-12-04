@@ -34,7 +34,7 @@ import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
  *
  * <p>system_server votes a render range (0, stored rate) for the display; in dynamic mode the stored
  * rate is the device's "smart fps" value (120). This raises the upper end of that one range to the
- * panel's highest rate. SurfaceFlinger still lowers the rate when the screen is idle, and custom
+ * panel's highest rate, and only when the range is open at the bottom (a fixed 120-120 vote is left alone). SurfaceFlinger still lowers the rate when the screen is idle, and custom
  * modes, scene limits and thermal limits are untouched. Runs only when the switch is on; never throws.
  */
 public class Dynamic144Hz extends BaseHook {
@@ -73,8 +73,9 @@ public class Dynamic144Hz extends BaseHook {
         ContentResolver resolver = context.getContentResolver();
         boolean dynamic = Settings.System.getInt(resolver, "is_smart_fps", 1) == 1;
         float stored = Settings.Secure.getFloat(resolver, "miui_refresh_rate", 0f);
+        float min = getFloatField(range, "min");
         float max = getFloatField(range, "max");
-        float raised = DynamicRefreshCeiling.ceiling(max, dynamic, stored, smartValue, panelMax);
+        float raised = DynamicRefreshCeiling.ceiling(min, max, dynamic, stored, smartValue, panelMax);
         if (raised != max) {
             setFloatField(range, "max", raised);
         }
