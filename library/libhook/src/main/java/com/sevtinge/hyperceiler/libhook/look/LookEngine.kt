@@ -98,6 +98,7 @@ object LookEngine {
             items = LookSwitches.activeItems(pkg) { it in on }
             itemShapes = StyleTable.LAYER_SHAPES in layers
             hostLoader = classLoader
+            val tPrefs = SystemClock.elapsedRealtimeNanos()
             if (layers.isEmpty()) {
                 HookStatus.look("state", "off")
                 return
@@ -111,6 +112,9 @@ object LookEngine {
             if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
+            val tGuard = SystemClock.elapsedRealtimeNanos()
+            var nParse = 0L
+            var nDecide = 0L
             // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
             main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
@@ -119,7 +123,10 @@ object LookEngine {
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
             for (t in LookSwitches.targets(pkg, surfaces)) {
+                val tp = SystemClock.elapsedRealtimeNanos()
                 val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
+                nParse += SystemClock.elapsedRealtimeNanos() - tp
+                val td = SystemClock.elapsedRealtimeNanos()
                 val (installed, updated) = when {
                     prepared == null -> emptyList<String>() to 0L
                     t.askPackageManager() -> installedFiles(t.apkPackage())
@@ -129,6 +136,7 @@ object LookEngine {
                     val f = File(path)
                     if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
                 }
+                nDecide += SystemClock.elapsedRealtimeNanos() - td
                 if (!decision.apply() || prepared == null) return skip(decision.reason())
                 if (prepared.arsc.isEmpty()) continue
                 val loader = ResourcesLoader()
@@ -151,6 +159,8 @@ object LookEngine {
             val tDone = SystemClock.elapsedRealtimeNanos()
             // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
             HookStatus.look("phase_ms", "gate %.2f hooks %.2f attach %.2f".format((tGate - t0) / 1e6, (tHooks - tGate) / 1e6, (tDone - tHooks) / 1e6))
+            HookStatus.look("gate_ms", "prefs %.2f guard %.2f parse %.2f decide %.2f loader %.2f".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6,
+                nParse / 1e6, nDecide / 1e6, (tGate - tGuard - nParse - nDecide) / 1e6))
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null
