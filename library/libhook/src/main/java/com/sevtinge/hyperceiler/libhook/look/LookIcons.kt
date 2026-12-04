@@ -36,6 +36,7 @@ internal object LookIcons {
     private const val DP = 40
     private const val GLYPH_DP = 24
     private const val GRID = 960f
+    private const val TAG_DRAWABLE = 0x4854_0001
 
     private class Access(
         val getItem: Method,
@@ -97,8 +98,11 @@ internal object LookIcons {
         val icon = a.icon.get(holder) as? ImageView ?: return
         if (icon.visibility != ImageView.VISIBLE) return
         val res = icon.resources
-        if (!listIsMapped(a, adapter, res)) return
-        val header = a.getItem.invoke(adapter, position) ?: return
+        val list = a.headersField.get(adapter) as? List<*> ?: return
+        if (!listIsMapped(a, adapter, list, position, res)) return
+        // The adapter's own list: `getItem` is a reflection call with boxed arguments, which would allocate on every bind.
+        if (position < 0 || position >= list.size) return
+        val header = list[position] ?: return
         val glyph = glyphOf(a, header, res) ?: return
         val night = (res.configuration.uiMode and 0x30) == 0x20
         val bg = res.getColor(if (night) android.R.color.system_primary_container_dark else android.R.color.system_primary_container_light, null)
@@ -110,7 +114,19 @@ internal object LookIcons {
             HookStatus.look("icons_bg", "#%06x".format(bg and 0xffffff))
             HookStatus.look("icons_fg", "#%06x".format(fg and 0xffffff))
         }
-        icon.setImageDrawable(GlyphDrawable(path, LookGlyphs.GRID[glyph] ?: GRID, Math.round(DP * res.displayMetrics.density), bg, fg))
+        val grid = LookGlyphs.GRID[glyph] ?: GRID
+        val px = Math.round(DP * res.displayMetrics.density)
+        // One drawable per holder, kept on its icon view and re-pointed at the row's glyph: a bind with unchanged colours and density
+        // allocates nothing (the stock bind has just put Xiaomi's drawable back, so the view is pointed at ours again).
+        val own = icon.getTag(TAG_DRAWABLE) as? GlyphDrawable
+        if (own == null) {
+            val created = GlyphDrawable(path, grid, px, bg, fg)
+            icon.setTag(TAG_DRAWABLE, created)
+            icon.setImageDrawable(created)
+        } else {
+            own.set(path, grid, px, bg, fg)
+            if (icon.drawable !== own) icon.setImageDrawable(own)
+        }
     }
 
     /** The glyph for a row, or null for a row that is not ours to change (account avatar, no icon). A row with an icon and no glyph throws. */
@@ -135,11 +151,14 @@ internal object LookIcons {
         return n
     }
 
-    /** True when every row of the list that shows an icon has a glyph; decided again only when the list changes. */
-    private fun listIsMapped(a: Access, adapter: Any, res: Resources): Boolean {
-        val list = a.headersField.get(adapter) as? List<*> ?: return false
+    /**
+     * True when every row of the list that shows an icon has a glyph; decided again only when the list changes. That decision also
+     * proves once that `getItem(position)` is the list's own entry, since the binds read the list directly.
+     */
+    private fun listIsMapped(a: Access, adapter: Any, list: List<*>, position: Int, res: Resources): Boolean {
         if (list === checkedList && list.size == checkedSize) return verdict
         val missing = ArrayList<String>()
+        if (position in 0 until list.size && a.getItem.invoke(adapter, position) !== list[position]) missing += "getItem-differs"
         for (h in list) {
             if (h == null) continue
             if (a.headerId.getLong(h) == OWN_HEADER_ID) continue
@@ -155,10 +174,26 @@ internal object LookIcons {
         return verdict
     }
 
-    /** A circle with a glyph centred in it; sizes scale with the bounds, colours are fixed at creation (a new palette rebinds the rows). */
-    internal class GlyphDrawable(private val glyph: Path, private val grid: Float, private val size: Int, bg: Int, fg: Int) : Drawable() {
+    /**
+     * A circle with a glyph centred in it; sizes scale with the bounds. It is mutable ([set]) so one drawable can serve every bind of
+     * its row view; a new palette is picked up at the next bind.
+     */
+    internal class GlyphDrawable(private var glyph: Path, private var grid: Float, private var size: Int, private var bg: Int, private var fg: Int) : Drawable() {
         private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
         private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg }
+
+        /** Points the drawable at a glyph, size and colours; when they are the ones it already has nothing is touched or redrawn. */
+        fun set(glyph: Path, grid: Float, size: Int, bg: Int, fg: Int) {
+            if (glyph === this.glyph && grid == this.grid && size == this.size && bg == this.bg && fg == this.fg) return
+            this.glyph = glyph
+            this.grid = grid
+            this.size = size
+            this.bg = bg
+            this.fg = fg
+            back.color = bg
+            front.color = fg
+            invalidateSelf()
+        }
 
         override fun getIntrinsicWidth() = size
         override fun getIntrinsicHeight() = size
