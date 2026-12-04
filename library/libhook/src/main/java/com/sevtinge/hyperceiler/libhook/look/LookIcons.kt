@@ -155,7 +155,8 @@ internal object LookIcons {
         "notifications" to "pink", "volume_up" to "pink", "flash_on" to "pink",
         "brightness_medium" to "orange", "wallpaper" to "orange", "palette" to "orange", "screen_lock_portrait" to "orange", "photo_camera" to "orange",
         "battery_full" to "green", "mode_fan" to "green",
-        "settings" to "grey", "info" to "grey", "system_update" to "grey", "tune" to "grey", "bug_report" to "grey",
+        // Rows the reference has no hue for: HyperTweaks customises the look (display and wallpaper group, orange), the system apps updater updates apps (apps group, blue).
+        "settings" to "grey", "info" to "grey", "system_update" to "blue", "tune" to "orange", "bug_report" to "grey",
         "security" to "cyan", "verified_user" to "cyan", "privacy_tip" to "cyan", "policy" to "cyan", "location_on" to "cyan", "account_circle" to "cyan",
         "google_g" to "cyan", "cloud" to "cyan", "family_restroom" to "cyan", "digital_wellbeing" to "cyan",
         "emergency" to "red",
