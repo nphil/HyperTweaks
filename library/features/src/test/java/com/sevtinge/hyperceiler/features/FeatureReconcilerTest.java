@@ -25,7 +25,7 @@ public class FeatureReconcilerTest {
     private final FakeStore stash = new FakeStore();
 
     private FeatureReconciler.Result run(boolean showUntested, float os) {
-        FeatureVisibility v = new FeatureVisibility(FeatureRegistry.parse(new StringReader(JSON)), showUntested, os);
+        FeatureVisibility v = new FeatureVisibility(FeatureRegistry.parse(new StringReader(JSON)), showUntested, os, p -> true);
         return FeatureReconciler.reconcile(v, HookKeyIndex.parse(new StringReader(HOOKS)), store, stash);
     }
 
@@ -131,11 +131,11 @@ public class FeatureReconcilerTest {
         // "kd"-style: hidden while absent -> explicit false; visible later -> on again.
         String json = JSON.replace("\"keys\":[\"kv\"]", "\"keys\":[\"core_on\"]")
             .replace("\"status\":\"verified\"},{\"id\":\"unt\"", "\"status\":\"untested\"},{\"id\":\"unt\"");
-        FeatureVisibility hidden = new FeatureVisibility(FeatureRegistry.parse(new StringReader(json)), false, 3f);
+        FeatureVisibility hidden = new FeatureVisibility(FeatureRegistry.parse(new StringReader(json)), false, 3f, p -> true);
         HookKeyIndex hooks = HookKeyIndex.parse(new StringReader(HOOKS));
         FeatureReconciler.reconcile(hidden, hooks, store, stash);
         assertEquals(false, store.get("core_on"));
-        FeatureVisibility shown = new FeatureVisibility(hidden.registry(), true, 3f);
+        FeatureVisibility shown = new FeatureVisibility(hidden.registry(), true, 3f, p -> true);
         FeatureReconciler.reconcile(shown, hooks, store, stash);
         assertEquals(true, store.get("core_on"));
     }

@@ -159,7 +159,7 @@ public class RegistryMatchesUpstreamTest {
 
     @Test
     public void nothingIsVisibleBeforeAFeatureIsVerified() {
-        FeatureVisibility v = new FeatureVisibility(registry, false, 3f);
+        FeatureVisibility v = new FeatureVisibility(registry, false, 3f, p -> true);
         for (Feature f : registry.features()) {
             if (f.isAppSurface()) {
                 continue;
@@ -196,7 +196,7 @@ public class RegistryMatchesUpstreamTest {
     @Test
     public void reconcilingAFreshStoreLeavesEveryDefaultOnKeyOff() {
         FakeStore store = new FakeStore();
-        FeatureReconciler.reconcile(new FeatureVisibility(registry, false, 3f), hooks, store, new FakeStore());
+        FeatureReconciler.reconcile(new FeatureVisibility(registry, false, 3f, p -> true), hooks, store, new FakeStore());
         for (String key : hooks.defaultOn()) {
             if (InfraKeys.isInfra(key)) {
                 assertNull(key, store.get(key));
@@ -213,7 +213,7 @@ public class RegistryMatchesUpstreamTest {
     @Test
     public void guidedAccessTileIsWrittenOffEvenWhenAbsent() {
         FakeStore store = new FakeStore();
-        FeatureReconciler.reconcile(new FeatureVisibility(registry, true, 3f), hooks, store, new FakeStore());
+        FeatureReconciler.reconcile(new FeatureVisibility(registry, true, 3f, p -> true), hooks, store, new FakeStore());
         assertEquals(Boolean.FALSE, store.get("system_framework_guided_access_tile"));
         assertNotNull(registry.byKey("system_framework_guided_access_tile"));
     }
