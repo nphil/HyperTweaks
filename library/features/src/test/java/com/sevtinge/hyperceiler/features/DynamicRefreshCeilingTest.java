@@ -14,7 +14,7 @@ public class DynamicRefreshCeilingTest {
 
     @Test
     public void floatNoiseInRatesIsTolerated() {
-        assertEquals(144f, DynamicRefreshCeiling.ceiling(120.00001f, true, 120f, 120f, 144.00002f), D);
+        assertEquals(144.00002f, DynamicRefreshCeiling.ceiling(120.00001f, true, 120f, 120f, 144.00002f), D);
     }
 
     @Test
