@@ -31,13 +31,17 @@ internal object LookFont {
         var restore: (() -> Unit)? = null
         return try {
             val buffer = mapFont(modulePath)
+            val t1 = SystemClock.elapsedRealtimeNanos()
             val fonts = WEIGHTS.map { w ->
                 Font.Builder(buffer).setWeight(w).setSlant(FontStyle.FONT_SLANT_UPRIGHT).setFontVariationSettings("'wght' $w").build()
             }
             val family = FontFamily.Builder(fonts[0]).also { b -> fonts.drop(1).forEach { b.addFont(it) } }.build()
+            val t2 = SystemClock.elapsedRealtimeNanos()
             val base = Typeface.CustomFallbackBuilder(family).setSystemFallback("sans-serif")
                 .setStyle(FontStyle(400, FontStyle.FONT_SLANT_UPRIGHT)).build()
+            val t3 = SystemClock.elapsedRealtimeNanos()
             val byWeight = WEIGHTS.associateWith { Typeface.create(base, it, false) }
+            val t4 = SystemClock.elapsedRealtimeNanos()
 
             val mapField = Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
             val defaultsField = Typeface::class.java.getDeclaredField("sDefaults").apply { isAccessible = true }
@@ -84,6 +88,10 @@ internal object LookFont {
             force.invoke(null, "SANS_SERIF", regular)
             setDefault.invoke(null, regular)
             restore = null
+            val t5 = SystemClock.elapsedRealtimeNanos()
+            // HYPERTWEAKS: where the font time goes (ms): map the file, nine fonts and the family, the fallback collection, nine weights, the swap.
+            HookStatus.look("font_phase_ms", "map %.2f fonts %.2f base %.2f weights %.2f swap %.2f".format(
+                (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, (t4 - t3) / 1e6, (t5 - t4) / 1e6))
             HookStatus.look("font_names", replaced.toString())
             "applied"
         } catch (t: Throwable) {

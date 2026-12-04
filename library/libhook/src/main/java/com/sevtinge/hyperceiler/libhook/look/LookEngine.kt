@@ -132,13 +132,18 @@ object LookEngine {
                 bundles += Bundle(prepared, loader, decision)
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
+            tGate = SystemClock.elapsedRealtimeNanos()
             active = Session(bundles, StyleTable.LAYER_TYPE in layers)
             HookStatus.look("state", "waiting")
             HookStatus.look("layers", layers.joinToString(","))
             HookStatus.look("surfaces", surfaces.joinToString(","))
             HookRegistrar.require("RESOURCES_CREATED")
             if (!hookCreation(classLoader)) return skip("skipped:hooks")
+            val tHooks = SystemClock.elapsedRealtimeNanos()
             attachExisting()
+            val tDone = SystemClock.elapsedRealtimeNanos()
+            // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
+            HookStatus.look("phase_ms", "gate %.2f hooks %.2f attach %.2f".format((tGate - t0) / 1e6, (tHooks - tGate) / 1e6, (tDone - tHooks) / 1e6))
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null
@@ -198,6 +203,8 @@ object LookEngine {
         }
         refs.forEach { attach(it) }
     }
+
+    private var tGate = 0L
 
     private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
 
