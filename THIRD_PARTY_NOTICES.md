@@ -10,7 +10,7 @@
 
 ## Material Symbols (the icons of the Settings list, Google look item 7)
 
-`library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/look/LookGlyphs.kt` holds glyph outlines from <https://github.com/google/material-design-icons> (Material Symbols, Rounded, filled).
+`library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/look/LookGlyphs.kt` and `LookGlyphsPages.kt` (same directory) hold glyph outlines from <https://github.com/google/material-design-icons> (Material Symbols, Rounded, filled).
 
 - Copyright Google LLC
 - License: Apache License 2.0, <https://www.apache.org/licenses/LICENSE-2.0>
