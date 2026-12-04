@@ -209,6 +209,166 @@ object LookEngine {
         return TableResult(prepared, decision, loader)
     }
 
+    private fun hookCreation(cl: ClassLoader): Boolean {
+        val cls = Class.forName("android.app.ResourcesManager", false, cl)
+        var hooked = 0
+        for (m in cls.declaredMethods) {
+            if (m.returnType != Resources::class.java) continue
+            val want = creationMethods[m.name] ?: continue
+            if (m.parameterTypes.joinToString(",") { it.name } != want) continue
+            m.createHook {
+                after { param -> (param.result as? Resources)?.let { attach(it) } }
+            }
+            hooked++
+        }
+        return hooked > 0
+    }
+
+    /** Resources objects that exist already (created before the hook). */
+    private fun attachExisting() {
+        val cls = Class.forName("android.app.ResourcesManager")
+        val rm = cls.getMethod("getInstance").invoke(null)
+        val refs = ArrayList<Resources>()
+        runCatching {
+            val f = cls.getDeclaredField("mResourceReferences").apply { isAccessible = true }
+            synchronized(rm) { (f.get(rm) as List<*>).forEach { (it as? WeakReference<*>)?.get()?.let { r -> refs += r as Resources } } }
+        }
+        runCatching {
+            val f = cls.getDeclaredField("mActivityResourceReferences").apply { isAccessible = true }
+            val map = f.get(rm) as Map<*, *>
+            synchronized(rm) {
+                for (ar in map.values) {
+                    val list = ar!!.javaClass.getDeclaredField("activityResources").apply { isAccessible = true }.get(ar) as List<*>
+                    list.forEach { (it as? WeakReference<*>)?.get()?.let { r -> refs += r as Resources } }
+                }
+            }
+        }
+        refs.forEach { attach(it) }
+    }
+
+    private var tGate = 0L
+
+    /** T3 items switched on for this process; they start with the first good attach and only then (LOOK section 9). */
+    private var items: Set<String> = emptySet()
+    private var itemShapes = false
+    private var hostLoader: ClassLoader? = null
+
+    /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
+    private fun startItems() {
+        val cl = hostLoader ?: return
+        if ("icons" in items) {
+            val ts = SystemClock.elapsedRealtimeNanos()
+            try {
+                if (!LookIcons.install(cl)) HookStatus.look("icons", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "icons install failed", t)
+                HookStatus.look("icons", "failed:" + t.javaClass.simpleName)
+            }
+            HookStatus.look("icons_install_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - ts) / 1_000_000.0))
+        }
+        if ("icons" in items) {
+            try {
+                if (!LookPages.install(cl)) HookStatus.look("pages", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "page icons install failed", t)
+                HookStatus.look("pages", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("dialogbuttons" in items) {
+            try {
+                if (!LookDialogButtons.install(cl)) HookStatus.look("dialogbuttons", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "dialog buttons install failed", t)
+                HookStatus.look("dialogbuttons", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("cc" in items) {
+            try {
+                if (!LookCc.install(cl, itemShapes)) HookStatus.look("cc", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "control center install failed", t)
+                HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
+            }
+        }
+    }
+
+    private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
+
+    private val apkAssetsMethod by lazy { android.content.res.AssetManager::class.java.getMethod("getApkAssets") }
+
+    // HYPERTWEAKS: looked up once per process; a lookup per ApkAssets entry of every Resources object cost milliseconds at start.
+    private val assetPathMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getAssetPath") }
+
+    private fun apkPaths(r: Resources): List<String> {
+        val assets = apkAssetsMethod.invoke(r.assets) as Array<*>
+        return assets.map { assetPathMethod.invoke(it) as String }
+    }
+
+    private val attached: MutableSet<Resources> = Collections.newSetFromMap(WeakHashMap())
+
+    /** Attachment is serialized on the main thread: other threads hand over and wait briefly, else leave stock values. */
+    private fun attach(r: Resources) {
+        if (active == null || seen.containsKey(r)) return
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            attachNow(r)
+        } else {
+            val latch = java.util.concurrent.CountDownLatch(1)
+            main.post { try { attachNow(r) } finally { latch.countDown() } }
+            latch.await(300, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+    }
+
+    private fun attachNow(r: Resources) {
+        val a = active ?: return
+        if (seen.containsKey(r)) return
+        try {
+            val paths = apkPaths(r)
+            var matched = false
+            for (b in a.bundles) {
+                if (b.prepared.apks[0].path !in paths) continue
+                if (!b.canariesChecked) {
+                    b.canariesChecked = true
+                    val bad = b.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
+                    b.decision = LookGate.withCanaries(b.decision, bad)
+                    if (!b.decision.apply()) return rollBack(b.decision.reason())
+                }
+                r.addLoaders(b.loader)
+                attached += r
+                val wrong = readBack(r, b)
+                if (wrong != null) return rollBack("failed:readback:$wrong")
+                matched = true
+            }
+            if (!matched) return
+            seen[r] = true
+            if (!reported) {
+                reported = true
+                HookStatus.look("state", "applied")
+                HookStatus.ruleEvent(RULE_ID, "INSTALLED")
+                HookStatus.ruleEvent(RULE_ID, "EXECUTED")
+                HookStatus.look("density", r.displayMetrics.density.toString())
+                HookStatus.look("font_scale", r.configuration.fontScale.toString())
+                // The font follows the resources (S1 canaries passed) and never takes them down with it.
+                if (a.font) LookFont.start(HookStatus.moduleApk(), main)
+                startItems()
+            }
+            for (b in a.bundles) {
+                if (b.prepared.apks[0].path !in paths) continue
+                for (c in b.prepared.checks) {
+                    val id = java.lang.Long.decode(c.id()).toInt()
+                    when (c.kind()) {
+                        "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
+                        "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
+                        else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "attach failed", t)
+            rollBack("failed:" + t.javaClass.simpleName)
+        }
+    }
+
+    /** Any failure: every loader attached in this process comes off again, nothing more is attached. */
     private fun rollBack(reason: String) {
         val a = active
         active = null

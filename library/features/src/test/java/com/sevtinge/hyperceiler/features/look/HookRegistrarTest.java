@@ -12,7 +12,7 @@ public class HookRegistrarTest {
         assertEquals(Set.of(HookRegistrar.Point.PROCESS_START, HookRegistrar.Point.RESOURCES_CREATED,
             HookRegistrar.Point.LAYOUT_INFLATED, HookRegistrar.Point.TYPEFACE_LOOKUP, HookRegistrar.Point.HEADER_BIND, HookRegistrar.Point.DIALOG_BUTTONS,
             HookRegistrar.Point.PLUGIN_LOADED, HookRegistrar.Point.CC_BLUR_STATE,
-            HookRegistrar.Point.CC_TILE_BG, HookRegistrar.Point.CC_BACKDROP), HookRegistrar.allowed());
+            HookRegistrar.Point.CC_TILE_BG, HookRegistrar.Point.CC_BACKDROP, HookRegistrar.Point.PAGE_INFLATED), HookRegistrar.allowed());
     }
 
     @Test

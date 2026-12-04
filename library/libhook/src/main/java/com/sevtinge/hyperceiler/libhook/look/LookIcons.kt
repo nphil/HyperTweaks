@@ -156,7 +156,7 @@ internal object LookIcons {
     }
 
     /** A circle with a glyph centred in it; sizes scale with the bounds, colours are fixed at creation (a new palette rebinds the rows). */
-    private class GlyphDrawable(private val glyph: Path, private val grid: Float, private val size: Int, bg: Int, fg: Int) : Drawable() {
+    internal class GlyphDrawable(private val glyph: Path, private val grid: Float, private val size: Int, bg: Int, fg: Int) : Drawable() {
         private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
         private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg }
 

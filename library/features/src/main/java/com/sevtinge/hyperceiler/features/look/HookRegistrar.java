@@ -29,7 +29,9 @@ public final class HookRegistrar {
         /** After the Control Center tile icon view builds an active background (QSTileItemIconView.getActiveBackgroundDrawable), item 3: on a tile state or configuration change, never per frame. */
         CC_TILE_BG,
         /** After the shade blend background reads its blend colours (ShadeBlendBlurController$BlendBackground.updateBlendColors), item 3: at creation and on a configuration change, never per frame. */
-        CC_BACKDROP
+        CC_BACKDROP,
+        /** After the preference manager inflates a page from its xml (PreferenceManager.inflateFromResource), item 7: once per page open, never per frame. */
+        PAGE_INFLATED
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
