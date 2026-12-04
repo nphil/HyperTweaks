@@ -89,6 +89,7 @@ internal object LookIcons {
             }
         }
         HookStatus.look("icons", "waiting")
+        HookStatus.look("search", "waiting")
         return true
     }
 
@@ -98,6 +99,7 @@ internal object LookIcons {
         val icon = a.icon.get(holder) as? ImageView ?: return
         if (icon.visibility != ImageView.VISIBLE) return
         val res = icon.resources
+        LookSearch.style(icon)
         val list = a.headersField.get(adapter) as? List<*> ?: return
         if (!listIsMapped(a, adapter, list, position, res)) return
         // The adapter's own list: `getItem` is a reflection call with boxed arguments, which would allocate on every bind.
