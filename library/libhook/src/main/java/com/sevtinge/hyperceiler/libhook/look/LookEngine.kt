@@ -255,7 +255,12 @@ object LookEngine {
             for (b in a.bundles) {
                 if (b.prepared.apks[0].path !in paths) continue
                 for (c in b.prepared.checks) {
-                    if (c.kind() == "c") HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(java.lang.Long.decode(c.id()).toInt(), null)))
+                    val id = java.lang.Long.decode(c.id()).toInt()
+                    when (c.kind()) {
+                        "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
+                        "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
+                        else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
+                    }
                 }
             }
         } catch (t: Throwable) {
