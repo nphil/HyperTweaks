@@ -1031,6 +1031,22 @@
    "note": "Dialog buttons in Settings as right-aligned text buttons."
   },
   {
+   "id": "look_item_rows",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_item_rows"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Settings rows as separate cards: 20 dp at the ends of a group, 4 dp at the joints, a 2 dp gap."
+  },
+  {
    "id": "look_item_cc",
    "section": "look",
    "target": "com.android.systemui",

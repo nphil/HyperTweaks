@@ -20,6 +20,7 @@ public final class LookSwitches {
     /** T3 items (LOOK section 9): one switch each; an item runs only where the look itself is applied. */
     public static final String ITEM_ICONS = "look_item_icons";
     public static final String ITEM_DIALOG_BUTTONS = "look_item_dialogbuttons";
+    public static final String ITEM_ROWS = "look_item_rows";
     public static final String ITEM_CC = "look_item_cc";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
@@ -32,7 +33,7 @@ public final class LookSwitches {
 
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
-        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_CC);
+        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -126,7 +127,7 @@ public final class LookSwitches {
 
     /**
      * The T3 items to run in a package: only where the look has a surface and a layer switched on (an item never runs on a surface that is
-     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons),
+     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards),
      * {@code cc} (Control Center in the palette; needs the Control Center surface itself).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
@@ -139,6 +140,9 @@ public final class LookSwitches {
         }
         if (SETTINGS.equals(pkg) && on.test(ITEM_DIALOG_BUTTONS)) {
             items.add("dialogbuttons");
+        }
+        if (SETTINGS.equals(pkg) && on.test(ITEM_ROWS)) {
+            items.add("rows");
         }
         if (SYSTEMUI.equals(pkg) && on.test(ITEM_CC) && activeSurfaces(pkg, on).contains("cc")) {
             items.add("cc");

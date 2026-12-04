@@ -102,6 +102,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
             if (PrefsBridge.getBoolean("look_item_icons")) on += LookSwitches.ITEM_ICONS
             if (PrefsBridge.getBoolean("look_item_dialogbuttons")) on += LookSwitches.ITEM_DIALOG_BUTTONS
+            if (PrefsBridge.getBoolean("look_item_rows")) on += LookSwitches.ITEM_ROWS
             if (PrefsBridge.getBoolean("look_item_cc")) on += LookSwitches.ITEM_CC
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
@@ -268,6 +269,14 @@ object LookEngine {
                 HookStatus.look("dialogbuttons", "failed:" + t.javaClass.simpleName)
             }
         }
+        if ("rows" in items) {
+            try {
+                if (!LookRows.install(cl)) HookStatus.look("rows", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "rows install failed", t)
+                HookStatus.look("rows", "failed:" + t.javaClass.simpleName)
+            }
+        }
         if ("cc" in items) {
             try {
                 if (!LookCc.install(cl, itemShapes)) HookStatus.look("cc", "skipped:hooks")
@@ -396,6 +405,7 @@ object LookEngine {
     private val ITEM_KEYS = mapOf(
         "icons" to listOf("icons", "pages"),
         "dialogbuttons" to listOf("dialogbuttons"),
+        "rows" to listOf("rows", "rows_backdrop"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
     )
     private var itemsStarted = false
