@@ -145,6 +145,9 @@ public final class LookGate {
                 if (e.ref_night_id != null) {
                     o.addProperty("b", e.ref_night_id);
                 }
+            } else if ("integer".equals(e.type)) {
+                o.addProperty("k", "i");
+                o.addProperty("d", Integer.parseInt(e.ours));
             } else {
                 o.addProperty("k", "d");
                 o.addProperty("d", ArscWriter.dimension(e.ours));
@@ -195,8 +198,9 @@ public final class LookGate {
             a = root.getJSONArray("checks");
             for (int i = 0; i < a.length(); i++) {
                 org.json.JSONObject o = a.getJSONObject(i);
-                boolean color = "c".equals(o.getString("k"));
-                p.checks.add(new Check(o.getString("n"), o.getString("i"), color ? "c" : "d",
+                String kind = o.getString("k");
+                boolean color = "c".equals(kind);
+                p.checks.add(new Check(o.getString("n"), o.getString("i"), kind,
                     color ? o.getString("a") : null, color && o.has("b") ? o.getString("b") : null,
                     color ? 0 : o.getInt("d")));
             }

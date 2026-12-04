@@ -44,7 +44,7 @@ public class LookSwitchesTest {
 
     @Test
     public void systemUiNeedsItsOwnAndThePluginTable() {
-        assertEquals(java.util.List.of("systemui", "plugin"),
+        assertEquals(java.util.List.of("systemui"),
             LookSwitches.targets(SYSTEMUI).stream().map(LookSwitches.Target::table).toList());
         assertEquals(java.util.List.of("settings"), LookSwitches.targets(SETTINGS).stream().map(LookSwitches.Target::table).toList());
         assertTrue(LookSwitches.targets("com.android.phone").isEmpty());

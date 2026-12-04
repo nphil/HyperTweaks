@@ -18,4 +18,10 @@ final class TestTables {
             return StyleTable.parse(r);
         }
     }
+
+    static StyleTable systemui() throws IOException {
+        try (Reader r = Files.newBufferedReader(LOOK.resolve("OS3.0.304.0.WPYMIXM-systemui.json"))) {
+            return StyleTable.parse(r);
+        }
+    }
 }

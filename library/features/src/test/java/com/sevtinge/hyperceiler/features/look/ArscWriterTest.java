@@ -157,6 +157,32 @@ public class ArscWriterTest {
     }
 
     @Test
+    public void shadeEntriesAreWrittenForTheirSurfaceOnlyWithBlendModesAsIntegers() throws Exception {
+        StyleTable t = TestTables.systemui();
+        Set<String> colorsAndShapes = Set.of(StyleTable.LAYER_COLORS, StyleTable.LAYER_SHAPES);
+        assertNull(ArscWriter.build(t, colorsAndShapes, Set.of("dialogs")));
+        Parsed p = parse(ArscWriter.build(t, colorsAndShapes, Set.of("shade")));
+        int ints = 0;
+        for (StyleTable.Entry e : t.entries) {
+            if (!"integer".equals(e.type)) {
+                continue;
+            }
+            int tid = (e.idValue() >> 16) & 0xFF;
+            int idx = e.idValue() & 0xFFFF;
+            for (StyleTable.Config c : e.configs) {
+                int[] v = p.values.get(tid + ":" + idx + ":" + c.config);
+                assertNotNull(e.name, v);
+                assertEquals(e.name, 0x10, v[0]);
+                assertEquals(e.name, Integer.parseInt(e.ours), v[1]);
+            }
+            ints++;
+        }
+        assertEquals(4, ints);
+        // The type layer has nothing in this table: no font entries.
+        assertNull(ArscWriter.build(t, Set.of(StyleTable.LAYER_TYPE), Set.of("shade")));
+    }
+
+    @Test
     public void dimensionWords() {
         assertEquals(0x4801, ArscWriter.dimension("72dp"));
         assertEquals(0x1002, ArscWriter.dimension("16sp"));

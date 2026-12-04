@@ -27,8 +27,12 @@ public final class LookSwitches {
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE);
 
-    /** One style table: its name (the file and the record key), the package whose APK files it fingerprints. */
-    public record Target(String table, String apkPackage) {
+    /**
+     * One style table: its name (the file and the record key), the package whose APK files it fingerprints, and whether the hooked
+     * process asks the package manager about that package at start (a binder call that can take a second while the system is busy;
+     * a system app without splits is identified by the size and time of the file the process loads, which is always compared).
+     */
+    public record Target(String table, String apkPackage, boolean askPackageManager) {
     }
 
     private LookSwitches() {
@@ -52,15 +56,16 @@ public final class LookSwitches {
     }
 
     /**
-     * The tables a process needs, in order. SystemUI's Control Center and volume panel live in a plugin APK that runs inside the
-     * SystemUI process, so that process gets two tables (and two verified records).
+     * The tables a process needs, in order. SystemUI's Control Center and volume panel live in a plugin APK ({@code miui.systemui.plugin})
+     * that runs inside the SystemUI process; it gets its own table next to this one when a surface of it ships (none does yet: the glass
+     * of its tiles and sliders is compiled into the plugin, B11).
      */
     public static List<Target> targets(String pkg) {
         if (SETTINGS.equals(pkg)) {
-            return List.of(new Target("settings", SETTINGS));
+            return List.of(new Target("settings", SETTINGS, true));
         }
         if (SYSTEMUI.equals(pkg)) {
-            return List.of(new Target("systemui", SYSTEMUI), new Target("plugin", "miui.systemui.plugin"));
+            return List.of(new Target("systemui", SYSTEMUI, false));
         }
         return List.of();
     }

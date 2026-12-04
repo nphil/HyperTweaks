@@ -21,6 +21,7 @@ public final class ArscWriter {
     private static final int NO_ENTRY = 0xFFFFFFFF;
     private static final int T_REF = 0x01;
     private static final int T_DIM = 0x05;
+    private static final int T_INT_DEC = 0x10;
     private static final int UNIT_DP = 1;
     private static final int UNIT_SP = 2;
     private static final int UI_MODE_NIGHT_MASK = 0x30;
@@ -135,6 +136,9 @@ public final class ArscWriter {
                         dtype = T_REF;
                         boolean night = isNight(cfg) && e.ref_night_id != null;
                         val = (int) Long.parseLong((night ? e.ref_night_id : e.ref_id).substring(2), 16);
+                    } else if ("integer".equals(e.type)) {
+                        dtype = T_INT_DEC;
+                        val = Integer.parseInt(e.ours);
                     } else {
                         dtype = T_DIM;
                         val = dimension(e.ours);

@@ -38,7 +38,7 @@ object LookEngine {
     private const val TAG = "HyperTweaks.Look"
     private const val RULE_ID = "com.sevtinge.hyperceiler.libhook.look.LookEngine"
 
-    /** One verified table of a process: its loader and the APK it is for. SystemUI has two (itself and the plugin APK it hosts). */
+    /** One verified table of a process: its loader and the APK it is for. A process has one per table (SystemUI's plugin APK would add a second). */
     private class Bundle(
         val prepared: LookGate.Prepared,
         val loader: ResourcesLoader,
@@ -53,6 +53,7 @@ object LookEngine {
     private var active: Session? = null
     private val seen: MutableMap<Resources, Boolean> = Collections.synchronizedMap(WeakHashMap())
     private var reported = false
+    private var installedOnce = false
     private val main = Handler(Looper.getMainLooper())
 
     /** The only ResourcesManager methods that create Resources objects on this build; any other shape means no look. */
@@ -69,6 +70,12 @@ object LookEngine {
     fun install(process: String?, pkg: String, dir: File?, classLoader: ClassLoader) {
         if (!LookSwitches.hasSurface(pkg)) return
         if (dir == null || process != pkg) return
+        // Vector can deliver the package to the module twice in one SystemUI start; a second pass would count a second start for the
+        // crash guard and replace the live session with one that never attaches.
+        synchronized(this) {
+            if (installedOnce) return
+            installedOnce = true
+        }
         val t0 = SystemClock.elapsedRealtimeNanos()
         try {
             val on = HashSet<String>()
@@ -105,12 +112,13 @@ object LookEngine {
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
             for (t in LookSwitches.targets(pkg)) {
-                val devFile = File(dir, "look-dev-${t.table}.json") // HYPERTWEAKS-DEV: temporary, removed before release
-                val dev = devFile.isFile
-                val raw = if (dev) devFile.readText() else PrefsBridge.getString(LookSwitches.recordKey(t.table), "")
-                val prepared = LookGate.parse(raw)
-                val (installed, updated) = installedFiles(t.apkPackage)
-                val decision = if (dev) LookGate.Decision(true, "dev") else LookGate.decide(os, prepared, layers, surfaces, installed, updated) { path ->
+                val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
+                val (installed, updated) = when {
+                    prepared == null -> emptyList<String>() to 0L
+                    t.askPackageManager() -> installedFiles(t.apkPackage())
+                    else -> prepared.installed to prepared.updated
+                }
+                val decision = LookGate.decide(os, prepared, layers, surfaces, installed, updated) { path ->
                     val f = File(path)
                     if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
                 }
@@ -118,7 +126,7 @@ object LookEngine {
                 if (prepared.arsc.isEmpty()) continue
                 val loader = ResourcesLoader()
                 (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
-                    .invoke(null, prepared.arsc, "look-${t.table}") as ParcelFileDescriptor).use {
+                    .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
                     loader.addProvider(ResourcesProvider.loadFromTable(it, null))
                 }
                 bundles += Bundle(prepared, loader, decision)
@@ -278,7 +286,7 @@ object LookEngine {
             } else {
                 val tv = TypedValue()
                 r.getValue(id, tv, true)
-                tv.type == TypedValue.TYPE_DIMENSION && tv.data == c.data()
+                tv.type == (if (c.kind() == "i") TypedValue.TYPE_INT_DEC else TypedValue.TYPE_DIMENSION) && tv.data == c.data()
             }
             if (!ok) return c.name()
         }
