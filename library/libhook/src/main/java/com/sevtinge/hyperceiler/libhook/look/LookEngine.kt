@@ -355,7 +355,13 @@ object LookEngine {
                 r.getValue(id, tv, true)
                 tv.type == (if (c.kind() == "i") TypedValue.TYPE_INT_DEC else TypedValue.TYPE_DIMENSION) && tv.data == c.data()
             }
-            if (!ok) return c.name()
+            if (!ok) {
+                if (c.kind() == "c") {
+                    val ref = if (night && c.refNight() != null) c.refNight() else c.ref()
+                    HookStatus.look("readback_detail", "%s got %08x want %08x night %b ui %x".format(c.name(), r.getColor(id, null), r.getColor(java.lang.Long.decode(ref).toInt(), null), night, r.configuration.uiMode))
+                }
+                return c.name()
+            }
         }
         return null
     }
