@@ -11,23 +11,21 @@ import com.sevtinge.hyperceiler.libhook.base.HookStatus
  * Xiaomi's bar is a pill filled with a colour of the table and has no outline. Android 17's is SurfaceContainerLowest with a 1 dp
  * OutlineVariant stroke; a stroke cannot come from a colour of the table, so the bar's background becomes a plain rounded rectangle of the same
  * fill with the stroke. Done once per window and colour mode (the tag on the window's root view), on the main thread, from a row bind; a bar
- * that is not there (a page without it) costs a few tree walks and is then given up on. Any failure switches it off for the life of the process.
+ * that is not there yet (it is inflated after the first rows bind) costs one tree walk per bind until it is. Any failure switches it off for the life of the process.
  */
 internal object LookSearch {
     private const val TAG = "HyperTweaks.Look"
     private const val TAG_DONE = 0x4854_0002
     private const val STROKE_DP = 1f
     private const val RADIUS_DP = 40f
-    private const val GIVE_UP = 6
 
     @Volatile
     private var off = false
-    private var misses = 0
     private var reported = ""
 
     /** Main thread, from a row bind of the main list. */
     fun style(from: View) {
-        if (off || misses >= GIVE_UP) return
+        if (off) return
         try {
             val res = from.resources
             val night = (res.configuration.uiMode and 0x30) == 0x20
@@ -35,10 +33,7 @@ internal object LookSearch {
             val root = from.rootView ?: return
             if (root.getTag(TAG_DONE) == key) return
             val bar = root.findViewById<View>(android.R.id.inputArea)
-            if (bar == null) {
-                misses++
-                return
-            }
+            if (bar == null) return
             val density = res.displayMetrics.density
             val fill = res.getColor(if (night) android.R.color.system_surface_container_lowest_dark else android.R.color.system_surface_container_lowest_light, null)
             val line = res.getColor(if (night) android.R.color.system_outline_variant_dark else android.R.color.system_outline_variant_light, null)
