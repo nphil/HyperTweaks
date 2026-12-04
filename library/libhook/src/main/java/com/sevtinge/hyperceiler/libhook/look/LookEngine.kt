@@ -199,11 +199,16 @@ object LookEngine {
         refs.forEach { attach(it) }
     }
 
+    private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
+
     private val apkAssetsMethod by lazy { android.content.res.AssetManager::class.java.getMethod("getApkAssets") }
+
+    // HYPERTWEAKS: looked up once per process; a lookup per ApkAssets entry of every Resources object cost milliseconds at start.
+    private val assetPathMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getAssetPath") }
 
     private fun apkPaths(r: Resources): List<String> {
         val assets = apkAssetsMethod.invoke(r.assets) as Array<*>
-        return assets.map { it!!.javaClass.getMethod("getAssetPath").invoke(it) as String }
+        return assets.map { assetPathMethod.invoke(it) as String }
     }
 
     private val attached: MutableSet<Resources> = Collections.newSetFromMap(WeakHashMap())
@@ -300,7 +305,7 @@ object LookEngine {
 
     /** S1: a stock dimension that is not in our table must still read as the table says, else ids moved. */
     private fun canaryMatches(r: Resources, c: LookGate.Canary): Boolean {
-        val m = Regex("""(-?[0-9.]+)(dp|sp)""").matchEntire(c.value()) ?: return false
+        val m = CANARY_VALUE.matchEntire(c.value()) ?: return false
         val tv = TypedValue()
         r.getValue(java.lang.Long.decode(c.id()).toInt(), tv, true)
         if (tv.type != TypedValue.TYPE_DIMENSION) return false
