@@ -15,6 +15,7 @@ import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.look.LookGuard
+import com.sevtinge.hyperceiler.features.look.LookRollback
 import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.features.look.StyleTable
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
@@ -56,6 +57,15 @@ object LookEngine {
     private var reported = false
     private var installedOnce = false
     private val main = Handler(Looper.getMainLooper())
+
+    /** What a rollback must undo besides the loaders (font, Control Center switch) and the switch that turns the item hooks into no-ops. */
+    private val rollback = LookRollback()
+
+    /** False once the look was rolled back in this process: item hooks and queued callbacks (a pending font swap) check it first. */
+    internal fun live(): Boolean = rollback.live()
+
+    /** Registers how to undo a change just made; false when the look was rolled back meanwhile (the undo has run, drop the change). */
+    internal fun undoOnRollback(undo: Runnable): Boolean = rollback.onRevoke(undo)
 
     /** The only ResourcesManager methods that create Resources objects on this build; any other shape means no look. */
     private val creationMethods = mapOf(
@@ -231,6 +241,7 @@ object LookEngine {
     /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
     private fun startItems() {
         val cl = hostLoader ?: return
+        itemsStarted = true
         if ("icons" in items) {
             val ts = SystemClock.elapsedRealtimeNanos()
             try {
@@ -350,7 +361,11 @@ object LookEngine {
         }
     }
 
-    /** Any failure: every loader attached in this process comes off again, nothing more is attached. */
+    /**
+     * Any failure: every loader attached in this process comes off again, nothing more is attached, and what the look changed besides
+     * the loaders is undone (the font is put back, the Control Center's switch gets its real value). Hooks that cannot be removed see
+     * [live] false and pass everything through; a font swap still waiting for the main thread is refused.
+     */
     private fun rollBack(reason: String) {
         val a = active
         active = null
@@ -358,8 +373,19 @@ object LookEngine {
             for (r in attached.toList()) for (b in a.bundles) runCatching { r.removeLoaders(b.loader) }
         }
         attached.clear()
+        rollback.revoke()
+        if (itemsStarted) {
+            for ((item, keys) in ITEM_KEYS) if (item in items) for (k in keys) HookStatus.look(k, "off:rolled-back")
+        }
         HookStatus.look("state", reason)
     }
+
+    private val ITEM_KEYS = mapOf(
+        "icons" to listOf("icons", "pages"),
+        "dialogbuttons" to listOf("dialogbuttons"),
+        "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
+    )
+    private var itemsStarted = false
 
     /** S7: every changed value must now read as ours through this Resources. Returns the first name that does not, or null. */
     private fun readBack(r: Resources, a: Bundle): String? {

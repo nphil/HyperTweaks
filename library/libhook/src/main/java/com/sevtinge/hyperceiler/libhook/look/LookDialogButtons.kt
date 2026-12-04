@@ -35,7 +35,7 @@ internal object LookDialogButtons {
         val m = cls.getDeclaredMethod("handleButtonLayout", Int::class.javaPrimitiveType)
         m.createHook {
             after { param ->
-                if (!off) {
+                if (!off && LookEngine.live()) {
                     try {
                         (param.thisObject as? LinearLayout)?.let { patch(it) }
                     } catch (t: Throwable) {

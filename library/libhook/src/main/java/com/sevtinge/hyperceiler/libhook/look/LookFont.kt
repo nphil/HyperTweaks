@@ -95,6 +95,11 @@ internal object LookFont {
 
     /** Main thread: replaces the name map and the defaults in one step; any failure puts every old value back. */
     private fun swap(p: Prepared) {
+        // The look was rolled back while this swap waited for the main thread: nothing is changed.
+        if (!LookEngine.live()) {
+            HookStatus.look("font", "skipped:rolled-back")
+            return
+        }
         val t0 = SystemClock.elapsedRealtimeNanos()
         var restore: (() -> Unit)? = null
         try {
@@ -124,7 +129,14 @@ internal object LookFont {
             p.force.invoke(null, "DEFAULT_BOLD", p.bold)
             p.force.invoke(null, "SANS_SERIF", p.regular)
             p.setDefault.invoke(null, p.regular)
+            val undo = checkNotNull(restore)
             restore = null
+            // A later rollback puts the old map and defaults back (the same step a failed swap takes).
+            val kept = LookEngine.undoOnRollback {
+                undo()
+                HookStatus.look("font", "off:rolled-back")
+            }
+            if (!kept) return
             HookStatus.look("font_names", p.replaced.toString())
             HookStatus.look("font", "applied")
         } catch (t: Throwable) {

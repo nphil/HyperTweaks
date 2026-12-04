@@ -76,7 +76,7 @@ internal object LookIcons {
         } ?: return false
         bind.createHook {
             after { param ->
-                if (!off) {
+                if (!off && LookEngine.live()) {
                     try {
                         swap(param.thisObject, param.args[0], param.args[1] as Int)
                     } catch (t: Throwable) {

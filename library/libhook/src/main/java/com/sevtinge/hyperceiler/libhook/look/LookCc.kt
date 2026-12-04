@@ -50,7 +50,7 @@ internal object LookCc {
         if (create.size != 1) return false
         create[0].createHook {
             after { param ->
-                if (!off) {
+                if (!off && LookEngine.live()) {
                     try {
                         onPlugin(param.result as? Context)
                     } catch (t: Throwable) {
@@ -101,7 +101,7 @@ internal object LookCc {
             HookRegistrar.require("CC_BACKDROP")
             update.createHook {
                 after { param ->
-                    if (!off) {
+                    if (!off && LookEngine.live()) {
                         try {
                             // The view's own Resources carry the palette overlay; Resources.getSystem() does not.
                             val c = (view.get(param.thisObject) as View).resources.getColor(surface, null)
@@ -147,11 +147,17 @@ internal object LookCc {
         }
         HookRegistrar.require("CC_BLUR_STATE")
         // The plugin's own listener writes the real state here when it changes; the look keeps the glass path off whatever it says.
-        setter.createHook {
-            before { param -> if (!off) param.args[0] = true }
-        }
         flag.isAccessible = true
+        // The plugin's own state, as it last wrote it: what the switch gets back when the look is rolled back.
+        var real = flag.getBoolean(null)
+        setter.createHook {
+            before { param ->
+                real = param.args[0] as Boolean
+                if (!off && LookEngine.live()) param.args[0] = true
+            }
+        }
         flag.setBoolean(null, true)
+        if (!LookEngine.undoOnRollback { flag.setBoolean(null, real) }) return
         HookStatus.look("cc", "applied")
         if (shapes) hookTiles(loader)
     }
@@ -171,7 +177,7 @@ internal object LookCc {
         HookRegistrar.require("CC_TILE_BG")
         build[0].createHook {
             after { param ->
-                if (!off) {
+                if (!off && LookEngine.live()) {
                     try {
                         val view = param.thisObject as? View
                         val bg = param.result as? GradientDrawable

@@ -59,7 +59,7 @@ internal object LookPages {
         val groupClass = group
         inflate[0].createHook {
             after { param ->
-                if (!off) {
+                if (!off && LookEngine.live()) {
                     try {
                         page(access, prefClass, groupClass, param.args[0] as Context, param.args[1] as Int, param.result)
                     } catch (t: Throwable) {
