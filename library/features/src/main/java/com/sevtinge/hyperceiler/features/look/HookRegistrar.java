@@ -27,7 +27,9 @@ public final class HookRegistrar {
         /** Before the Control Center plugin's super power state setter (ControlCenterUtils.setSuperPowerModeOn), item 3: only when the system's super power state changes. */
         CC_BLUR_STATE,
         /** After the Control Center tile icon view builds an active background (QSTileItemIconView.getActiveBackgroundDrawable), item 3: on a tile state or configuration change, never per frame. */
-        CC_TILE_BG
+        CC_TILE_BG,
+        /** After the shade blend background reads its blend colours (ShadeBlendBlurController$BlendBackground.updateBlendColors), item 3: at creation and on a configuration change, never per frame. */
+        CC_BACKDROP
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

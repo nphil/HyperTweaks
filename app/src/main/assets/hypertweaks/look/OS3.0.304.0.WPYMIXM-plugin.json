@@ -888,6 +888,132 @@
    "surface": "cc"
   },
   {
+   "name": "qs_text_disabled_color",
+   "id": "0x7f06090a",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_dark",
+   "ref_id": "0x01060098",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#d9ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#d9ffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "header_text_color",
+   "id": "0x7f0600ed",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_dark",
+   "ref_id": "0x01060098",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#e6ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#e6ffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "header_clock_text_color",
+   "id": "0x7f0600e2",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_dark",
+   "ref_id": "0x01060098",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "header_settings_icon_color",
+   "id": "0x7f0600ec",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_dark",
+   "ref_id": "0x01060098",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "header_customize_icon_color",
+   "id": "0x7f0600e3",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_dark",
+   "ref_id": "0x01060098",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098",
+   "surface": "cc"
+  },
+  {
+   "name": "header_date_text_color",
+   "id": "0x7f0600e7",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_variant_dark",
+   "ref_id": "0x010600a1",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_variant_dark",
+   "ref_night_id": "0x010600a1",
+   "surface": "cc"
+  },
+  {
    "name": "qs_card_secondary_text_disabled_color",
    "id": "0x7f0608e9",
    "type": "color",

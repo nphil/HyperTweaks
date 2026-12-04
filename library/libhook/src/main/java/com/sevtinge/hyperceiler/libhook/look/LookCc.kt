@@ -62,7 +62,63 @@ internal object LookCc {
             }
         }
         HookStatus.look("cc", "waiting")
+        hookBackdrop(host)
         return true
+    }
+
+    private const val BLEND = "com.miui.systemui.shade.blur.ShadeBlendBlurController\$BlendBackground"
+
+    /** Our backdrop: the palette's dark surface at 95 % (alpha F2), mode 3 (a plain colour laid over the blur, as the cards use). */
+    private const val BACKDROP_ALPHA = 0xF2
+    private const val BLEND_PLAIN = 3
+
+    /**
+     * HYPERTWEAKS: the panel backdrop. Xiaomi blends a 32 % grey into the blurred windows behind the shade, so a pale window behind
+     * the panel dropped the white tile labels and the date to 1.8 to 3:1. After the blend colours are read (once at creation and on a
+     * configuration change, never per frame) they are replaced with the palette's dark surface, nearly opaque, so the palette's
+     * on-surface label colour reads at 7:1 or better whatever lies behind. The panel stays a dark one in light mode too: the
+     * clock, date and status icons above it are white in both modes.
+     */
+    private fun hookBackdrop(host: ClassLoader) {
+        try {
+            val cls = Class.forName(BLEND, false, host)
+            val update = cls.getDeclaredMethod("updateBlendColors")
+            val apply = cls.getDeclaredMethod("applyBlendColors")
+            val colors = cls.getDeclaredField("blendColors")
+            val view = cls.getDeclaredField("view")
+            if (colors.type != IntArray::class.java || !View::class.java.isAssignableFrom(view.type)) {
+                HookStatus.look("cc_backdrop", "skipped:field")
+                return
+            }
+            colors.isAccessible = true
+            view.isAccessible = true
+            apply.isAccessible = true
+            val surface = android.content.res.Resources.getSystem().getIdentifier("system_surface_dark", "color", "android")
+            if (surface == 0) {
+                HookStatus.look("cc_backdrop", "skipped:colour")
+                return
+            }
+            HookRegistrar.require("CC_BACKDROP")
+            update.createHook {
+                after { param ->
+                    if (!off) {
+                        try {
+                            val c = android.content.res.Resources.getSystem().getColor(surface, null)
+                            colors.set(param.thisObject, intArrayOf((BACKDROP_ALPHA shl 24) or (c and 0xFFFFFF), BLEND_PLAIN))
+                            apply.invoke(param.thisObject)
+                            HookStatus.look("cc_backdrop", "applied")
+                        } catch (t: Throwable) {
+                            off = true
+                            XposedLog.e(TAG, "control center backdrop failed", t)
+                            HookStatus.look("cc_backdrop", "failed:" + t.javaClass.simpleName)
+                        }
+                    }
+                }
+            }
+            HookStatus.look("cc_backdrop", "waiting")
+        } catch (e: ReflectiveOperationException) {
+            HookStatus.look("cc_backdrop", "skipped:class")
+        }
     }
 
     private fun onPlugin(ctx: Context?) {
