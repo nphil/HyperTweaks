@@ -682,8 +682,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
    ],
-   "status": "untestable",
-   "note": "Keeps the Esc key working when the Xiaomi tablet keyboard is attached. Needs the keyboard attached to check."
+   "status": "verified",
+   "note": "Keeps the Esc key working when the Xiaomi tablet keyboard is attached."
   },
   {
    "id": "system_unknown_sources",
