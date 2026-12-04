@@ -103,7 +103,8 @@ internal object LookCc {
                 after { param ->
                     if (!off) {
                         try {
-                            val c = android.content.res.Resources.getSystem().getColor(surface, null)
+                            // The view's own Resources carry the palette overlay; Resources.getSystem() does not.
+                            val c = (view.get(param.thisObject) as View).resources.getColor(surface, null)
                             colors.set(param.thisObject, intArrayOf((BACKDROP_ALPHA shl 24) or (c and 0xFFFFFF), BLEND_PLAIN))
                             apply.invoke(param.thisObject)
                             HookStatus.look("cc_backdrop", "applied")
