@@ -506,6 +506,26 @@
    "ref_night_id": "0x0106009f"
   },
   {
+   "name": "new_recyclerview_background",
+   "id": "0x7f060b28",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_dim_light",
+   "ref_id": "0x01060074",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#fff7f7f7"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#fff7f7f7"
+    }
+   ],
+   "ref_night": "system_surface_dim_dark",
+   "ref_night_id": "0x0106009f"
+  },
+  {
    "name": "miuix_default_color_on_surface_light",
    "id": "0x7f060a11",
    "type": "color",
