@@ -894,8 +894,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Applies the look to system dialogs and the power menu."
+   "status": "verified",
+   "note": "Applies the look to SystemUI's own dialogs (the power menu is not included)."
   },
   {
    "id": "look_shade",
@@ -910,7 +910,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Applies the look to the notification shade."
   },
   {
