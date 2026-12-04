@@ -108,14 +108,8 @@ object LookEngine {
             if (CrashWatch.isTripped(PropUtils.getProp(CrashWatch.TRIP_PROPERTY, ""), pkg)) {
                 return skip("tripped:crash-watch")
             }
-            // HYPERTWEAKS: the start work that does not depend on each other runs side by side, so the start costs the longest piece, not
-            // the sum: the crash guard's file write, and for each table the stored bundle's parse, its fingerprint compare and the
-            // resource table's loader. Every piece is joined before anything is hooked; a failure in any of them stops the whole look.
             val guard = LookGuard(dir.toPath())
-            val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
-            val guardTask = Task("HyperTweaks-look-guard") { guard.onStart() }
-            val tableTasks = LookSwitches.targets(pkg, surfaces).map { t -> t to Task("HyperTweaks-look-" + t.table()) { prepareTable(t, os, layers, surfaces) } }
-            if (guardTask.await() == LookGuard.Outcome.TRIPPED) {
+            if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
             val tGuard = SystemClock.elapsedRealtimeNanos()
@@ -124,11 +118,12 @@ object LookEngine {
 
             // The app prepared everything; here only the stored bundles are read and compared, nothing is built. Every table of the
             // process must pass, else nothing is applied: a surface is never half converted.
+            val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
             val tableMs = ArrayList<String>()
-            for ((t, task) in tableTasks) {
-                val r = task.await()
-                tableMs += "%s %.2f".format(t.table(), task.millis)
+            for (t in LookSwitches.targets(pkg, surfaces)) {
+                val r = prepareTable(t, os, layers, surfaces)
+                tableMs += "%s %s".format(t.table(), r.timing)
                 if (!r.decision.apply() || r.prepared == null) return skip(r.decision.reason())
                 if (r.loader != null) bundles += Bundle(t.table(), r.prepared, r.loader, r.decision)
             }
@@ -145,8 +140,8 @@ object LookEngine {
             val tDone = SystemClock.elapsedRealtimeNanos()
             // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
             HookStatus.look("phase_ms", "gate %.2f hooks %.2f attach %.2f".format((tGate - t0) / 1e6, (tHooks - tGate) / 1e6, (tDone - tHooks) / 1e6))
-            HookStatus.look("gate_ms", "prefs %.2f guard %.2f (%.2f) tables %s".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6, guardTask.millis,
-                tableMs.joinToString(" ")))
+            // HYPERTWEAKS: the gate in parts (ms): preferences, crash guard, then per table read / compare / loader.
+            HookStatus.look("gate_ms", "prefs %.2f guard %.2f tables %s".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6, tableMs.joinToString(" ")))
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null
@@ -167,46 +162,28 @@ object LookEngine {
         HookStatus.look("state", reason)
     }
 
-    /** One piece of the start work on its own thread: the caller waits for it and gets its value, or its failure thrown. */
-    private class Task<T>(name: String, body: () -> T) {
-        private var value: T? = null
-        private var error: Throwable? = null
-        var millis = 0.0
-            private set
-        private val thread = Thread({
-            val t = SystemClock.elapsedRealtimeNanos()
-            try {
-                value = body()
-            } catch (e: Throwable) {
-                error = e
-            }
-            millis = (SystemClock.elapsedRealtimeNanos() - t) / 1e6
-        }, name).also { it.start() }
-
-        fun await(): T {
-            thread.join()
-            error?.let { throw it }
-            @Suppress("UNCHECKED_CAST")
-            return value as T
-        }
-    }
-
-    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?)
+    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?, val timing: String)
 
     /** The stored bundle of one table, its fingerprint decision and (when it has entries) the resource table loader. */
     private fun prepareTable(t: LookSwitches.Target, os: String, layers: Set<String>, surfaces: Set<String>): TableResult {
-        val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
+        val t0 = SystemClock.elapsedRealtimeNanos()
+        val record = PrefsBridge.getString(LookSwitches.recordKey(t.table), "")
+        val t1 = SystemClock.elapsedRealtimeNanos()
+        val prepared = LookGate.parse(record)
+        val t2 = SystemClock.elapsedRealtimeNanos()
         val decision = LookGate.decide(os, prepared, layers, surfaces, prepared?.installed ?: emptyList(), prepared?.updated ?: 0L) { path ->
             val f = File(path)
             if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
         }
-        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null)
+        val t3 = SystemClock.elapsedRealtimeNanos()
+        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null, "")
         val loader = ResourcesLoader()
         (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
             .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
             loader.addProvider(ResourcesProvider.loadFromTable(it, null))
         }
-        return TableResult(prepared, decision, loader)
+        val t4 = SystemClock.elapsedRealtimeNanos()
+        return TableResult(prepared, decision, loader, "(read %.2f parse %.2f compare %.2f loader %.2f)".format((t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, (t4 - t3) / 1e6))
     }
 
     private fun hookCreation(cl: ClassLoader): Boolean {
