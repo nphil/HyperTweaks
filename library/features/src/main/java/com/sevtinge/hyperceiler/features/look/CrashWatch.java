@@ -121,7 +121,6 @@ public final class CrashWatch {
 
     /**
      * The package behind a drop box entry of an ANR or a native crash, or null when the entry is of another kind. Tags:
-     * data_app_anr and data_app_native_crash carry a "Process:" header line, SYSTEM_TOMBSTONE the ">>> name <<<" line.
      * A process name with a colon belongs to the package before it.
      */
     public static String packageOfReport(String tag, String text) {
@@ -130,7 +129,6 @@ public final class CrashWatch {
         }
         java.util.regex.Matcher m;
         switch (tag) {
-            case "data_app_anr", "data_app_native_crash" -> m = PROCESS_LINE.matcher(text);
             case "SYSTEM_TOMBSTONE" -> m = TOMBSTONE_LINE.matcher(text);
             default -> {
                 return null;

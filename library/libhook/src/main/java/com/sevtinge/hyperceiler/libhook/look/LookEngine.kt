@@ -285,8 +285,14 @@ object LookEngine {
     // HYPERTWEAKS: looked up once per process; a lookup per ApkAssets entry of every Resources object cost milliseconds at start.
     private val assetPathMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getAssetPath") }
 
-    private fun apkPaths(r: Resources): List<String> {
+    // HYPERTWEAKS: ApkAssets.getAssetPath() does not check that the object is still open; on a closed one it takes a lock at address 0
+    // and kills the process natively. getDebugName() only reads the Java field and says "<destroyed>" for a closed one.
+    private val debugNameMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getDebugName") }
+
+    /** The APK paths this Resources object loads, or null when one of its ApkAssets is already closed (somebody else's loader): leave it alone. */
+    private fun apkPaths(r: Resources): List<String>? {
         val assets = apkAssetsMethod.invoke(r.assets) as Array<*>
+        if (assets.any { debugNameMethod.invoke(it) == "<destroyed>" }) return null
         return assets.map { assetPathMethod.invoke(it) as String }
     }
 
@@ -308,7 +314,7 @@ object LookEngine {
         val a = active ?: return
         if (seen.containsKey(r)) return
         try {
-            val paths = apkPaths(r)
+            val paths = apkPaths(r) ?: return
             var matched = false
             for (b in a.bundles) {
                 if (b.prepared.apks[0].path !in paths) continue

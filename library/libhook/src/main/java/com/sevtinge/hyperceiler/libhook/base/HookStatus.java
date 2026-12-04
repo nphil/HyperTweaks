@@ -134,7 +134,7 @@ public final class HookStatus {
                 Process.getStartElapsedRealtime(), bootId(), sModuleApk, apkMtime,
                 System.currentTimeMillis());
             // HYPERTWEAKS: ht-pminstall.sh / ht-reinstall.sh tell a system_server that refuses hot reloads from an older one by this.
-            root.addProperty("refusesHotReload", HotReloadCompatibility.refusesHotReload(sProcess));
+            root.addProperty("refusesHotReload", HotReloadCompatibility.refusesHotReload());
             if (!LOOK.isEmpty()) {
                 JsonObject look = new JsonObject();
                 for (java.util.Map.Entry<String, String> e : new java.util.TreeMap<>(LOOK).entrySet()) {

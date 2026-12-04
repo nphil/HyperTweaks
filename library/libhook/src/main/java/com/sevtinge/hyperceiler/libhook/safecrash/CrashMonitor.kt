@@ -290,7 +290,7 @@ class CrashMonitor(lpparam: PackageTarget) {
 
     /**
      * HYPERTWEAKS: ANRs and native crashes of themed apps never reach handleAppCrashInActivityController. They are all written to the
-     * drop box (tags data_app_anr, data_app_native_crash, SYSTEM_TOMBSTONE), so the look's crash guard listens there; reports of one
+     * drop box (tags data_app_anr, data_app_native_crash, system_app_anr, system_app_native_crash, SYSTEM_TOMBSTONE), so the look's crash guard listens there; reports of one
      * incident that arrive twice are counted once by CrashWatch.
      */
     private fun hookDropBox(classLoader: ClassLoader) {
@@ -302,7 +302,8 @@ class CrashMonitor(lpparam: PackageTarget) {
                     after { param ->
                         val entry = param.args[0] as? android.os.DropBoxManager.Entry ?: return@after
                         val tag = entry.tag
-                        if (tag != "data_app_anr" && tag != "data_app_native_crash" && tag != "SYSTEM_TOMBSTONE") return@after
+                        if (tag != "data_app_anr" && tag != "data_app_native_crash" && tag != "system_app_anr" && tag != "system_app_native_crash" &&
+                            tag != "SYSTEM_TOMBSTONE") return@after
                         com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onDropBox(tag, entry.getText(4096))
                     }
                 }

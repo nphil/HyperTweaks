@@ -1,35 +1,19 @@
 package com.sevtinge.hyperceiler.libhook.base;
 
-import android.os.Build;
-
-import androidx.annotation.Nullable;
-
-import com.sevtinge.hyperceiler.libhook.utils.api.DeviceHelper;
-
-/** In-process resource migration compatibility, independent of launcher APK versions. */
+/**
+ * HYPERTWEAKS: no process hot reloads the module; a new build takes effect at the process's next start.
+ *
+ * <p>Hot reload swaps the module's resource loader in every process that got module resources. The old loader is then closed while
+ * resource tables created from the app's own loader list (every new context inherits it) still hold its {@code ApkAssets}. The
+ * process dies natively at the next configuration change (SIGSEGV in libandroidfw, {@code AssetManager2::RebuildFilterList}), or at
+ * the next call into the closed object. Reproduced on 2026-12-04 in SystemUI with the look switched off, and in Settings and SystemUI
+ * with it on, always after an install with a new version code; {@code system_server} died the same way three times on 2026-12-03.
+ */
 final class HotReloadCompatibility {
     private HotReloadCompatibility() {}
 
-    /**
-     * Preflight veto, not a feature/configuration gate: normal target startup and live
-     * preference delivery are unchanged. Two cases keep the old generation until the process
-     * restarts:
-     * <ul>
-     * <li>OS4 on Android 17 reproduced resource-table native crashes after APK hot replacement.</li>
-     * <li>HYPERTWEAKS: {@code system_server}. Replacing the module there closed the old
-     * generation's resource loaders while framework resource tables still used them; the tablet
-     * then died natively (SIGSEGV in libandroidfw) 10 s to 40 min after an install, three times
-     * on 2026-12-03. A crash in {@code system_server} soft-restarts the whole device, and the new
-     * build is picked up at its next start anyway.</li>
-     * </ul>
-     */
-    static boolean requiresProcessRestart(int sdk, boolean hyperOs4, boolean systemServer) {
-        return systemServer || (sdk == 37 && hyperOs4);
-    }
-
-    /** What this process does when Vector offers it a hot reload; also reported in the hook status file. */
-    static boolean refusesHotReload(@Nullable String processName) {
-        return requiresProcessRestart(Build.VERSION.SDK_INT, DeviceHelper.System.isHyperOSVersion(4f),
-            BaseLoad.SYSTEM_SERVER.equals(processName) || "system_server".equals(processName));
+    /** Whether this process refuses the hot reload Vector offers it; also reported in the hook status file. */
+    static boolean refusesHotReload() {
+        return true;
     }
 }
