@@ -110,7 +110,7 @@ internal object LookIcons {
             HookStatus.look("icons_bg", "#%06x".format(bg and 0xffffff))
             HookStatus.look("icons_fg", "#%06x".format(fg and 0xffffff))
         }
-        icon.setImageDrawable(GlyphDrawable(path, Math.round(DP * res.displayMetrics.density), bg, fg))
+        icon.setImageDrawable(GlyphDrawable(path, LookGlyphs.GRID[glyph] ?: GRID, Math.round(DP * res.displayMetrics.density), bg, fg))
     }
 
     /** The glyph for a row, or null for a row that is not ours to change (account avatar, no icon). A row with an icon and no glyph throws. */
@@ -156,7 +156,7 @@ internal object LookIcons {
     }
 
     /** A circle with a glyph centred in it; sizes scale with the bounds, colours are fixed at creation (a new palette rebinds the rows). */
-    private class GlyphDrawable(private val glyph: Path, private val size: Int, bg: Int, fg: Int) : Drawable() {
+    private class GlyphDrawable(private val glyph: Path, private val grid: Float, private val size: Int, bg: Int, fg: Int) : Drawable() {
         private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
         private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg }
 
@@ -168,7 +168,7 @@ internal object LookIcons {
             val w = b.width().toFloat()
             canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(w, b.height().toFloat()) / 2f, back)
             val inset = w * (DP - GLYPH_DP) / 2f / DP
-            val s = w * GLYPH_DP / DP / GRID
+            val s = w * GLYPH_DP / DP / grid
             val n = canvas.save()
             canvas.translate(b.left + inset, b.top + inset)
             canvas.scale(s, s)
