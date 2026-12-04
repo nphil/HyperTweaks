@@ -1024,6 +1024,22 @@
    ],
    "status": "verified",
    "note": "Dialog buttons in Settings as right-aligned text buttons."
+  },
+  {
+   "id": "look_item_cc",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_cc"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Control Center without glass: tiles, sliders and cards in palette colours."
   }
  ]
 }

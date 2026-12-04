@@ -105,7 +105,7 @@ public final class LookVerifier {
                     continue;
                 }
                 Set<String> surfaces = LookSwitches.activeSurfaces(host, PrefsBridge::getBoolean);
-                for (LookSwitches.Target t : LookSwitches.targets(host)) {
+                for (LookSwitches.Target t : LookSwitches.targets(host, surfaces)) {
                     store(context, t, layers, surfaces);
                 }
             } catch (Throwable err) {

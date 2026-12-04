@@ -21,7 +21,11 @@ public final class HookRegistrar {
         /** After the Settings main list binds a row (MiuiSettings$HeaderAdapter.onBindViewHolder), item 7: once per row on scroll, never per frame. */
         HEADER_BIND,
         /** After the miuix dialog button bar is measured (DialogButtonPanel.handleButtonLayout), item 2: when the bar is laid out, never per frame. */
-        DIALOG_BUTTONS
+        DIALOG_BUTTONS,
+        /** After the SystemUI plugin factory creates a plugin context (PluginInstance$PluginFactory.createPluginContext), item 3: once per plugin load at SystemUI start. */
+        PLUGIN_LOADED,
+        /** Before the Control Center plugin's super power state setter (ControlCenterUtils.setSuperPowerModeOn), item 3: only when the system's super power state changes. */
+        CC_BLUR_STATE
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

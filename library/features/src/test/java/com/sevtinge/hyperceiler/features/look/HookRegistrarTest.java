@@ -10,7 +10,8 @@ public class HookRegistrarTest {
     @Test
     public void theAllowedListIsExactlySectionFour() {
         assertEquals(Set.of(HookRegistrar.Point.PROCESS_START, HookRegistrar.Point.RESOURCES_CREATED,
-            HookRegistrar.Point.LAYOUT_INFLATED, HookRegistrar.Point.TYPEFACE_LOOKUP, HookRegistrar.Point.HEADER_BIND, HookRegistrar.Point.DIALOG_BUTTONS), HookRegistrar.allowed());
+            HookRegistrar.Point.LAYOUT_INFLATED, HookRegistrar.Point.TYPEFACE_LOOKUP, HookRegistrar.Point.HEADER_BIND, HookRegistrar.Point.DIALOG_BUTTONS,
+            HookRegistrar.Point.PLUGIN_LOADED, HookRegistrar.Point.CC_BLUR_STATE), HookRegistrar.allowed());
     }
 
     @Test

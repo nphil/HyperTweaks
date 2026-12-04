@@ -40,6 +40,7 @@ object LookEngine {
 
     /** One verified table of a process: its loader and the APK it is for. A process has one per table (SystemUI's plugin APK would add a second). */
     private class Bundle(
+        val table: String,
         val prepared: LookGate.Prepared,
         val loader: ResourcesLoader,
         var decision: LookGate.Decision
@@ -91,6 +92,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
             if (PrefsBridge.getBoolean("look_item_icons")) on += LookSwitches.ITEM_ICONS
             if (PrefsBridge.getBoolean("look_item_dialogbuttons")) on += LookSwitches.ITEM_DIALOG_BUTTONS
+            if (PrefsBridge.getBoolean("look_item_cc")) on += LookSwitches.ITEM_CC
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -115,7 +117,7 @@ object LookEngine {
             // process must pass, else nothing is applied: a surface is never half converted.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
-            for (t in LookSwitches.targets(pkg)) {
+            for (t in LookSwitches.targets(pkg, surfaces)) {
                 val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
                 val (installed, updated) = when {
                     prepared == null -> emptyList<String>() to 0L
@@ -133,7 +135,7 @@ object LookEngine {
                     .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
                     loader.addProvider(ResourcesProvider.loadFromTable(it, null))
                 }
-                bundles += Bundle(prepared, loader, decision)
+                bundles += Bundle(t.table(), prepared, loader, decision)
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
             tGate = SystemClock.elapsedRealtimeNanos()
@@ -155,6 +157,12 @@ object LookEngine {
         } finally {
             HookStatus.look("style_init_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000.0))
         }
+    }
+
+    /** True once the table of this name is attached and its canaries passed in a live session: an item that depends on it may start. */
+    internal fun tableApplied(table: String): Boolean {
+        val a = active ?: return false
+        return a.bundles.any { it.table == table && it.canariesChecked && it.decision.apply() }
     }
 
     private fun skip(reason: String) {
@@ -233,6 +241,14 @@ object LookEngine {
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "dialog buttons install failed", t)
                 HookStatus.look("dialogbuttons", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("cc" in items) {
+            try {
+                if (!LookCc.install(cl)) HookStatus.look("cc", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "control center install failed", t)
+                HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
             }
         }
     }

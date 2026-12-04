@@ -44,8 +44,15 @@ public class LookSwitchesTest {
 
     @Test
     public void systemUiNeedsItsOwnAndThePluginTable() {
-        assertEquals(java.util.List.of("systemui"),
+        assertEquals(java.util.List.of("systemui", "plugin"),
             LookSwitches.targets(SYSTEMUI).stream().map(LookSwitches.Target::table).toList());
+        // The plugin's table is only in play while the Control Center or the volume surface is on.
+        assertEquals(java.util.List.of("systemui"),
+            LookSwitches.targets(SYSTEMUI, Set.of("shade", "dialogs")).stream().map(LookSwitches.Target::table).toList());
+        assertEquals(java.util.List.of("systemui", "plugin"),
+            LookSwitches.targets(SYSTEMUI, Set.of("cc")).stream().map(LookSwitches.Target::table).toList());
+        assertEquals(java.util.List.of("settings"),
+            LookSwitches.targets(SETTINGS, Set.of("settings")).stream().map(LookSwitches.Target::table).toList());
         assertEquals(java.util.List.of("settings"), LookSwitches.targets(SETTINGS).stream().map(LookSwitches.Target::table).toList());
         assertTrue(LookSwitches.targets("com.android.phone").isEmpty());
         assertTrue(!LookSwitches.hasSurface("com.android.phone"));
@@ -64,5 +71,20 @@ public class LookSwitchesTest {
         Set<String> both = new HashSet<>(all);
         both.add(LookSwitches.ITEM_DIALOG_BUTTONS);
         assertEquals(Set.of("icons", "dialogbuttons"), LookSwitches.activeItems(SETTINGS, both::contains));
+    }
+
+    @Test
+    public void theControlCenterItemNeedsTheControlCenterSurface() {
+        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
+        assertEquals(Set.of("cc"), LookSwitches.activeItems(SYSTEMUI, all::contains));
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC}) {
+            Set<String> s = new HashSet<>(all);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
+        }
+        // Another SystemUI surface being on does not run it.
+        Set<String> shade = on(LookSwitches.MASTER, LookSwitches.SURFACE_SHADE, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
+        assertTrue(LookSwitches.activeItems(SYSTEMUI, shade::contains).isEmpty());
+        assertTrue(LookSwitches.activeItems(SETTINGS, all::contains).isEmpty());
     }
 }

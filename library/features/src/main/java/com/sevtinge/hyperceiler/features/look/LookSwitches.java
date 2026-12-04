@@ -20,15 +20,19 @@ public final class LookSwitches {
     /** T3 items (LOOK section 9): one switch each; an item runs only where the look itself is applied. */
     public static final String ITEM_ICONS = "look_item_icons";
     public static final String ITEM_DIALOG_BUTTONS = "look_item_dialogbuttons";
+    public static final String ITEM_CC = "look_item_cc";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
 
     public static final String SETTINGS = "com.android.settings";
     public static final String SYSTEMUI = "com.android.systemui";
+    /** The Control Center and volume panel plugin that runs inside the SystemUI process, and its table. */
+    public static final String PLUGIN = "miui.systemui.plugin";
+    public static final String PLUGIN_TABLE = "plugin";
 
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
-        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS);
+        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_CC);
 
     /**
      * One style table: its name (the file and the record key), the package whose APK files it fingerprints, and whether the hooked
@@ -60,17 +64,28 @@ public final class LookSwitches {
 
     /**
      * The tables a process needs, in order. SystemUI's Control Center and volume panel live in a plugin APK ({@code miui.systemui.plugin})
-     * that runs inside the SystemUI process; it gets its own table next to this one when a surface of it ships (none does yet: the glass
-     * of its tiles and sliders is compiled into the plugin, B11).
+     * that runs inside the SystemUI process and has its own table next to SystemUI's.
      */
     public static List<Target> targets(String pkg) {
         if (SETTINGS.equals(pkg)) {
             return List.of(new Target("settings", SETTINGS, true));
         }
         if (SYSTEMUI.equals(pkg)) {
-            return List.of(new Target("systemui", SYSTEMUI, false));
+            return List.of(new Target("systemui", SYSTEMUI, false), new Target(PLUGIN_TABLE, PLUGIN, false));
         }
         return List.of();
+    }
+
+    /**
+     * The tables a process needs with the surfaces that are on: the plugin APK's table is only part of it while the Control Center or
+     * volume surface is on, so a plugin that changed never takes the other surfaces down with it.
+     */
+    public static List<Target> targets(String pkg, Set<String> surfaces) {
+        List<Target> all = targets(pkg);
+        if (!SYSTEMUI.equals(pkg) || surfaces.contains("cc") || surfaces.contains("volume")) {
+            return all;
+        }
+        return all.stream().filter(t -> !PLUGIN_TABLE.equals(t.table())).toList();
     }
 
     public static String recordKey(String table) {
@@ -111,7 +126,8 @@ public final class LookSwitches {
 
     /**
      * The T3 items to run in a package: only where the look has a surface and a layer switched on (an item never runs on a surface that is
-     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons).
+     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons),
+     * {@code cc} (Control Center in the palette; needs the Control Center surface itself).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -123,6 +139,9 @@ public final class LookSwitches {
         }
         if (SETTINGS.equals(pkg) && on.test(ITEM_DIALOG_BUTTONS)) {
             items.add("dialogbuttons");
+        }
+        if (SYSTEMUI.equals(pkg) && on.test(ITEM_CC) && activeSurfaces(pkg, on).contains("cc")) {
+            items.add("cc");
         }
         return items;
     }
