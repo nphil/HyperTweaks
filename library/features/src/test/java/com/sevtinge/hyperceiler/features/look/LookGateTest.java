@@ -69,6 +69,28 @@ public class LookGateTest {
     }
 
     @Test
+    public void bundleIsOnlyForTheSurfacesItWasBuiltFor() throws Exception {
+        Path apk = apk("settings apk bytes");
+        StyleTable t = table(apk);
+        String json = LookGate.prepare(t, COLORS, Set.of("settings"), path -> apk, List.of(APK), UPDATED);
+        LookGate.Prepared p = LookGate.parse(json);
+        assertEquals(List.of("settings"), p.surfaces);
+        assertTrue(LookGate.decide(t.os_build, p, COLORS, Set.of("settings"), List.of(APK), UPDATED, stat(apk)).apply());
+        assertEquals(LookGate.REASON_NO_RECORD,
+            LookGate.decide(t.os_build, p, COLORS, Set.of("settings", "shade"), List.of(APK), UPDATED, stat(apk)).reason());
+    }
+
+    @Test
+    public void tableWithNothingForTheSurfacesStillVerifiesFiles() throws Exception {
+        Path apk = apk("plugin bytes");
+        StyleTable t = table(apk);
+        LookGate.Prepared p = LookGate.parse(LookGate.prepare(t, COLORS, Set.of("cc"), path -> apk, List.of(APK), UPDATED));
+        assertNotNull(p);
+        assertEquals(0, p.arsc.length);
+        assertNull(LookGate.prepare(t, COLORS, Set.of("cc"), path -> apk, List.of(), UPDATED));
+    }
+
+    @Test
     public void anotherOsBuildAppliesNothing() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);

@@ -9,6 +9,7 @@ import org.junit.Test;
 
 public class LookSwitchesTest {
     private static final String SETTINGS = "com.android.settings";
+    private static final String SYSTEMUI = "com.android.systemui";
 
     private static Set<String> on(String... keys) {
         return new HashSet<>(Set.of(keys));
@@ -31,8 +32,22 @@ public class LookSwitchesTest {
     }
 
     @Test
-    public void otherPackagesHaveNoSurfaceYet() {
-        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS);
-        assertTrue(LookSwitches.activeLayers("com.android.systemui", all::contains).isEmpty());
+    public void systemUiSurfacesAreSeparateSwitches() {
+        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_SHADE, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS);
+        assertEquals(Set.of("shade", "volume"), LookSwitches.activeSurfaces(SYSTEMUI, all::contains));
+        assertEquals(Set.of("colors"), LookSwitches.activeLayers(SYSTEMUI, all::contains));
+        // A Settings switch does not turn anything on in SystemUI, and the other way round.
+        Set<String> settingsOnly = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS);
+        assertTrue(LookSwitches.activeLayers(SYSTEMUI, settingsOnly::contains).isEmpty());
+        assertTrue(LookSwitches.activeLayers(SETTINGS, all::contains).isEmpty());
+    }
+
+    @Test
+    public void systemUiNeedsItsOwnAndThePluginTable() {
+        assertEquals(java.util.List.of("systemui", "plugin"),
+            LookSwitches.targets(SYSTEMUI).stream().map(LookSwitches.Target::table).toList());
+        assertEquals(java.util.List.of("settings"), LookSwitches.targets(SETTINGS).stream().map(LookSwitches.Target::table).toList());
+        assertTrue(LookSwitches.targets("com.android.phone").isEmpty());
+        assertTrue(!LookSwitches.hasSurface("com.android.phone"));
     }
 }

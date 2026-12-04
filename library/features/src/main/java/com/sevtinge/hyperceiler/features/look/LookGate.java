@@ -53,6 +53,8 @@ public final class LookGate {
         public String table;
         public String os;
         public List<String> layers = new ArrayList<>();
+        /** The surfaces this table was built for (empty list: all of the table's surfaces, older records). */
+        public List<String> surfaces = new ArrayList<>();
         public List<Stat> apks = new ArrayList<>();
         public List<String> installed = new ArrayList<>();
         public long updated;
@@ -72,6 +74,15 @@ public final class LookGate {
      */
     public static String prepare(StyleTable table, Set<String> layers, Function<String, Path> files, Collection<String> installed,
                                  long updateTime) throws IOException {
+        return prepare(table, layers, null, files, installed, updateTime);
+    }
+
+    /**
+     * As above for the given surfaces only ({@code null}: all). A table with no entry for them still gives a verified bundle, with an
+     * empty resource table: the process then has nothing to attach for that APK, but its files are still checked.
+     */
+    public static String prepare(StyleTable table, Set<String> layers, Set<String> surfaces, Function<String, Path> files,
+                                 Collection<String> installed, long updateTime) throws IOException {
         Set<String> want = new TreeSet<>();
         for (StyleTable.Apk apk : table.apks) {
             want.add(apk.path);
@@ -79,9 +90,9 @@ public final class LookGate {
         if (!want.equals(new TreeSet<>(installed))) {
             return null;
         }
-        byte[] arsc = ArscWriter.build(table, layers);
+        byte[] arsc = ArscWriter.build(table, layers, surfaces);
         if (arsc == null) {
-            return null;
+            arsc = new byte[0];
         }
         JsonObject root = new JsonObject();
         root.addProperty("table", table.table_id);
@@ -89,6 +100,11 @@ public final class LookGate {
         JsonArray lay = new JsonArray();
         new TreeSet<>(layers).forEach(lay::add);
         root.add("layers", lay);
+        JsonArray surf = new JsonArray();
+        if (surfaces != null) {
+            new TreeSet<>(surfaces).forEach(surf::add);
+        }
+        root.add("surfaces", surf);
         JsonArray list = new JsonArray();
         for (StyleTable.Apk apk : table.apks) {
             Path file = files.apply(apk.path);
@@ -119,10 +135,7 @@ public final class LookGate {
         }
         root.add("canaries", can);
         JsonArray chk = new JsonArray();
-        for (StyleTable.Entry e : table.entries) {
-            if (!layers.contains(e.layer)) {
-                continue;
-            }
+        for (StyleTable.Entry e : ArscWriter.chosen(table, layers, surfaces)) {
             JsonObject o = new JsonObject();
             o.addProperty("n", e.name);
             o.addProperty("i", e.id);
@@ -159,6 +172,10 @@ public final class LookGate {
             org.json.JSONArray a = root.getJSONArray("layers");
             for (int i = 0; i < a.length(); i++) {
                 p.layers.add(a.getString(i));
+            }
+            a = root.optJSONArray("surfaces");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                p.surfaces.add(a.getString(i));
             }
             a = root.getJSONArray("apks");
             for (int i = 0; i < a.length(); i++) {
@@ -218,6 +235,12 @@ public final class LookGate {
      */
     public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Collection<String> installed,
                                   long updateTime, Function<String, Stat> stat) {
+        return decide(osBuild, prepared, layers, null, installed, updateTime, stat);
+    }
+
+    /** As above; with {@code surfaces} the record must also have been built for exactly the switched-on surfaces. */
+    public static Decision decide(String osBuild, Prepared prepared, Set<String> layers, Set<String> surfaces, Collection<String> installed,
+                                  long updateTime, Function<String, Stat> stat) {
         if (prepared == null) {
             return new Decision(false, REASON_NO_RECORD);
         }
@@ -225,6 +248,9 @@ public final class LookGate {
             return new Decision(false, REASON_OS);
         }
         if (!new TreeSet<>(layers).equals(new TreeSet<>(prepared.layers))) {
+            return new Decision(false, REASON_NO_RECORD);
+        }
+        if (surfaces != null && !new TreeSet<>(surfaces).equals(new TreeSet<>(prepared.surfaces))) {
             return new Decision(false, REASON_NO_RECORD);
         }
         if (!new TreeSet<>(installed).equals(new TreeSet<>(prepared.installed))) {

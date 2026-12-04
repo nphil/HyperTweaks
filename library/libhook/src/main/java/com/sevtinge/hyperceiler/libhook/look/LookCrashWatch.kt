@@ -14,7 +14,7 @@ object LookCrashWatch {
 
     private fun lookActive(pkg: String): Boolean {
         val on = HashSet<String>()
-        for (k in listOf("look_master", "look_surface_settings", "look_layer_colors", "look_layer_shapes", "look_layer_type")) {
+        for (k in LookSwitches.ALL_KEYS) {
             if (PrefsBridge.getBoolean(k)) on += k
         }
         return LookSwitches.activeLayers(pkg) { it in on }.isNotEmpty()
@@ -34,7 +34,7 @@ object LookCrashWatch {
     @JvmStatic
     fun onCrash(pkg: String, timeMillis: Long) {
         try {
-            if (LookSwitches.surfaceKey(pkg) == null) return
+            if (!LookSwitches.hasSurface(pkg)) return
             // Nothing happens unless a look layer is active for this app: no file, no property, no log line.
             if (!lookActive(pkg)) return
             if (watch.onReport(pkg, timeMillis, true)) {

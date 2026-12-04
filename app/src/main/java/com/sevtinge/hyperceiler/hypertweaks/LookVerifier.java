@@ -31,8 +31,8 @@ import java.util.concurrent.Executors;
  */
 public final class LookVerifier {
     private static final String TAG = "HyperTweaks.LookVerify";
-    private static final String SURFACE = "settings";
-    private static final String PACKAGE = "com.android.settings";
+    /** The apps that show the look; each has one or more tables (SystemUI: itself and the plugin APK it hosts). */
+    private static final List<String> HOSTS = List.of(LookSwitches.SETTINGS, LookSwitches.SYSTEMUI);
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "hypertweaks-look-verify");
         t.setDaemon(true);
@@ -67,7 +67,7 @@ public final class LookVerifier {
                         app.registerReceiver(new android.content.BroadcastReceiver() {
                             @Override
                             public void onReceive(Context c, Intent i) {
-                                if (i.getData() != null && PACKAGE.equals(i.getData().getSchemeSpecificPart())) {
+                                if (i.getData() != null && isTargetPackage(i.getData().getSchemeSpecificPart())) {
                                     verifyIfOn(app);
                                 }
                             }
@@ -86,37 +86,50 @@ public final class LookVerifier {
         POOL.execute(() -> run(context));
     }
 
-    private static boolean on() {
-        return PrefsBridge.getBoolean(LookSwitches.MASTER) && PrefsBridge.getBoolean(LookSwitches.SURFACE_SETTINGS);
+    private static boolean isTargetPackage(String pkg) {
+        for (String host : HOSTS) {
+            for (LookSwitches.Target t : LookSwitches.targets(host)) {
+                if (t.apkPackage().equals(pkg)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static void run(Context context) {
-        String key = LookSwitches.recordKey(SURFACE);
-        try {
-            if (!on()) {
-                return;
-            }
-            Set<String> layers = LookSwitches.activeLayers(PACKAGE, PrefsBridge::getBoolean);
-            if (layers.isEmpty()) {
-                return;
-            }
-            String json = "";
+        for (String host : HOSTS) {
             try {
-                json = prepare(context, layers);
-            } catch (Throwable noTableOrUnreadable) {
-                Log.w(TAG, "verify failed", noTableOrUnreadable);
+                Set<String> layers = LookSwitches.activeLayers(host, PrefsBridge::getBoolean);
+                if (layers.isEmpty()) {
+                    continue;
+                }
+                Set<String> surfaces = LookSwitches.activeSurfaces(host, PrefsBridge::getBoolean);
+                for (LookSwitches.Target t : LookSwitches.targets(host)) {
+                    store(context, t, layers, surfaces);
+                }
+            } catch (Throwable err) {
+                Log.w(TAG, "could not store the bundle of " + host, err);
             }
-            if (!json.equals(PrefsBridge.getString(key, ""))) {
-                PrefsBridge.putByApp(key, json);
-            }
-            Log.i(TAG, SURFACE + " bundle " + (json.isEmpty() ? "empty" : "stored, " + json.length() + " chars"));
-        } catch (Throwable err) {
-            Log.w(TAG, "could not store the bundle", err);
         }
     }
 
-    private static String prepare(Context context, Set<String> layers) throws Exception {
-        PackageInfo pi = context.getPackageManager().getPackageInfo(PACKAGE, 0);
+    private static void store(Context context, LookSwitches.Target t, Set<String> layers, Set<String> surfaces) {
+        String key = LookSwitches.recordKey(t.table());
+        String json = "";
+        try {
+            json = prepare(context, t, layers, surfaces);
+        } catch (Throwable noTableOrUnreadable) {
+            Log.w(TAG, "verify failed", noTableOrUnreadable);
+        }
+        if (!json.equals(PrefsBridge.getString(key, ""))) {
+            PrefsBridge.putByApp(key, json);
+        }
+        Log.i(TAG, t.table() + " bundle " + (json.isEmpty() ? "empty" : "stored, " + json.length() + " chars"));
+    }
+
+    private static String prepare(Context context, LookSwitches.Target t, Set<String> layers, Set<String> surfaces) throws Exception {
+        PackageInfo pi = context.getPackageManager().getPackageInfo(t.apkPackage(), 0);
         ApplicationInfo ai = pi.applicationInfo;
         List<String> installed = new ArrayList<>();
         installed.add(ai.sourceDir);
@@ -125,9 +138,9 @@ public final class LookVerifier {
         }
         String os = Build.VERSION.INCREMENTAL;
         try (InputStreamReader r = new InputStreamReader(
-            context.getAssets().open("hypertweaks/look/" + os + "-" + SURFACE + ".json"), StandardCharsets.UTF_8)) {
+            context.getAssets().open("hypertweaks/look/" + os + "-" + t.table() + ".json"), StandardCharsets.UTF_8)) {
             StyleTable table = StyleTable.parse(r);
-            String v = LookGate.prepare(table, layers, path -> new File(path).toPath(), installed, pi.lastUpdateTime);
+            String v = LookGate.prepare(table, layers, surfaces, path -> new File(path).toPath(), installed, pi.lastUpdateTime);
             return v == null ? "" : v;
         }
     }

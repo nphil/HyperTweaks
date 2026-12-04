@@ -5,6 +5,11 @@
     <string name="look_google_master_desc">Everything below does nothing while this is off. It only works on the exact Android build it was checked against.</string>
     <string name="look_google_settings_title">Google look in Settings</string>
     <string name="look_google_restart_desc">Settings restarts to apply this.</string>
+    <string name="look_google_dialogs_title">Google look in dialogs and the power menu</string>
+    <string name="look_google_shade_title">Google look in the notification shade</string>
+    <string name="look_google_cc_title">Google look in Control Center</string>
+    <string name="look_google_volume_title">Google look in the volume panel</string>
+    <string name="look_google_systemui_restart_desc">The system UI restarts to apply this.</string>
     <string name="look_google_colors_title">Colours from your palette</string>
     <string name="look_google_colors_desc">Page background, cards and accent follow your colour palette (ColorBlendr or wallpaper colours), light and dark.</string>
     <string name="look_google_shapes_title">Roomier shapes</string>

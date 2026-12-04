@@ -143,6 +143,20 @@ public class ArscWriterTest {
     }
 
     @Test
+    public void onlyTheSwitchedOnSurfacesAreWritten() throws Exception {
+        StyleTable t = TestTables.settings();
+        StyleTable.Entry moved = t.entries.get(0);
+        moved.surface = "shade";
+        Set<String> all = Set.of(StyleTable.LAYER_COLORS, StyleTable.LAYER_SHAPES, StyleTable.LAYER_TYPE);
+        int withShade = parse(ArscWriter.build(t, all, Set.of("settings", "shade"))).values.size();
+        int withoutShade = parse(ArscWriter.build(t, all, Set.of("settings"))).values.size();
+        assertEquals(moved.configs.size(), withShade - withoutShade);
+        assertNull(ArscWriter.build(t, all, Set.of("cc")));
+        // No surface list: everything, as before surfaces existed.
+        assertEquals(withShade, parse(ArscWriter.build(t, all)).values.size());
+    }
+
+    @Test
     public void dimensionWords() {
         assertEquals(0x4801, ArscWriter.dimension("72dp"));
         assertEquals(0x1002, ArscWriter.dimension("16sp"));

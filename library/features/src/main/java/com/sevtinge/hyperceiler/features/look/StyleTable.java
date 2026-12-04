@@ -52,6 +52,8 @@ public final class StyleTable {
         public String id;
         public String type;
         public String layer;
+        /** The surface this value belongs to (dialogs, shade, cc, volume ...); null means the table's own surface. */
+        public String surface;
         public String ours;
         public String ref;
         public String ref_id;
@@ -61,6 +63,11 @@ public final class StyleTable {
 
         public int idValue() {
             return (int) Long.parseLong(id.substring(2), 16);
+        }
+
+        /** True when this value is part of one of the given surfaces ({@code null}: every surface). */
+        public boolean inSurfaces(String tableSurface, java.util.Set<String> surfaces) {
+            return surfaces == null || surfaces.contains(surface != null ? surface : tableSurface);
         }
     }
 

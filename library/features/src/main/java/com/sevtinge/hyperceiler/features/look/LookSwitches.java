@@ -2,6 +2,7 @@ package com.sevtinge.hyperceiler.features.look;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -9,32 +10,82 @@ import java.util.function.Predicate;
 public final class LookSwitches {
     public static final String MASTER = "look_master";
     public static final String SURFACE_SETTINGS = "look_surface_settings";
+    public static final String SURFACE_DIALOGS = "look_surface_dialogs";
+    public static final String SURFACE_SHADE = "look_surface_shade";
+    public static final String SURFACE_CC = "look_surface_cc";
+    public static final String SURFACE_VOLUME = "look_surface_volume";
     public static final String LAYER_COLORS = "look_layer_colors";
     public static final String LAYER_SHAPES = "look_layer_shapes";
     public static final String LAYER_TYPE = "look_layer_type";
-    /** Pref key holding the verified record of a surface (written by the app after the digest check). */
+    /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
+
+    public static final String SETTINGS = "com.android.settings";
+    public static final String SYSTEMUI = "com.android.systemui";
+
+    /** Every switch that can turn a look on, for the places that read them all. */
+    public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
+        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE);
+
+    /** One style table: its name (the file and the record key), the package whose APK files it fingerprints. */
+    public record Target(String table, String apkPackage) {
+    }
 
     private LookSwitches() {
     }
 
-    public static String surfaceKey(String pkg) {
-        return "com.android.settings".equals(pkg) ? SURFACE_SETTINGS : null;
+    /** The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts four. */
+    private static List<String[]> surfaceKeys(String pkg) {
+        if (SETTINGS.equals(pkg)) {
+            return List.<String[]>of(new String[]{SURFACE_SETTINGS, "settings"});
+        }
+        if (SYSTEMUI.equals(pkg)) {
+            return List.<String[]>of(new String[]{SURFACE_DIALOGS, "dialogs"}, new String[]{SURFACE_SHADE, "shade"},
+                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"});
+        }
+        return List.of();
     }
 
-    /** Table surface name of a package ("settings"), or null when the look has no surface there. */
-    public static String surfaceName(String pkg) {
-        return "com.android.settings".equals(pkg) ? "settings" : null;
+    /** True when the look has at least one surface in this package. */
+    public static boolean hasSurface(String pkg) {
+        return !surfaceKeys(pkg).isEmpty();
     }
 
-    public static String recordKey(String surface) {
-        return RECORD_PREFIX + surface;
+    /**
+     * The tables a process needs, in order. SystemUI's Control Center and volume panel live in a plugin APK that runs inside the
+     * SystemUI process, so that process gets two tables (and two verified records).
+     */
+    public static List<Target> targets(String pkg) {
+        if (SETTINGS.equals(pkg)) {
+            return List.of(new Target("settings", SETTINGS));
+        }
+        if (SYSTEMUI.equals(pkg)) {
+            return List.of(new Target("systemui", SYSTEMUI), new Target("plugin", "miui.systemui.plugin"));
+        }
+        return List.of();
     }
 
-    /** Layers to apply for a package: empty when the master, the surface or every layer switch is off. */
+    public static String recordKey(String table) {
+        return RECORD_PREFIX + table;
+    }
+
+    /** Surfaces switched on for a package: empty when the master is off. */
+    public static Set<String> activeSurfaces(String pkg, Predicate<String> on) {
+        if (!on.test(MASTER)) {
+            return Collections.emptySet();
+        }
+        Set<String> out = new LinkedHashSet<>();
+        for (String[] k : surfaceKeys(pkg)) {
+            if (on.test(k[0])) {
+                out.add(k[1]);
+            }
+        }
+        return out;
+    }
+
+    /** Layers to apply for a package: empty when the master is off, no surface is on, or every layer switch is off. */
     public static Set<String> activeLayers(String pkg, Predicate<String> on) {
-        String surface = surfaceKey(pkg);
-        if (surface == null || !on.test(MASTER) || !on.test(surface)) {
+        if (activeSurfaces(pkg, on).isEmpty()) {
             return Collections.emptySet();
         }
         Set<String> layers = new LinkedHashSet<>();

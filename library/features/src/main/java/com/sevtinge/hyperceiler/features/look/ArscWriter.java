@@ -69,12 +69,12 @@ public final class ArscWriter {
      * become references to framework colours, the night variant for night configurations.
      */
     public static byte[] build(StyleTable table, Set<String> layers) {
-        List<StyleTable.Entry> chosen = new ArrayList<>();
-        for (StyleTable.Entry e : table.entries) {
-            if (layers.contains(e.layer)) {
-                chosen.add(e);
-            }
-        }
+        return build(table, layers, null);
+    }
+
+    /** As {@link #build(StyleTable, Set)}, keeping only the entries of the given surfaces ({@code null}: all). */
+    public static byte[] build(StyleTable table, Set<String> layers, Set<String> surfaces) {
+        List<StyleTable.Entry> chosen = chosen(table, layers, surfaces);
         if (chosen.isEmpty()) {
             return null;
         }
@@ -176,6 +176,17 @@ public final class ArscWriter {
         out.putShort((short) 0x0002).putShort((short) 12).putInt(total).putInt(1);
         out.put(globalPool).put(pkg.array()).put(typePool).put(keyPool).put(bodyBytes);
         return out.array();
+    }
+
+    /** The entries a bundle carries: their layer is on and they belong to a switched-on surface. */
+    public static List<StyleTable.Entry> chosen(StyleTable table, Set<String> layers, Set<String> surfaces) {
+        List<StyleTable.Entry> chosen = new ArrayList<>();
+        for (StyleTable.Entry e : table.entries) {
+            if (layers.contains(e.layer) && e.inSurfaces(table.surface, surfaces)) {
+                chosen.add(e);
+            }
+        }
+        return chosen;
     }
 
     private static ByteBuffer le(int size) {

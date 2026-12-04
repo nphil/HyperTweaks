@@ -38,17 +38,20 @@ object LookEngine {
     private const val TAG = "HyperTweaks.Look"
     private const val RULE_ID = "com.sevtinge.hyperceiler.libhook.look.LookEngine"
 
-    private class Active(
+    /** One verified table of a process: its loader and the APK it is for. SystemUI has two (itself and the plugin APK it hosts). */
+    private class Bundle(
         val prepared: LookGate.Prepared,
         val loader: ResourcesLoader,
-        var decision: LookGate.Decision,
-        val font: Boolean
-    )
+        var decision: LookGate.Decision
+    ) {
+        var canariesChecked = false
+    }
+
+    private class Session(val bundles: List<Bundle>, val font: Boolean)
 
     @Volatile
-    private var active: Active? = null
+    private var active: Session? = null
     private val seen: MutableMap<Resources, Boolean> = Collections.synchronizedMap(WeakHashMap())
-    private var canariesChecked = false
     private var reported = false
     private val main = Handler(Looper.getMainLooper())
 
@@ -64,17 +67,14 @@ object LookEngine {
 
     @JvmStatic
     fun install(process: String?, pkg: String, dir: File?, classLoader: ClassLoader) {
-        val surface = LookSwitches.surfaceName(pkg) ?: return
+        if (!LookSwitches.hasSurface(pkg)) return
         if (dir == null || process != pkg) return
         val t0 = SystemClock.elapsedRealtimeNanos()
         try {
             val on = HashSet<String>()
-            if (PrefsBridge.getBoolean("look_master")) on += LookSwitches.MASTER
-            if (PrefsBridge.getBoolean("look_surface_settings")) on += LookSwitches.SURFACE_SETTINGS
-            if (PrefsBridge.getBoolean("look_layer_colors")) on += LookSwitches.LAYER_COLORS
-            if (PrefsBridge.getBoolean("look_layer_shapes")) on += LookSwitches.LAYER_SHAPES
-            if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
+            for (k in LookSwitches.ALL_KEYS) if (PrefsBridge.getBoolean(k)) on += k
             val layers = LookSwitches.activeLayers(pkg) { it in on }
+            val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             if (layers.isEmpty()) {
                 HookStatus.look("state", "off")
                 return
@@ -91,25 +91,34 @@ object LookEngine {
             // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
             main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
-            // The app prepared everything; here only the stored bundle is read and compared, nothing is built.
+            // The app prepared everything; here only the stored bundles are read and compared, nothing is built. Every table of the
+            // process must pass, else nothing is applied: a surface is never half converted.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
-            val raw = PrefsBridge.getString(LookSwitches.recordKey(surface), "")
-            val prepared = LookGate.parse(raw)
-            val (installed, updated) = installedFiles(pkg)
-            val decision = LookGate.decide(os, prepared, layers, installed, updated) { path ->
-                val f = File(path)
-                if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
+            val bundles = ArrayList<Bundle>()
+            for (t in LookSwitches.targets(pkg)) {
+                val devFile = File(dir, "look-dev-${t.table}.json") // HYPERTWEAKS-DEV: temporary, removed before release
+                val dev = devFile.isFile
+                val raw = if (dev) devFile.readText() else PrefsBridge.getString(LookSwitches.recordKey(t.table), "")
+                val prepared = LookGate.parse(raw)
+                val (installed, updated) = installedFiles(t.apkPackage)
+                val decision = if (dev) LookGate.Decision(true, "dev") else LookGate.decide(os, prepared, layers, surfaces, installed, updated) { path ->
+                    val f = File(path)
+                    if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
+                }
+                if (!decision.apply() || prepared == null) return skip(decision.reason())
+                if (prepared.arsc.isEmpty()) continue
+                val loader = ResourcesLoader()
+                (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
+                    .invoke(null, prepared.arsc, "look-${t.table}") as ParcelFileDescriptor).use {
+                    loader.addProvider(ResourcesProvider.loadFromTable(it, null))
+                }
+                bundles += Bundle(prepared, loader, decision)
             }
-            if (!decision.apply() || prepared == null) return skip(decision.reason())
-
-            val loader = ResourcesLoader()
-            (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
-                .invoke(null, prepared.arsc, "look-$surface") as ParcelFileDescriptor).use {
-                loader.addProvider(ResourcesProvider.loadFromTable(it, null))
-            }
-            active = Active(prepared, loader, decision, StyleTable.LAYER_TYPE in layers)
+            if (bundles.isEmpty()) return skip("skipped:no-entries")
+            active = Session(bundles, StyleTable.LAYER_TYPE in layers)
             HookStatus.look("state", "waiting")
             HookStatus.look("layers", layers.joinToString(","))
+            HookStatus.look("surfaces", surfaces.joinToString(","))
             HookRegistrar.require("RESOURCES_CREATED")
             if (!hookCreation(classLoader)) return skip("skipped:hooks")
             attachExisting()
@@ -198,18 +207,23 @@ object LookEngine {
         val a = active ?: return
         if (seen.containsKey(r)) return
         try {
-            val target = a.prepared.apks[0].path
-            if (target !in apkPaths(r)) return
-            if (!canariesChecked) {
-                canariesChecked = true
-                val bad = a.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
-                a.decision = LookGate.withCanaries(a.decision, bad)
-                if (!a.decision.apply()) return skip(a.decision.reason())
+            val paths = apkPaths(r)
+            var matched = false
+            for (b in a.bundles) {
+                if (b.prepared.apks[0].path !in paths) continue
+                if (!b.canariesChecked) {
+                    b.canariesChecked = true
+                    val bad = b.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
+                    b.decision = LookGate.withCanaries(b.decision, bad)
+                    if (!b.decision.apply()) return rollBack(b.decision.reason())
+                }
+                r.addLoaders(b.loader)
+                attached += r
+                val wrong = readBack(r, b)
+                if (wrong != null) return rollBack("failed:readback:$wrong")
+                matched = true
             }
-            r.addLoaders(a.loader)
-            attached += r
-            val wrong = readBack(r, a)
-            if (wrong != null) return rollBack("failed:readback:$wrong")
+            if (!matched) return
             seen[r] = true
             if (!reported) {
                 reported = true
@@ -220,7 +234,10 @@ object LookEngine {
                 HookStatus.look("font_scale", r.configuration.fontScale.toString())
                 // The font follows the resources (S1 canaries passed) and never takes them down with it.
                 if (a.font) HookStatus.look("font", LookFont.apply(HookStatus.moduleApk()))
-                for (c in a.prepared.checks) {
+            }
+            for (b in a.bundles) {
+                if (b.prepared.apks[0].path !in paths) continue
+                for (c in b.prepared.checks) {
                     if (c.kind() == "c") HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(java.lang.Long.decode(c.id()).toInt(), null)))
                 }
             }
@@ -235,14 +252,14 @@ object LookEngine {
         val a = active
         active = null
         if (a != null) {
-            for (r in attached.toList()) runCatching { r.removeLoaders(a.loader) }
+            for (r in attached.toList()) for (b in a.bundles) runCatching { r.removeLoaders(b.loader) }
         }
         attached.clear()
         HookStatus.look("state", reason)
     }
 
     /** S7: every changed value must now read as ours through this Resources. Returns the first name that does not, or null. */
-    private fun readBack(r: Resources, a: Active): String? {
+    private fun readBack(r: Resources, a: Bundle): String? {
         val night = (r.configuration.uiMode and 0x30) == 0x20
         for (c in a.prepared.checks) {
             val id = java.lang.Long.decode(c.id()).toInt()

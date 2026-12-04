@@ -882,6 +882,70 @@
    "note": "Applies the look to the Settings app."
   },
   {
+   "id": "look_dialogs",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_surface_dialogs"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Applies the look to system dialogs and the power menu."
+  },
+  {
+   "id": "look_shade",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_surface_shade"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Applies the look to the notification shade."
+  },
+  {
+   "id": "look_cc",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_surface_cc"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Applies the look to Control Center."
+  },
+  {
+   "id": "look_volume",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_surface_volume"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Applies the look to the volume panel."
+  },
+  {
    "id": "look_layer_colors",
    "section": "look",
    "target": "com.android.settings",
