@@ -23,7 +23,7 @@ public final class FeatureRegistry {
     private static final Set<String> TOP_FIELDS = Set.of("sections", "features");
     private static final Set<String> SECTION_FIELDS = Set.of("id", "title", "order");
     private static final Set<String> FEATURE_FIELDS = Set.of(
-        "id", "section", "target", "keys", "screen", "hooks", "status", "os", "note", "title", "kind", "surface");
+        "id", "section", "target", "keys", "screen", "hooks", "status", "os", "note", "title", "kind", "surface", "requires");
 
     private final List<Section> sections;
     private final List<Feature> features;
@@ -147,7 +147,7 @@ public final class FeatureRegistry {
             Collections.unmodifiableList(keys), screen, Collections.unmodifiableList(hooks),
             FeatureStatus.parse(string(o, "status")), os,
             o.has("note") ? string(o, "note") : "", o.has("title") ? string(o, "title") : "",
-            kind, appSurface);
+            kind, appSurface, o.has("requires") ? string(o, "requires") : null);
     }
 
     private static JsonObject object(JsonElement e, String what) {

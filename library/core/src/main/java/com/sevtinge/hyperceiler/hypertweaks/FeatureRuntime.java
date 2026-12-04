@@ -83,7 +83,17 @@ public final class FeatureRuntime {
     }
 
     public FeatureVisibility visibility(boolean showUntested) {
-        return new FeatureVisibility(registry, showUntested, DeviceHelper.System.getHyperOSVersion());
+        return new FeatureVisibility(registry, showUntested, DeviceHelper.System.getHyperOSVersion(),
+            this::isPackageEnabled);
+    }
+
+    /** False when the package is missing or disabled; read on every call so unfreezing shows its features again. */
+    private boolean isPackageEnabled(String pkg) {
+        try {
+            return appContext.getPackageManager().getApplicationInfo(pkg, 0).enabled;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** Resource id of an upstream preference XML by name, e.g. {@code home_recent}. */

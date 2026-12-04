@@ -124,8 +124,10 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         if (feature.status() != FeatureStatus.UNTESTED && feature.status() != FeatureStatus.UNTESTABLE) {
             return summary;
         }
-        String note = getString(feature.status() == FeatureStatus.UNTESTABLE
-            ? R.string.hypertweaks_untestable_note : R.string.hypertweaks_untested_note);
+        String reason = feature.note();
+        String note = feature.status() == FeatureStatus.UNTESTABLE
+            ? (reason == null || reason.isEmpty() ? getString(R.string.hypertweaks_untestable_note) : reason)
+            : getString(R.string.hypertweaks_untested_note);
         return summary == null || summary.length() == 0 ? note : summary + "\n" + note;
     }
 

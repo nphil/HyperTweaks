@@ -18,10 +18,11 @@ public final class Feature {
     private final String title;
     private final Kind kindOverride;
     private final boolean appSurface;
+    private final String requires;
 
     Feature(String id, String section, String target, List<String> keys, ScreenRef screen,
             List<String> hooks, FeatureStatus status, OsRange os, String note, String title,
-            Kind kindOverride, boolean appSurface) {
+            Kind kindOverride, boolean appSurface, String requires) {
         this.id = id;
         this.section = section;
         this.target = target;
@@ -34,6 +35,7 @@ public final class Feature {
         this.title = title;
         this.kindOverride = kindOverride;
         this.appSurface = appSurface;
+        this.requires = requires;
     }
 
     public String id() {
@@ -99,5 +101,10 @@ public final class Feature {
      */
     public boolean isAppSurface() {
         return appSurface;
+    }
+
+    /** Package that must be installed and enabled for the feature to be shown; null when none. */
+    public String requires() {
+        return requires;
     }
 }

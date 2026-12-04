@@ -13,11 +13,14 @@ public final class FeatureVisibility {
     private final FeatureRegistry registry;
     private final boolean showUntested;
     private final float hyperOs;
+    private final java.util.function.Predicate<String> packageEnabled;
 
-    public FeatureVisibility(FeatureRegistry registry, boolean showUntested, float hyperOs) {
+    public FeatureVisibility(FeatureRegistry registry, boolean showUntested, float hyperOs,
+                             java.util.function.Predicate<String> packageEnabled) {
         this.registry = registry;
         this.showUntested = showUntested;
         this.hyperOs = hyperOs;
+        this.packageEnabled = packageEnabled;
     }
 
     public FeatureRegistry registry() {
@@ -27,6 +30,9 @@ public final class FeatureVisibility {
     public State stateOf(Feature f) {
         if (f.isAppSurface()) {
             return State.VISIBLE;
+        }
+        if (f.requires() != null && !packageEnabled.test(f.requires())) {
+            return State.HIDDEN;
         }
         switch (f.status()) {
             case VERIFIED:

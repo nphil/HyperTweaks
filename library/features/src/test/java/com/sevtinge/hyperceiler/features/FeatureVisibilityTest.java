@@ -16,10 +16,22 @@ public class FeatureVisibilityTest {
         + "{\"id\":\"brk\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kb\"],\"screen\":{\"xml\":\"x\"},\"status\":\"broken\"},"
         + "{\"id\":\"utb\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kt\"],\"screen\":{\"xml\":\"x\"},\"status\":\"untestable\"},"
         + "{\"id\":\"os4\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"ko\"],\"screen\":{\"xml\":\"x\"},\"status\":\"verified\",\"os\":{\"min\":4}},"
+        + "{\"id\":\"req\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"kr\"],\"screen\":{\"xml\":\"x\"},\"status\":\"verified\",\"requires\":\"pkg.a\"},"
         + "{\"id\":\"app\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"ka\"],\"status\":\"untested\",\"surface\":\"app\"}]}";
 
     private static FeatureVisibility visibility(boolean showUntested, float os) {
-        return new FeatureVisibility(FeatureRegistry.parse(new StringReader(JSON)), showUntested, os);
+        return visibility(showUntested, os, true);
+    }
+
+    private static FeatureVisibility visibility(boolean showUntested, float os, boolean pkgEnabled) {
+        return new FeatureVisibility(FeatureRegistry.parse(new StringReader(JSON)), showUntested, os, p -> pkgEnabled);
+    }
+
+    @Test
+    public void requiredPackageDisabledHidesAndEnabledShows() {
+        assertEquals(HIDDEN, visibility(true, 3f, false).stateOfKey("kr"));
+        assertEquals(VISIBLE, visibility(true, 3f, true).stateOfKey("kr"));
+        assertEquals(VISIBLE, visibility(true, 3f, false).stateOfKey("kv"));
     }
 
     @Test

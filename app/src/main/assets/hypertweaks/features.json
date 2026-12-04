@@ -341,6 +341,7 @@
     "xml": "framework_display",
     "fragment": "com.sevtinge.hyperceiler.hooker.framework.DisplaySettings"
    },
+   "requires": "com.android.thememanager",
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowThirdTheme",
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.ThemeProvider"
@@ -375,6 +376,7 @@
    "screen": {
     "xml": "theme_manager"
    },
+   "requires": "com.android.thememanager",
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.AllowDownloadMore"
    ],
@@ -391,6 +393,7 @@
    "screen": {
     "xml": "theme_manager"
    },
+   "requires": "com.android.thememanager",
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.RestoreLocalThemeImport"
    ],
@@ -407,6 +410,7 @@
    "screen": {
     "xml": "theme_manager"
    },
+   "requires": "com.android.thememanager",
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.DisableThemeAdNew"
    ],
@@ -423,6 +427,7 @@
    "screen": {
     "xml": "theme_manager"
    },
+   "requires": "com.android.thememanager",
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.thememanager.UnlockAIWallPaper"
    ],
@@ -612,8 +617,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.soundrecorder.DisableAiWatermark"
    ],
-   "status": "untestable",
-   "note": "Hides the AI mark in the recorder's text view. That view asks for a Xiaomi account sign-in, which this tablet does not have, so it could not be reached."
+   "status": "dropped",
+   "note": "Hidden and switched off: it needs a Xiaomi account, which is not used on this tablet."
   },
   {
    "id": "sound_recorder_scenes",
@@ -926,7 +931,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Applies the look to Control Center."
   },
   {
@@ -942,8 +947,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Applies the look to the volume panel."
+   "status": "dropped",
+   "note": "Not built yet: hidden until the volume panel look exists."
   },
   {
    "id": "look_layer_colors",
@@ -974,7 +979,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Row heights and corner radius."
   },
   {
@@ -990,7 +995,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Text sizes."
   },
   {
