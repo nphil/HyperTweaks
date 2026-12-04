@@ -35,8 +35,11 @@ internal object LookCc {
     private const val TILE_ICON = "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
     private const val ACTIVE_CORNER_DP = 24f
 
-    /** The shapes layer is on: active tiles get the 24 dp corner. (dp is the plugin's own unit: Xiaomi scales the Control Center to 0.93 of the system density, like its card radius.) */
+    /** The shapes layer is on: active tiles get the 24 dp corner. */
     private var shapes = false
+
+    /** The plugin's own 24 dp card corner: its dp is not the system's (Xiaomi lays the Control Center out at 0.93 of it), so the tile corner is read from it. */
+    private var cornerId = 0
 
     fun install(host: ClassLoader, shapesOn: Boolean): Boolean {
         shapes = shapesOn
@@ -69,7 +72,8 @@ internal object LookCc {
             HookStatus.look("cc", "skipped:plugin-table")
             return
         }
-        HookStatus.look("cc_density", ctx.resources.displayMetrics.density.toString())
+        cornerId = ctx.resources.getIdentifier("control_center_universal_corner_radius", "dimen", ctx.packageName)
+        if (cornerId != 0) HookStatus.look("cc_density", (ctx.resources.getDimensionPixelSize(cornerId) / ACTIVE_CORNER_DP).toString())
         val utils = try {
             Class.forName(UTILS, false, loader)
         } catch (e: ClassNotFoundException) {
@@ -100,7 +104,7 @@ internal object LookCc {
             it.name == "getActiveBackgroundDrawable" && it.parameterCount == 1 && Drawable::class.java.isAssignableFrom(it.returnType)
         }
         val card = tile.getDeclaredField("card")
-        if (build.size != 1 || card.type != java.lang.Boolean.TYPE) {
+        if (build.size != 1 || card.type != java.lang.Boolean.TYPE || cornerId == 0) {
             HookStatus.look("cc_tiles", "skipped:shape")
             return
         }
@@ -113,7 +117,7 @@ internal object LookCc {
                         val view = param.thisObject as? View
                         val bg = param.result as? GradientDrawable
                         if (view != null && bg != null && !card.getBoolean(view)) {
-                            (bg.mutate() as GradientDrawable).cornerRadius = ACTIVE_CORNER_DP * view.resources.displayMetrics.density
+                            (bg.mutate() as GradientDrawable).cornerRadius = view.resources.getDimensionPixelSize(cornerId).toFloat()
                         }
                     } catch (t: Throwable) {
                         off = true
