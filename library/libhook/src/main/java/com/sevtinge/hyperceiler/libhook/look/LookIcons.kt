@@ -1,6 +1,7 @@
 package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
@@ -178,11 +179,40 @@ internal object LookIcons {
      * A circle with a glyph centred in it; sizes scale with the bounds. It is mutable ([set]) so one drawable can serve every bind of
      * its row view; a new palette is picked up at the next bind.
      */
-    internal class GlyphDrawable(private var glyph: Path, private var grid: Float, private var size: Int, private var bg: Int, private var fg: Int) : Drawable() {
-        private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
-        private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fg }
+    /** One rendered icon: glyph (by its cached Path), grid, size and colours. */
+    private data class Key(val glyph: Path, val grid: Float, val size: Int, val bg: Int, val fg: Int)
 
-        /** Points the drawable at a glyph, size and colours; when they are the ones it already has nothing is touched or redrawn. */
+    // Main thread only. A few dozen bitmaps at most (about 20 glyphs, light and dark); a full cache is dropped, drawables keep their own.
+    private val rendered = HashMap<Key, Bitmap>()
+    private const val CACHE_MAX = 96
+
+    private fun render(key: Key): Bitmap {
+        rendered[key]?.let { return it }
+        if (rendered.size >= CACHE_MAX) rendered.clear()
+        val bm = Bitmap.createBitmap(key.size, key.size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bm)
+        val w = key.size.toFloat()
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = key.bg
+        c.drawCircle(w / 2f, w / 2f, w / 2f, paint)
+        paint.color = key.fg
+        val inset = w * (DP - GLYPH_DP) / 2f / DP
+        val s = w * GLYPH_DP / DP / key.grid
+        c.translate(inset, inset)
+        c.scale(s, s)
+        c.drawPath(key.glyph, paint)
+        rendered[key] = bm
+        return bm
+    }
+
+    /**
+     * The icon as a bitmap drawn once per glyph and palette (a path would be rasterised again on every frame of a scroll). Re-pointing it
+     * at another glyph or palette swaps the bitmap; with the values it already has, nothing happens.
+     */
+    internal class GlyphDrawable(private var glyph: Path, private var grid: Float, private var size: Int, private var bg: Int, private var fg: Int) : Drawable() {
+        private var bitmap = render(Key(glyph, grid, size, bg, fg))
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+
         fun set(glyph: Path, grid: Float, size: Int, bg: Int, fg: Int) {
             if (glyph === this.glyph && grid == this.grid && size == this.size && bg == this.bg && fg == this.fg) return
             this.glyph = glyph
@@ -190,8 +220,7 @@ internal object LookIcons {
             this.size = size
             this.bg = bg
             this.fg = fg
-            back.color = bg
-            front.color = fg
+            bitmap = render(Key(glyph, grid, size, bg, fg))
             invalidateSelf()
         }
 
@@ -199,27 +228,16 @@ internal object LookIcons {
         override fun getIntrinsicHeight() = size
 
         override fun draw(canvas: Canvas) {
-            val b = bounds
-            val w = b.width().toFloat()
-            canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), Math.min(w, b.height().toFloat()) / 2f, back)
-            val inset = w * (DP - GLYPH_DP) / 2f / DP
-            val s = w * GLYPH_DP / DP / grid
-            val n = canvas.save()
-            canvas.translate(b.left + inset, b.top + inset)
-            canvas.scale(s, s)
-            canvas.drawPath(glyph, front)
-            canvas.restoreToCount(n)
+            canvas.drawBitmap(bitmap, null, bounds, paint)
         }
 
         override fun setAlpha(alpha: Int) {
-            back.alpha = alpha
-            front.alpha = alpha
+            paint.alpha = alpha
             invalidateSelf()
         }
 
         override fun setColorFilter(cf: ColorFilter?) {
-            back.colorFilter = cf
-            front.colorFilter = cf
+            paint.colorFilter = cf
             invalidateSelf()
         }
 
