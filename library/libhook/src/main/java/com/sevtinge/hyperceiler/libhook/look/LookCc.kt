@@ -35,7 +35,7 @@ internal object LookCc {
     private const val TILE_ICON = "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
     private const val ACTIVE_CORNER_DP = 24f
 
-    /** The shapes layer is on: active tiles get the 24 dp corner. */
+    /** The shapes layer is on: active tiles get the 24 dp corner. (dp is the plugin's own unit: Xiaomi scales the Control Center to 0.93 of the system density, like its card radius.) */
     private var shapes = false
 
     fun install(host: ClassLoader, shapesOn: Boolean): Boolean {
@@ -69,6 +69,7 @@ internal object LookCc {
             HookStatus.look("cc", "skipped:plugin-table")
             return
         }
+        HookStatus.look("cc_density", ctx.resources.displayMetrics.density.toString())
         val utils = try {
             Class.forName(UTILS, false, loader)
         } catch (e: ClassNotFoundException) {
