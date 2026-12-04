@@ -7,6 +7,7 @@ import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
 import android.content.Context
 import android.os.DropBoxManager
+import android.os.SystemProperties
 import com.sevtinge.hyperceiler.libhook.base.BaseHook
 import java.io.File
 import java.util.concurrent.Executors
@@ -77,7 +78,7 @@ object LookCrashWatch {
     /** A crash seen by AppErrors; the process instance (pid) names the incident. */
     @JvmStatic
     fun onCrash(pkg: String, pid: Int, timeMillis: Long) {
-        onReport(pkg, if (pid > 0) "java:$pid" else null, timeMillis)
+        onReport(pkg, if (pid > 0) "crash:$pid" else null, timeMillis)
     }
 
     private fun onReport(pkg: String, incident: String?, timeMillis: Long) {
@@ -87,7 +88,8 @@ object LookCrashWatch {
             if (!lookActive(pkg)) return
             if (watch.onReport(pkg, incident, timeMillis, true)) {
                 val now = PropUtils.getProp(CrashWatch.TRIP_PROPERTY, "")
-                PropUtils.setProp(CrashWatch.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
+                // system_server has no root shell: set the property directly (it may set persist.sys.*).
+                SystemProperties.set(CrashWatch.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
                 XposedLog.e(TAG, "look tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
             }
         } catch (t: Throwable) {

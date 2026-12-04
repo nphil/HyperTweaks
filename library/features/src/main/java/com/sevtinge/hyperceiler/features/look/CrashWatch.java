@@ -18,7 +18,7 @@ import java.util.Set;
  *
  * <p>One incident often arrives more than once (a native crash is filed under its own drop box tag and again as a tombstone,
  * the second one seconds to minutes later). Reports are therefore matched by incident, not by arrival time: a process instance
- * (its pid) dies once, so {@code native:<pid>} names the crash whichever entry reports it. A report without an incident always
+ * (its pid) dies once, so {@code crash:<pid>} names the crash whichever entry (drop box or the app error hook) reports it. A report without an incident always
  * counts.
  */
 public final class CrashWatch {
@@ -26,7 +26,7 @@ public final class CrashWatch {
     public static final int TRIP_COUNT = 2;
     public static final String FILE = "look-crashes";
     /** System property carrying the tripped packages, comma separated. */
-    public static final String TRIP_PROPERTY = "persist.service.hypertweaks.look.tripped";
+    public static final String TRIP_PROPERTY = "persist.sys.hypertweaks.look.tripped";
 
     private static final String COUNTED = "c";
     private static final String TRIPPED = "t";
@@ -165,7 +165,7 @@ public final class CrashWatch {
     private static final java.util.regex.Pattern TIMESTAMP = java.util.regex.Pattern.compile("(?m)^Timestamp: (\\S+) (\\S+)");
 
     /**
-     * The incident a drop box entry reports, to count it once whichever entries carry it: {@code native:<pid>} for a native crash
+     * The incident a drop box entry reports, to count it once whichever entries carry it: {@code crash:<pid>} for a native crash
      * (its own tag and the tombstone both name the dead process instance), {@code anr:<pid>:<timestamp>} for an ANR (without a
      * timestamp line: one per process). Null when the entry does not say which process.
      */
@@ -197,7 +197,7 @@ public final class CrashWatch {
         }
         String pid = m.group(1);
         if (!anr) {
-            return "native:" + pid;
+            return "crash:" + pid;
         }
         java.util.regex.Matcher t = TIMESTAMP.matcher(text);
         return t.find() ? "anr:" + pid + ":" + t.group(1) + "T" + t.group(2) : "anr:" + pid;
