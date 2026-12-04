@@ -1043,8 +1043,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Settings rows as separate cards: 20 dp at the ends of a group, 4 dp at the joints, a 2 dp gap."
+   "status": "broken",
+   "note": "Settings rows as separate cards (20 dp ends, 4 dp joints, 2 dp gap). Only rows that bind through the kit's card helper convert; the Wi-Fi network list keeps its dividers, so it stays off."
   },
   {
    "id": "look_item_cc",
