@@ -25,6 +25,7 @@ internal object LookGlyphs {
         "ic_flash_notifications" to "flash_on",
         "ic_fold_screen_settings" to "tablet",
         "ic_google_settings" to "google_g",
+        "ic_google_wellbeing" to "digital_wellbeing",
         "ic_hyper_ai" to "auto_awesome",
         "ic_interconnection" to "devices_other",
         "ic_location_info_settings" to "location_on",
