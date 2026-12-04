@@ -683,7 +683,7 @@
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad.RestoreEsc"
    ],
    "status": "untestable",
-   "note": "Keeps the Esc key working when the Xiaomi tablet keyboard is attached. No such keyboard here, so not checked."
+   "note": "Keeps the Esc key working when the Xiaomi tablet keyboard is attached. Needs the keyboard attached to check."
   },
   {
    "id": "system_unknown_sources",
@@ -750,8 +750,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemsettings.QuickManagerAccessibilityPermission"
    ],
-   "status": "untestable",
-   "note": "Opens an app's accessibility switch straight from that app. It needs an app that sends you there; the accessibility apps installed here never did, so not checked."
+   "status": "broken",
+   "note": "Does nothing on this tablet: a test app with its own accessibility service opened Accessibility settings and the normal list stayed on screen, with the switch on."
   },
   {
    "id": "system_more_notification_settings",
