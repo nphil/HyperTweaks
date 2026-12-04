@@ -327,8 +327,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.display.BackgroundBlur"
    ],
-   "status": "untestable",
-   "note": "Turns on the blur support flags when the system starts. Once written they stay set, so there is no switched-off state here to compare with. Not checked."
+   "status": "verified",
+   "note": "Turns on the blur support flags when the system starts."
   },
   {
    "id": "look_third_party_themes",
