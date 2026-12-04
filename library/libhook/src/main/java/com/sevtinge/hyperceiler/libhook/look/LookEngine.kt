@@ -262,7 +262,7 @@ object LookEngine {
                 HookStatus.look("density", r.displayMetrics.density.toString())
                 HookStatus.look("font_scale", r.configuration.fontScale.toString())
                 // The font follows the resources (S1 canaries passed) and never takes them down with it.
-                if (a.font) HookStatus.look("font", LookFont.apply(HookStatus.moduleApk()))
+                if (a.font) LookFont.start(HookStatus.moduleApk(), main)
             }
             for (b in a.bundles) {
                 if (b.prepared.apks[0].path !in paths) continue

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import android.graphics.fonts.FontStyle
+import android.os.Handler
 import android.os.SystemClock
 import android.util.ArrayMap
 import com.sevtinge.hyperceiler.features.look.FontNames
@@ -12,7 +13,7 @@ import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import java.nio.channels.FileChannel
 
 /**
- * HYPERTWEAKS: the Google font (LOOK section 7), applied once per process at start.
+ * HYPERTWEAKS: the Google font (LOOK section 7), built on a worker thread at start and installed once per process on the main thread.
  *
  * Google Sans Flex ships uncompressed in the module APK and is mapped straight from it (no copy, no read on the main thread beyond
  * the page faults of the glyphs that are drawn). One family holds nine weights of the one variable file, with the system family as
@@ -24,79 +25,111 @@ internal object LookFont {
     private const val ASSET = "hypertweaks/look/fonts/GoogleSansFlex.ttf"
     private val WEIGHTS = intArrayOf(100, 200, 300, 400, 500, 600, 700, 800, 900)
 
-    /** Returns "applied" or the reason nothing was changed. */
-    fun apply(modulePath: String?): String {
-        if (modulePath == null) return "skipped:no-module"
+    private class Prepared(
+        val oldMap: Map<String, Typeface>,
+        val newMap: Map<String, Typeface>,
+        val replaced: Int,
+        val regular: Typeface,
+        val bold: Typeface,
+        val italic: Typeface,
+        val boldItalic: Typeface,
+        val mapField: java.lang.reflect.Field,
+        val defaultsField: java.lang.reflect.Field,
+        val setDefault: java.lang.reflect.Method,
+        val force: java.lang.reflect.Method,
+    )
+
+    /**
+     * Builds the typefaces on a worker thread and installs them on `main` when they are ready, so the font leaves the start path (the
+     * typefaces are only needed when text is first drawn). Reports "pending" now and "applied" or the reason from the main thread.
+     */
+    fun start(modulePath: String?, main: Handler) {
+        if (modulePath == null) {
+            HookStatus.look("font", "skipped:no-module")
+            return
+        }
+        HookStatus.look("font", "pending")
+        Thread({
+            val t0 = SystemClock.elapsedRealtimeNanos()
+            val prepared = try {
+                prepare(modulePath)
+            } catch (t: Throwable) {
+                HookStatus.look("font", "failed:" + t.javaClass.simpleName)
+                return@Thread
+            }
+            HookStatus.look("font_build_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000.0))
+            main.post { swap(prepared) }
+        }, "look-font").start()
+    }
+
+    private fun prepare(modulePath: String): Prepared {
+        val buffer = mapFont(modulePath)
+        val fonts = WEIGHTS.map { w ->
+            Font.Builder(buffer).setWeight(w).setSlant(FontStyle.FONT_SLANT_UPRIGHT).setFontVariationSettings("'wght' $w").build()
+        }
+        val family = FontFamily.Builder(fonts[0]).also { b -> fonts.drop(1).forEach { b.addFont(it) } }.build()
+        val base = Typeface.CustomFallbackBuilder(family).setSystemFallback("sans-serif")
+            .setStyle(FontStyle(400, FontStyle.FONT_SLANT_UPRIGHT)).build()
+        val byWeight = WEIGHTS.associateWith { Typeface.create(base, it, false) }
+        val mapField = Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
+        val defaultsField = Typeface::class.java.getDeclaredField("sDefaults").apply { isAccessible = true }
+        val setDefault = Typeface::class.java.getDeclaredMethod("setDefault", Typeface::class.java).apply { isAccessible = true }
+        val force = Typeface::class.java.getDeclaredMethod("nativeForceSetStaticFinalField", String::class.java, Typeface::class.java)
+            .apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val oldMap = mapField.get(null) as Map<String, Typeface>
+        val newMap = ArrayMap<String, Typeface>(oldMap.size)
+        var replaced = 0
+        for ((k, v) in oldMap) {
+            val w = FontNames.weightFor(k)
+            if (w != null) {
+                newMap[k] = byWeight.getValue(w)
+                replaced++
+            } else {
+                newMap[k] = v
+            }
+        }
+        return Prepared(oldMap, newMap, replaced, byWeight.getValue(400), byWeight.getValue(700),
+            Typeface.create(base, 400, true), Typeface.create(base, 700, true), mapField, defaultsField, setDefault, force)
+    }
+
+    /** Main thread: replaces the name map and the defaults in one step; any failure puts every old value back. */
+    private fun swap(p: Prepared) {
         val t0 = SystemClock.elapsedRealtimeNanos()
         var restore: (() -> Unit)? = null
-        return try {
-            val buffer = mapFont(modulePath)
-            val t1 = SystemClock.elapsedRealtimeNanos()
-            val fonts = WEIGHTS.map { w ->
-                Font.Builder(buffer).setWeight(w).setSlant(FontStyle.FONT_SLANT_UPRIGHT).setFontVariationSettings("'wght' $w").build()
+        try {
+            if (p.mapField.get(null) !== p.oldMap) {
+                HookStatus.look("font", "skipped:font-map-changed")
+                return
             }
-            val family = FontFamily.Builder(fonts[0]).also { b -> fonts.drop(1).forEach { b.addFont(it) } }.build()
-            val t2 = SystemClock.elapsedRealtimeNanos()
-            val base = Typeface.CustomFallbackBuilder(family).setSystemFallback("sans-serif")
-                .setStyle(FontStyle(400, FontStyle.FONT_SLANT_UPRIGHT)).build()
-            val t3 = SystemClock.elapsedRealtimeNanos()
-            val byWeight = WEIGHTS.associateWith { Typeface.create(base, it, false) }
-            val t4 = SystemClock.elapsedRealtimeNanos()
-
-            val mapField = Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
-            val defaultsField = Typeface::class.java.getDeclaredField("sDefaults").apply { isAccessible = true }
-            val setDefault = Typeface::class.java.getDeclaredMethod("setDefault", Typeface::class.java).apply { isAccessible = true }
-            val force = Typeface::class.java.getDeclaredMethod("nativeForceSetStaticFinalField", String::class.java, Typeface::class.java)
-                .apply { isAccessible = true }
-
-            @Suppress("UNCHECKED_CAST")
-            val oldMap = mapField.get(null) as Map<String, Typeface>
-            val oldDefaults = (defaultsField.get(null) as Array<Typeface?>).copyOf()
+            val oldDefaults = (p.defaultsField.get(null) as Array<Typeface?>).copyOf()
             val oldDefault = Typeface.DEFAULT
             val oldBold = Typeface.DEFAULT_BOLD
             val oldSans = Typeface.SANS_SERIF
             restore = {
-                runCatching { mapField.set(null, oldMap) }
-                runCatching { System.arraycopy(oldDefaults, 0, defaultsField.get(null) as Array<Typeface?>, 0, oldDefaults.size) }
-                runCatching { force.invoke(null, "DEFAULT", oldDefault) }
-                runCatching { force.invoke(null, "DEFAULT_BOLD", oldBold) }
-                runCatching { force.invoke(null, "SANS_SERIF", oldSans) }
-                runCatching { setDefault.invoke(null, oldDefault) }
+                runCatching { p.mapField.set(null, p.oldMap) }
+                runCatching { System.arraycopy(oldDefaults, 0, p.defaultsField.get(null) as Array<Typeface?>, 0, oldDefaults.size) }
+                runCatching { p.force.invoke(null, "DEFAULT", oldDefault) }
+                runCatching { p.force.invoke(null, "DEFAULT_BOLD", oldBold) }
+                runCatching { p.force.invoke(null, "SANS_SERIF", oldSans) }
+                runCatching { p.setDefault.invoke(null, oldDefault) }
             }
-
-            val newMap = ArrayMap<String, Typeface>(oldMap.size)
-            var replaced = 0
-            for ((k, v) in oldMap) {
-                val w = FontNames.weightFor(k)
-                if (w != null) {
-                    newMap[k] = byWeight.getValue(w)
-                    replaced++
-                } else {
-                    newMap[k] = v
-                }
-            }
-            val regular = byWeight.getValue(400)
-            val bold = byWeight.getValue(700)
-            mapField.set(null, newMap)
-            val defaults = defaultsField.get(null) as Array<Typeface?>
-            defaults[Typeface.NORMAL] = regular
-            defaults[Typeface.BOLD] = bold
-            defaults[Typeface.ITALIC] = Typeface.create(base, 400, true)
-            defaults[Typeface.BOLD_ITALIC] = Typeface.create(base, 700, true)
-            force.invoke(null, "DEFAULT", regular)
-            force.invoke(null, "DEFAULT_BOLD", bold)
-            force.invoke(null, "SANS_SERIF", regular)
-            setDefault.invoke(null, regular)
+            p.mapField.set(null, p.newMap)
+            val defaults = p.defaultsField.get(null) as Array<Typeface?>
+            defaults[Typeface.NORMAL] = p.regular
+            defaults[Typeface.BOLD] = p.bold
+            defaults[Typeface.ITALIC] = p.italic
+            defaults[Typeface.BOLD_ITALIC] = p.boldItalic
+            p.force.invoke(null, "DEFAULT", p.regular)
+            p.force.invoke(null, "DEFAULT_BOLD", p.bold)
+            p.force.invoke(null, "SANS_SERIF", p.regular)
+            p.setDefault.invoke(null, p.regular)
             restore = null
-            val t5 = SystemClock.elapsedRealtimeNanos()
-            // HYPERTWEAKS: where the font time goes (ms): map the file, nine fonts and the family, the fallback collection, nine weights, the swap.
-            HookStatus.look("font_phase_ms", "map %.2f fonts %.2f base %.2f weights %.2f swap %.2f".format(
-                (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, (t4 - t3) / 1e6, (t5 - t4) / 1e6))
-            HookStatus.look("font_names", replaced.toString())
-            "applied"
+            HookStatus.look("font_names", p.replaced.toString())
+            HookStatus.look("font", "applied")
         } catch (t: Throwable) {
             restore?.invoke()
-            "failed:" + t.javaClass.simpleName
+            HookStatus.look("font", "failed:" + t.javaClass.simpleName)
         } finally {
             HookStatus.look("font_init_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000.0))
         }
