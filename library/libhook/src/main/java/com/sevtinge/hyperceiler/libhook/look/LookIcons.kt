@@ -22,8 +22,7 @@ import java.lang.reflect.Method
  * HYPERTWEAKS: LOOK item 7, icons of the Settings main list (a T3 object swap).
  *
  * When the list binds a row (`MiuiSettings.HeaderAdapter.onBindViewHolder`, once per row on scroll, never per frame) the row's icon gets
- * our own drawable: a Material Symbols glyph on a 40 dp circle, both taken from the palette (primary container and its on-colour, light or
- * dark by the configuration), so the icons follow the colour the user picked. Only this list is touched: the swap is on the row, not on
+ * our own drawable: a Material Symbols glyph on a 40 dp circle, coloured like (Android 17's homepage circles: a hue per section, tone 90 light / 80 dark, glyph tone 30). Only this list is touched: the swap is on the row, not on
  * Xiaomi's drawable resources, so no other screen changes.
  *
  * All or nothing: before the first row is changed the whole list is checked, and if any row with an icon has no glyph the list stays
@@ -106,14 +105,16 @@ internal object LookIcons {
         val header = list[position] ?: return
         val glyph = glyphOf(a, header, res) ?: return
         val night = (res.configuration.uiMode and 0x30) == 0x20
-        val bg = res.getColor(if (night) android.R.color.system_primary_container_dark else android.R.color.system_primary_container_light, null)
-        val fg = res.getColor(if (night) android.R.color.system_on_primary_container_dark else android.R.color.system_on_primary_container_light, null)
+        val tones = TONES[HUE_OF_GLYPH[glyph]] ?: TONES.getValue("blue")
+        val bg = if (night) tones[1] else tones[0]
+        val fg = tones[2]
         val path = paths.getOrPut(glyph) { PathParser.createPathFromPathData(LookGlyphs.PATHS.getValue(glyph)) }
         if (bg != lastBg || fg != lastFg) {
             lastBg = bg
             lastFg = fg
             HookStatus.look("icons_bg", "#%06x".format(bg and 0xffffff))
             HookStatus.look("icons_fg", "#%06x".format(fg and 0xffffff))
+            HookStatus.look("icons_night", night.toString())
         }
         val grid = LookGlyphs.GRID[glyph] ?: GRID
         val px = Math.round(DP * res.displayMetrics.density)
@@ -129,6 +130,37 @@ internal object LookIcons {
             if (icon.drawable !== own) icon.setImageDrawable(own)
         }
     }
+
+    /**
+     * Android 17's homepage circles: one hue per section, the circle tone 90 (light) or 80 (dark), the glyph tone 30 in both (the reference finds no night override).
+     * The values are those tones of the hue (HCT) with ARGB opaque: light circle, dark circle, glyph.
+     */
+    private val TONES: Map<String, IntArray> = mapOf(
+        "blue" to intArrayOf(0xffd7e2ff.toInt(), 0xffacc7ff.toInt(), 0xff09458e.toInt()),
+        "blue_variant" to intArrayOf(0xffc8e6ff.toInt(), 0xff94cdf6.toInt(), 0xff004c6d.toInt()),
+        "pink" to intArrayOf(0xffffd8e8.toInt(), 0xffffafd6.toInt(), 0xff772957.toInt()),
+        "orange" to intArrayOf(0xffffdcc5.toInt(), 0xffffb783.toInt(), 0xff703700.toInt()),
+        "yellow" to intArrayOf(0xffffe17a.toInt(), 0xffe5c449.toInt(), 0xff554500.toInt()),
+        "green" to intArrayOf(0xffacf4a2.toInt(), 0xff91d888.toInt(), 0xff0b5314.toInt()),
+        "cyan" to intArrayOf(0xff9df0f9.toInt(), 0xff81d4dc.toInt(), 0xff004f55.toInt()),
+        "grey" to intArrayOf(0xffe1e2e9.toInt(), 0xffc5c6cd.toInt(), 0xff45474c.toInt()),
+        "red" to intArrayOf(0xffffdad6.toInt(), 0xffffb4ab.toInt(), 0xff87201b.toInt()),
+        "purple" to intArrayOf(0xfff0dbff.toInt(), 0xffdcb8ff.toInt(), 0xff5b3383.toInt()),
+    )
+
+    /** The hue of a row's section, by the glyph it gets (the homepage groups of the reference: network and connected devices blue-variant, device and apps blue, notifications and sound pink, display and wallpaper orange, battery green, system and about grey, security, location and accounts cyan). */
+    private val HUE_OF_GLYPH: Map<String, String> = mapOf(
+        "wifi" to "blue_variant", "wifi_tethering" to "blue_variant", "sim_card" to "blue_variant", "satellite_alt" to "blue_variant", "vpn_key" to "blue_variant",
+        "bluetooth" to "blue_variant", "link" to "blue_variant", "devices_other" to "blue_variant",
+        "notifications" to "pink", "volume_up" to "pink", "flash_on" to "pink",
+        "brightness_medium" to "orange", "wallpaper" to "orange", "palette" to "orange", "screen_lock_portrait" to "orange", "photo_camera" to "orange",
+        "battery_full" to "green", "mode_fan" to "green",
+        "settings" to "grey", "info" to "grey", "system_update" to "grey", "tune" to "grey", "bug_report" to "grey",
+        "security" to "cyan", "verified_user" to "cyan", "privacy_tip" to "cyan", "policy" to "cyan", "location_on" to "cyan", "account_circle" to "cyan",
+        "google_g" to "cyan", "cloud" to "cyan", "family_restroom" to "cyan", "digital_wellbeing" to "cyan",
+        "emergency" to "red",
+        "accessibility_new" to "purple", "auto_awesome" to "purple", "smart_toy" to "purple", "mic" to "purple",
+    )
 
     /** The glyph for a row, or null for a row that is not ours to change (account avatar, no icon). A row with an icon and no glyph throws. */
     private fun glyphOf(a: Access, header: Any, res: Resources): String? {
