@@ -17,7 +17,9 @@ public final class HookRegistrar {
         /** After a layout is inflated, only in a process whose patch table is not empty (T2). */
         LAYOUT_INFLATED,
         /** The typeface lookup, only when the name map alone does not work (section 7). */
-        TYPEFACE_LOOKUP
+        TYPEFACE_LOOKUP,
+        /** After the Settings main list binds a row (MiuiSettings$HeaderAdapter.onBindViewHolder), item 7: once per row on scroll, never per frame. */
+        HEADER_BIND
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

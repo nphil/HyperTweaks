@@ -8,6 +8,14 @@
 - License: SIL Open Font License 1.1, text in `app/src/main/assets/fonts/GoogleSansFlex-OFL.txt`
 - Changes: none (the file is used unmodified).
 
+## Material Symbols (the icons of the Settings list, Google look item 7)
+
+`library/libhook/src/main/java/com/sevtinge/hyperceiler/libhook/look/LookGlyphs.kt` holds glyph outlines from <https://github.com/google/material-design-icons> (Material Symbols, Rounded, filled).
+
+- Copyright Google LLC
+- License: Apache License 2.0, <https://www.apache.org/licenses/LICENSE-2.0>
+- Changes: none to the outlines (drawn on a circle at run time). The Google "G" glyph in that file is our own drawing.
+
 ## MiuiBackGestureHook status-bar follow
 
 The status-bar-follow implementation under:

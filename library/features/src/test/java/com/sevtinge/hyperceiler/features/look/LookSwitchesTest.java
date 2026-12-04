@@ -50,4 +50,16 @@ public class LookSwitchesTest {
         assertTrue(LookSwitches.targets("com.android.phone").isEmpty());
         assertTrue(!LookSwitches.hasSurface("com.android.phone"));
     }
+
+    @Test
+    public void anItemRunsOnlyWhereTheLookIsOnAndItsOwnSwitchIsOn() {
+        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_ICONS);
+        assertEquals(Set.of("icons"), LookSwitches.activeItems(SETTINGS, all::contains));
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_ICONS}) {
+            Set<String> s = new HashSet<>(all);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SETTINGS, s::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.activeItems(SYSTEMUI, all::contains).isEmpty());
+    }
 }

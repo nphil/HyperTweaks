@@ -89,8 +89,11 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_layer_colors")) on += LookSwitches.LAYER_COLORS
             if (PrefsBridge.getBoolean("look_layer_shapes")) on += LookSwitches.LAYER_SHAPES
             if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
+            if (PrefsBridge.getBoolean("look_item_icons")) on += LookSwitches.ITEM_ICONS
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
+            items = LookSwitches.activeItems(pkg) { it in on }
+            hostLoader = classLoader
             if (layers.isEmpty()) {
                 HookStatus.look("state", "off")
                 return
@@ -206,6 +209,25 @@ object LookEngine {
 
     private var tGate = 0L
 
+    /** T3 items switched on for this process; they start with the first good attach and only then (LOOK section 9). */
+    private var items: Set<String> = emptySet()
+    private var hostLoader: ClassLoader? = null
+
+    /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
+    private fun startItems() {
+        val cl = hostLoader ?: return
+        if ("icons" in items) {
+            val ts = SystemClock.elapsedRealtimeNanos()
+            try {
+                if (!LookIcons.install(cl)) HookStatus.look("icons", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "icons install failed", t)
+                HookStatus.look("icons", "failed:" + t.javaClass.simpleName)
+            }
+            HookStatus.look("icons_install_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - ts) / 1_000_000.0))
+        }
+    }
+
     private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
 
     private val apkAssetsMethod by lazy { android.content.res.AssetManager::class.java.getMethod("getApkAssets") }
@@ -263,6 +285,7 @@ object LookEngine {
                 HookStatus.look("font_scale", r.configuration.fontScale.toString())
                 // The font follows the resources (S1 canaries passed) and never takes them down with it.
                 if (a.font) LookFont.start(HookStatus.moduleApk(), main)
+                startItems()
             }
             for (b in a.bundles) {
                 if (b.prepared.apks[0].path !in paths) continue

@@ -992,6 +992,22 @@
    ],
    "status": "untested",
    "note": "Text sizes."
+  },
+  {
+   "id": "look_item_icons",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_item_icons"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Palette-coloured icons on the Settings main list."
   }
  ]
 }
