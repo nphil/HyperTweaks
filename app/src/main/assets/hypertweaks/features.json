@@ -1008,6 +1008,22 @@
    ],
    "status": "untested",
    "note": "Palette-coloured icons on the Settings main list."
+  },
+  {
+   "id": "look_item_dialogbuttons",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_item_dialogbuttons"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Dialog buttons in Settings as right-aligned text buttons."
   }
  ]
 }

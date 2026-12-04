@@ -19,7 +19,9 @@ public final class HookRegistrar {
         /** The typeface lookup, only when the name map alone does not work (section 7). */
         TYPEFACE_LOOKUP,
         /** After the Settings main list binds a row (MiuiSettings$HeaderAdapter.onBindViewHolder), item 7: once per row on scroll, never per frame. */
-        HEADER_BIND
+        HEADER_BIND,
+        /** After the miuix dialog button bar is measured (DialogButtonPanel.handleButtonLayout), item 2: when the bar is laid out, never per frame. */
+        DIALOG_BUTTONS
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

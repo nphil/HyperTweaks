@@ -61,5 +61,8 @@ public class LookSwitchesTest {
             assertTrue(missing, LookSwitches.activeItems(SETTINGS, s::contains).isEmpty());
         }
         assertTrue(LookSwitches.activeItems(SYSTEMUI, all::contains).isEmpty());
+        Set<String> both = new HashSet<>(all);
+        both.add(LookSwitches.ITEM_DIALOG_BUTTONS);
+        assertEquals(Set.of("icons", "dialogbuttons"), LookSwitches.activeItems(SETTINGS, both::contains));
     }
 }

@@ -19,6 +19,7 @@ public final class LookSwitches {
     public static final String LAYER_TYPE = "look_layer_type";
     /** T3 items (LOOK section 9): one switch each; an item runs only where the look itself is applied. */
     public static final String ITEM_ICONS = "look_item_icons";
+    public static final String ITEM_DIALOG_BUTTONS = "look_item_dialogbuttons";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
 
@@ -27,7 +28,7 @@ public final class LookSwitches {
 
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
-        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS);
+        SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS);
 
     /**
      * One style table: its name (the file and the record key), the package whose APK files it fingerprints, and whether the hooked
@@ -110,7 +111,7 @@ public final class LookSwitches {
 
     /**
      * The T3 items to run in a package: only where the look has a surface and a layer switched on (an item never runs on a surface that is
-     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons).
+     * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -119,6 +120,9 @@ public final class LookSwitches {
         Set<String> items = new LinkedHashSet<>();
         if (SETTINGS.equals(pkg) && on.test(ITEM_ICONS)) {
             items.add("icons");
+        }
+        if (SETTINGS.equals(pkg) && on.test(ITEM_DIALOG_BUTTONS)) {
+            items.add("dialogbuttons");
         }
         return items;
     }

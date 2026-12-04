@@ -90,6 +90,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_layer_shapes")) on += LookSwitches.LAYER_SHAPES
             if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
             if (PrefsBridge.getBoolean("look_item_icons")) on += LookSwitches.ITEM_ICONS
+            if (PrefsBridge.getBoolean("look_item_dialogbuttons")) on += LookSwitches.ITEM_DIALOG_BUTTONS
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -225,6 +226,14 @@ object LookEngine {
                 HookStatus.look("icons", "failed:" + t.javaClass.simpleName)
             }
             HookStatus.look("icons_install_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - ts) / 1_000_000.0))
+        }
+        if ("dialogbuttons" in items) {
+            try {
+                if (!LookDialogButtons.install(cl)) HookStatus.look("dialogbuttons", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "dialog buttons install failed", t)
+                HookStatus.look("dialogbuttons", "failed:" + t.javaClass.simpleName)
+            }
         }
     }
 

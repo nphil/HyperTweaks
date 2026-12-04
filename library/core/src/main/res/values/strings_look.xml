@@ -18,4 +18,6 @@
     <string name="look_google_type_desc">Slightly larger text sizes.</string>
     <string name="look_google_icons_title">Palette icons in the Settings list</string>
     <string name="look_google_icons_desc">The icons of the main Settings list become simple glyphs on a circle in your palette colour. Needs the Settings look on.</string>
+    <string name="look_google_dialogbuttons_title">Text buttons in Settings dialogs</string>
+    <string name="look_google_dialogbuttons_desc">Dialog buttons become plain text buttons on the right. Needs the Settings look on.</string>
 </resources>
