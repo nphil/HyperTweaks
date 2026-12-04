@@ -121,6 +121,11 @@ internal object LookRows {
     /** The stock background with the mask on top. Padding, states and callbacks stay the stock ones (a layer drawable forwards them). */
     private class Rows(val under: Drawable?) : LayerDrawable(arrayOf(under ?: ColorDrawable(0), Mask())) {
         val mask: Mask = getDrawable(1) as Mask
+
+        init {
+            // Stack mode: every layer keeps the full bounds (the default nests, insetting the mask by the stock padding a second time).
+            paddingMode = PADDING_MODE_STACK
+        }
     }
 
     private class Mask : Drawable() {
