@@ -72,7 +72,16 @@ object LookEngine {
         val t0 = SystemClock.elapsedRealtimeNanos()
         try {
             val on = HashSet<String>()
-            for (k in LookSwitches.ALL_KEYS) if (PrefsBridge.getBoolean(k)) on += k
+            // Literal keys: the hook-key index is built from these calls.
+            if (PrefsBridge.getBoolean("look_master")) on += LookSwitches.MASTER
+            if (PrefsBridge.getBoolean("look_surface_settings")) on += LookSwitches.SURFACE_SETTINGS
+            if (PrefsBridge.getBoolean("look_surface_dialogs")) on += LookSwitches.SURFACE_DIALOGS
+            if (PrefsBridge.getBoolean("look_surface_shade")) on += LookSwitches.SURFACE_SHADE
+            if (PrefsBridge.getBoolean("look_surface_cc")) on += LookSwitches.SURFACE_CC
+            if (PrefsBridge.getBoolean("look_surface_volume")) on += LookSwitches.SURFACE_VOLUME
+            if (PrefsBridge.getBoolean("look_layer_colors")) on += LookSwitches.LAYER_COLORS
+            if (PrefsBridge.getBoolean("look_layer_shapes")) on += LookSwitches.LAYER_SHAPES
+            if (PrefsBridge.getBoolean("look_layer_type")) on += LookSwitches.LAYER_TYPE
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             if (layers.isEmpty()) {
