@@ -281,7 +281,8 @@ class CrashMonitor(lpparam: PackageTarget) {
                     }
 
                     // HYPERTWEAKS: the Google look's crash guard (S2b) counts crashes of themed apps.
-                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(pkgName, timeMillis)
+                    val pid = runCatching { com.sevtinge.hyperceiler.libhook.base.BaseHook.getObjectField(proc, "mPid") as? Int }.getOrNull() ?: 0
+                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(pkgName, pid, timeMillis)
 
                     handleCrashLogic(mContext, pkgName, timeMillis, crashInfo, longMsg, stackTrace)
                 }
@@ -290,24 +291,31 @@ class CrashMonitor(lpparam: PackageTarget) {
 
     /**
      * HYPERTWEAKS: ANRs and native crashes of themed apps never reach handleAppCrashInActivityController. They are all written to the
-     * drop box (tags data_app_anr, data_app_native_crash, system_app_anr, system_app_native_crash, SYSTEM_TOMBSTONE), so the look's crash guard listens there; reports of one
-     * incident that arrive twice are counted once by CrashWatch.
+     * drop box (tags data_app_anr, data_app_native_crash, system_app_anr, system_app_native_crash, SYSTEM_TOMBSTONE), so the look's crash guard listens there.
+     * Every entry goes through DropBoxManagerService.addEntry(tag, EntrySource, flags) on this build (addData, addFile and the stream overload all end there).
+     * The hook runs after the entry is stored and only queues a read-back on a worker thread, so the service's input stays untouched. Whether the hook
+     * installed is written to the status file (look.crash_watch_dropbox). Reports of one incident that arrive twice are counted once by CrashWatch.
      */
     private fun hookDropBox(classLoader: ClassLoader) {
         val cls = com.sevtinge.hyperceiler.libhook.base.BaseHook.findClassIfExists("com.android.server.DropBoxManagerService", classLoader)
-            ?: return
-        cls.declaredMethods.filter { it.name == "add" && it.parameterTypes.size == 1 && it.parameterTypes[0].name == "android.os.DropBoxManager\$Entry" }
-            .forEach { m ->
-                m.createHook {
-                    after { param ->
-                        val entry = param.args[0] as? android.os.DropBoxManager.Entry ?: return@after
-                        val tag = entry.tag
-                        if (tag != "data_app_anr" && tag != "data_app_native_crash" && tag != "system_app_anr" && tag != "system_app_native_crash" &&
-                            tag != "SYSTEM_TOMBSTONE") return@after
-                        com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onDropBox(tag, entry.getText(4096))
-                    }
+        val methods = cls?.declaredMethods?.filter {
+            it.name == "addEntry" && it.parameterTypes.size == 3 && it.parameterTypes[0] == String::class.java &&
+                it.parameterTypes[1].name == "com.android.server.DropBoxManagerInternal\$EntrySource" && it.parameterTypes[2] == Int::class.javaPrimitiveType
+        }.orEmpty()
+        if (methods.isEmpty()) {
+            XposedLog.e(TAG, "DropBoxManagerService.addEntry(String, EntrySource, int) not found: crash watch hears no ANRs or native crashes")
+            com.sevtinge.hyperceiler.libhook.base.HookStatus.look("crash_watch_dropbox", "missing: addEntry(String,EntrySource,int)")
+            return
+        }
+        com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.hookInstalled()
+        methods.forEach { m ->
+            m.createHook {
+                after { param ->
+                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onDropBoxAdded(param.args[0] as? String, param.thisObject)
                 }
             }
+        }
+        com.sevtinge.hyperceiler.libhook.base.HookStatus.look("crash_watch_dropbox", "installed: addEntry")
     }
 
     /**

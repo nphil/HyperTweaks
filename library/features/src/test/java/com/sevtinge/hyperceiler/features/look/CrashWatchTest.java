@@ -2,6 +2,7 @@ package com.sevtinge.hyperceiler.features.look;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -17,48 +18,93 @@ public class CrashWatchTest {
     public TemporaryFolder tmp = new TemporaryFolder();
 
     @Test
-    public void twoReportsWithinTenMinutesTrip() {
+    public void twoIncidentsWithinTenMinutesTrip() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
-        assertFalse(w.onReport(SETTINGS, 1_000, true));
-        assertTrue(w.onReport(SETTINGS, 1_000 + 9 * 60_000, true));
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        assertTrue(w.onReport(SETTINGS, "native:2", 1_000 + 9 * 60_000, true));
     }
 
     @Test
-    public void reportsFurtherApartDoNotTrip() {
+    public void incidentsFurtherApartDoNotTrip() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
-        assertFalse(w.onReport(SETTINGS, 1_000, true));
-        assertFalse(w.onReport(SETTINGS, 1_000 + CrashWatch.WINDOW_MS + 1, true));
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        assertFalse(w.onReport(SETTINGS, "native:2", 1_000 + CrashWatch.WINDOW_MS + 1, true));
     }
 
     @Test
     public void nothingTripsWhileTheLookIsOffForThatPackage() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
-        assertFalse(w.onReport(SETTINGS, 1_000, false));
-        assertFalse(w.onReport(SETTINGS, 2_000, false));
-        assertFalse(w.onReport(SETTINGS, 3_000, true));
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, false));
+        assertFalse(w.onReport(SETTINGS, "native:2", 2_000, false));
+        assertFalse(w.onReport(SETTINGS, "native:3", 3_000, true));
     }
 
     @Test
-    public void oneIncidentReportedTwiceCountsOnce() {
+    public void oneIncidentReportedTwiceCountsOnceHoweverFarApart() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
-        assertFalse(w.onReport(SETTINGS, 1_000, true));
-        assertFalse(w.onReport(SETTINGS, 1_000 + CrashWatch.DEDUP_MS - 1, true));
-        assertTrue(w.onReport(SETTINGS, 1_000 + CrashWatch.DEDUP_MS, true));
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        // the tombstone of the same crash, filed minutes later
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000 + 9 * 60_000, true));
+        assertTrue(w.onReport(SETTINGS, "native:2", 1_000 + 9 * 60_000 + 1, true));
+    }
+
+    @Test
+    public void twoDistinctCrashesSecondsApartCountTwice() {
+        CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        assertTrue(w.onReport(SETTINGS, "native:2", 2_000, true));
+    }
+
+    @Test
+    public void aLateDuplicateOfTheIncidentThatTrippedDoesNotCountAgain() {
+        Path dir = tmp.getRoot().toPath();
+        CrashWatch w = new CrashWatch(dir);
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        assertTrue(w.onReport(SETTINGS, "native:2", 2_000, true));
+        assertFalse(new CrashWatch(dir).onReport(SETTINGS, "native:2", 3_000, true));
+        assertFalse(new CrashWatch(dir).onReport(SETTINGS, "native:1", 4_000, true));
+    }
+
+    @Test
+    public void reportsWithoutAnIncidentAlwaysCount() {
+        CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
+        assertFalse(w.onReport(SETTINGS, null, 1_000, true));
+        assertTrue(w.onReport(SETTINGS, null, 1_000, true));
     }
 
     @Test
     public void packagesAreCountedSeparately() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
-        assertFalse(w.onReport(SETTINGS, 1_000, true));
-        assertFalse(w.onReport("com.android.systemui", 2_000, true));
-        assertTrue(w.onReport(SETTINGS, 10_000, true));
+        assertFalse(w.onReport(SETTINGS, "native:1", 1_000, true));
+        assertFalse(w.onReport("com.android.systemui", "native:2", 2_000, true));
+        assertTrue(w.onReport(SETTINGS, "native:3", 10_000, true));
     }
 
     @Test
     public void reportsSurviveARestartOfTheWatcher() {
         Path dir = tmp.getRoot().toPath();
-        assertFalse(new CrashWatch(dir).onReport(SETTINGS, 1_000, true));
-        assertTrue(new CrashWatch(dir).onReport(SETTINGS, 10_000, true));
+        assertFalse(new CrashWatch(dir).onReport(SETTINGS, "native:1", 1_000, true));
+        assertTrue(new CrashWatch(dir).onReport(SETTINGS, "native:2", 10_000, true));
+    }
+
+    @Test
+    public void aNativeCrashAndItsTombstoneNameTheSameIncident() {
+        String report = CrashWatch.incidentOfReport("system_app_native_crash",
+            "Process: com.android.settings\nPID: 8960\nFlags: 0x1\nTimestamp: 2026-12-04 15:29:12.411-0500\n");
+        String tombstone = CrashWatch.incidentOfReport("SYSTEM_TOMBSTONE",
+            "Timestamp: 2026-12-04 15:29:10.039-0500\nProcess uptime: 38s\nCmdline: com.android.settings\npid: 8960, tid: 8960, name: x  >>> com.android.settings <<<\n");
+        assertEquals("native:8960", report);
+        assertEquals(report, tombstone);
+        assertNotEquals(report, CrashWatch.incidentOfReport("SYSTEM_TOMBSTONE", "pid: 8961, tid: 1, name: x  >>> a <<<\n"));
+    }
+
+    @Test
+    public void anAnrIsNamedByProcessAndTime() {
+        assertEquals("anr:77:2026-12-04T15:29:12.4-0500",
+            CrashWatch.incidentOfReport("data_app_anr", "Process: p\nPID: 77\nTimestamp: 2026-12-04 15:29:12.4-0500\n"));
+        assertEquals("anr:77", CrashWatch.incidentOfReport("data_app_anr", "Process: p\nPID: 77\n"));
+        assertNull(CrashWatch.incidentOfReport("data_app_anr", "Process: p\n"));
+        assertNull(CrashWatch.incidentOfReport("data_app_crash", "PID: 5\n"));
     }
 
     @Test

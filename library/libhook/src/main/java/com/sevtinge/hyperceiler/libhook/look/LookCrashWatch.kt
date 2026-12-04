@@ -5,12 +5,24 @@ import com.sevtinge.hyperceiler.common.utils.PrefsBridge
 import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
+import android.content.Context
+import android.os.DropBoxManager
+import com.sevtinge.hyperceiler.libhook.base.BaseHook
 import java.io.File
+import java.util.concurrent.Executors
 
 /** HYPERTWEAKS: crash guard S2 line (b), fed from CrashMonitor's AppErrors hook inside system_server. Never throws. */
 object LookCrashWatch {
     private const val TAG = "HyperTweaks.LookCrashWatch"
+    private val WATCHED_TAGS = setOf("data_app_anr", "data_app_native_crash", "system_app_anr", "system_app_native_crash", "SYSTEM_TOMBSTONE")
     private val watch by lazy { CrashWatch(File("/data/system/hypertweaks").toPath()) }
+    private val worker by lazy {
+        Executors.newSingleThreadExecutor { r -> Thread(r, "HyperTweaks-LookCrashWatch").apply { isDaemon = true } }
+    }
+
+    /** Per drop box tag, the time of the newest entry already read. Touched by the worker thread only. */
+    private val cursor = HashMap<String, Long>()
+    @Volatile private var since = Long.MAX_VALUE
 
     private fun lookActive(pkg: String): Boolean {
         val on = HashSet<String>()
@@ -20,24 +32,60 @@ object LookCrashWatch {
         return LookSwitches.activeLayers(pkg) { it in on }.isNotEmpty()
     }
 
-    /** An ANR or native crash reported through the drop box (tag and text of the entry). */
+    /** The drop box hook is in place: only entries added from now on are read. */
     @JvmStatic
-    fun onDropBox(tag: String?, text: String?) {
+    fun hookInstalled() {
+        since = System.currentTimeMillis()
+    }
+
+    /**
+     * A drop box entry was just stored by {@code DropBoxManagerService.addEntry}. Called on the service's own thread, so this
+     * only queues work: the entry is read back from the drop box on a worker thread and the service's input is never touched.
+     */
+    @JvmStatic
+    fun onDropBoxAdded(tag: String?, service: Any?) {
+        if (tag == null || tag !in WATCHED_TAGS || service == null) return
         try {
-            val pkg = CrashWatch.packageOfReport(tag, text) ?: return
-            onCrash(pkg, System.currentTimeMillis())
+            worker.execute { drain(tag, service) }
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "drop box report not queued", t)
+        }
+    }
+
+    private fun drain(tag: String, service: Any) {
+        try {
+            val context = BaseHook.getObjectField(service, "mContext") as Context
+            val box = context.getSystemService(DropBoxManager::class.java) ?: return
+            var after = cursor[tag] ?: since
+            while (true) {
+                val entry = box.getNextEntry(tag, after) ?: break
+                try {
+                    after = entry.timeMillis
+                    val text = entry.getText(4096)
+                    val pkg = CrashWatch.packageOfReport(tag, text) ?: continue
+                    onReport(pkg, CrashWatch.incidentOfReport(tag, text), entry.timeMillis)
+                } finally {
+                    entry.close()
+                }
+            }
+            cursor[tag] = after
         } catch (t: Throwable) {
             XposedLog.e(TAG, "drop box report failed", t)
         }
     }
 
+    /** A crash seen by AppErrors; the process instance (pid) names the incident. */
     @JvmStatic
-    fun onCrash(pkg: String, timeMillis: Long) {
+    fun onCrash(pkg: String, pid: Int, timeMillis: Long) {
+        onReport(pkg, if (pid > 0) "java:$pid" else null, timeMillis)
+    }
+
+    private fun onReport(pkg: String, incident: String?, timeMillis: Long) {
         try {
             if (!LookSwitches.hasSurface(pkg)) return
             // Nothing happens unless a look layer is active for this app: no file, no property, no log line.
             if (!lookActive(pkg)) return
-            if (watch.onReport(pkg, timeMillis, true)) {
+            if (watch.onReport(pkg, incident, timeMillis, true)) {
                 val now = PropUtils.getProp(CrashWatch.TRIP_PROPERTY, "")
                 PropUtils.setProp(CrashWatch.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
                 XposedLog.e(TAG, "look tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")

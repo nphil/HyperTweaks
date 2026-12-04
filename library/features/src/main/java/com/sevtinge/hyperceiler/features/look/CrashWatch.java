@@ -11,20 +11,28 @@ import java.util.Set;
 
 /**
  * Crash guard S2, line (b), in the module's {@code system_server} side. It sees every crash and "not responding"
- * report of a process, including native crashes that the process itself cannot report. Two reports of the same
+ * report of a process, including native crashes that the process itself cannot report. Two incidents of the same
  * themed package within {@link #WINDOW_MS} while the look is on for it trip that package: it is added to the
  * trip list, which the module publishes in a system property that the themed process reads at its next start.
  * Times are persisted so that a restart of {@code system_server} does not forget them.
+ *
+ * <p>One incident often arrives more than once (a native crash is filed under its own drop box tag and again as a tombstone,
+ * the second one seconds to minutes later). Reports are therefore matched by incident, not by arrival time: a process instance
+ * (its pid) dies once, so {@code native:<pid>} names the crash whichever entry reports it. A report without an incident always
+ * counts.
  */
 public final class CrashWatch {
     public static final long WINDOW_MS = 10 * 60 * 1000;
     public static final int TRIP_COUNT = 2;
-    /** One incident is often reported twice (crash handler and drop box); reports this close together count once. */
-    public static final long DEDUP_MS = 5_000;
     public static final String FILE = "look-crashes";
     /** System property carrying the tripped packages, comma separated. */
     public static final String TRIP_PROPERTY = "persist.service.hypertweaks.look.tripped";
 
+    private static final String COUNTED = "c";
+    private static final String TRIPPED = "t";
+    private static final String NONE = "-";
+
+    /** Lines of "package time incident state": state is counted, or tripped (kept so that a late duplicate of the incident that tripped does not count again). */
     private final Path file;
     private final List<String[]> reports = new ArrayList<>();
 
@@ -33,7 +41,7 @@ public final class CrashWatch {
         try {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String[] p = line.split(" ");
-                if (p.length == 2) {
+                if (p.length == 4) {
                     Long.parseLong(p[1]);
                     reports.add(p);
                 }
@@ -46,32 +54,40 @@ public final class CrashWatch {
     /**
      * One crash or not-responding report. Returns true when this report trips the package.
      *
+     * @param incident what the report is about (see {@link #incidentOfReport}), or null when unknown
      * @param lookOn whether the look is switched on for this package right now
      */
-    public synchronized boolean onReport(String pkg, long nowMs, boolean lookOn) {
+    public synchronized boolean onReport(String pkg, String incident, long nowMs, boolean lookOn) {
         reports.removeIf(r -> nowMs - Long.parseLong(r[1]) > WINDOW_MS);
         if (!lookOn) {
             persist();
             return false;
         }
-        for (String[] r : reports) {
-            if (r[0].equals(pkg) && Math.abs(nowMs - Long.parseLong(r[1])) < DEDUP_MS) {
-                return false;
+        String id = incident == null || incident.isEmpty() ? NONE : incident;
+        if (!NONE.equals(id)) {
+            for (String[] r : reports) {
+                if (r[0].equals(pkg) && r[2].equals(id)) {
+                    return false;
+                }
             }
         }
-        reports.add(new String[]{pkg, Long.toString(nowMs)});
+        reports.add(new String[]{pkg, Long.toString(nowMs), id, COUNTED});
         int n = 0;
         for (String[] r : reports) {
-            if (r[0].equals(pkg)) {
+            if (r[0].equals(pkg) && COUNTED.equals(r[3])) {
                 n++;
             }
         }
-        persist();
         if (n >= TRIP_COUNT) {
-            reports.removeIf(r -> r[0].equals(pkg));
+            for (String[] r : reports) {
+                if (r[0].equals(pkg)) {
+                    r[3] = TRIPPED;
+                }
+            }
             persist();
             return true;
         }
+        persist();
         return false;
     }
 
@@ -80,7 +96,7 @@ public final class CrashWatch {
             Files.createDirectories(file.getParent());
             StringBuilder sb = new StringBuilder();
             for (String[] r : reports) {
-                sb.append(r[0]).append(' ').append(r[1]).append('\n');
+                sb.append(r[0]).append(' ').append(r[1]).append(' ').append(r[2]).append(' ').append(r[3]).append('\n');
             }
             Files.writeString(file, sb.toString(), StandardCharsets.UTF_8);
         } catch (IOException ignored) {
@@ -142,5 +158,48 @@ public final class CrashWatch {
         String name = m.group(1);
         int colon = name.indexOf(':');
         return colon > 0 ? name.substring(0, colon) : name;
+    }
+
+    private static final java.util.regex.Pattern PID_HEADER = java.util.regex.Pattern.compile("(?m)^PID: (\\d+)");
+    private static final java.util.regex.Pattern PID_TOMBSTONE = java.util.regex.Pattern.compile("(?m)^pid: (\\d+),");
+    private static final java.util.regex.Pattern TIMESTAMP = java.util.regex.Pattern.compile("(?m)^Timestamp: (\\S+) (\\S+)");
+
+    /**
+     * The incident a drop box entry reports, to count it once whichever entries carry it: {@code native:<pid>} for a native crash
+     * (its own tag and the tombstone both name the dead process instance), {@code anr:<pid>:<timestamp>} for an ANR (without a
+     * timestamp line: one per process). Null when the entry does not say which process.
+     */
+    public static String incidentOfReport(String tag, String text) {
+        if (tag == null || text == null) {
+            return null;
+        }
+        boolean anr;
+        java.util.regex.Matcher m;
+        switch (tag) {
+            case "data_app_anr", "system_app_anr" -> {
+                anr = true;
+                m = PID_HEADER.matcher(text);
+            }
+            case "data_app_native_crash", "system_app_native_crash" -> {
+                anr = false;
+                m = PID_HEADER.matcher(text);
+            }
+            case "SYSTEM_TOMBSTONE" -> {
+                anr = false;
+                m = PID_TOMBSTONE.matcher(text);
+            }
+            default -> {
+                return null;
+            }
+        }
+        if (!m.find()) {
+            return null;
+        }
+        String pid = m.group(1);
+        if (!anr) {
+            return "native:" + pid;
+        }
+        java.util.regex.Matcher t = TIMESTAMP.matcher(text);
+        return t.find() ? "anr:" + pid + ":" + t.group(1) + "T" + t.group(2) : "anr:" + pid;
     }
 }
