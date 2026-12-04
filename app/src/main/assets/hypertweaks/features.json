@@ -1006,7 +1006,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Palette-coloured icons on the Settings main list."
   },
   {
@@ -1022,7 +1022,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Dialog buttons in Settings as right-aligned text buttons."
   }
  ]
