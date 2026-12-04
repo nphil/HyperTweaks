@@ -39,6 +39,7 @@ internal object LookIcons {
     private const val TAG_DRAWABLE = 0x4854_0001
 
     private class Access(
+        val itemView: Field,
         val getItem: Method,
         val headersField: Field,
         val icon: Field,
@@ -66,6 +67,7 @@ internal object LookIcons {
         val getItem = adapter.getDeclaredMethod("getItem", Int::class.javaPrimitiveType).apply { isAccessible = true }
         val header = getItem.returnType
         access = Access(
+            holder.getField("itemView"),
             getItem,
             adapter.getDeclaredField("mHeaders").apply { isAccessible = true },
             holder.getDeclaredField("icon").apply { isAccessible = true },
@@ -90,6 +92,7 @@ internal object LookIcons {
         }
         HookStatus.look("icons", "waiting")
         HookStatus.look("search", "waiting")
+        HookStatus.look("rowstate", "waiting")
         return true
     }
 
@@ -100,6 +103,7 @@ internal object LookIcons {
         if (icon.visibility != ImageView.VISIBLE) return
         val res = icon.resources
         LookSearch.style(icon)
+        (a.itemView.get(holder) as? android.view.View)?.let { LookRowState.apply(it) }
         val list = a.headersField.get(adapter) as? List<*> ?: return
         if (!listIsMapped(a, adapter, list, position, res)) return
         // The adapter's own list: `getItem` is a reflection call with boxed arguments, which would allocate on every bind.

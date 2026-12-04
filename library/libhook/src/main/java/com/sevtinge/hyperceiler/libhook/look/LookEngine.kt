@@ -403,7 +403,7 @@ object LookEngine {
     }
 
     private val ITEM_KEYS = mapOf(
-        "icons" to listOf("icons", "pages", "search"),
+        "icons" to listOf("icons", "pages", "search", "rowstate"),
         "dialogbuttons" to listOf("dialogbuttons"),
         "rows" to listOf("rows", "rows_backdrop"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
