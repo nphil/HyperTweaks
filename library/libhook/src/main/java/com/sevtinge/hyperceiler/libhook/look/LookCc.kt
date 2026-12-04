@@ -40,6 +40,7 @@ internal object LookCc {
 
     /** The plugin's own 24 dp card corner: its dp is not the system's (Xiaomi lays the Control Center out at 0.93 of it), so the tile corner is read from it. */
     private var cornerId = 0
+    private var pluginRes: android.content.res.Resources? = null
 
     fun install(host: ClassLoader, shapesOn: Boolean): Boolean {
         shapes = shapesOn
@@ -72,6 +73,7 @@ internal object LookCc {
             HookStatus.look("cc", "skipped:plugin-table")
             return
         }
+        pluginRes = ctx.resources
         cornerId = ctx.resources.getIdentifier("control_center_universal_corner_radius", "dimen", ctx.packageName)
         if (cornerId != 0) HookStatus.look("cc_density", (ctx.resources.getDimensionPixelSize(cornerId) / ACTIVE_CORNER_DP).toString())
         val utils = try {
@@ -116,8 +118,8 @@ internal object LookCc {
                     try {
                         val view = param.thisObject as? View
                         val bg = param.result as? GradientDrawable
-                        if (view != null && bg != null && !card.getBoolean(view)) {
-                            (bg.mutate() as GradientDrawable).cornerRadius = view.resources.getDimensionPixelSize(cornerId).toFloat()
+                        if (view != null && bg != null && pluginRes != null && !card.getBoolean(view)) {
+                            (bg.mutate() as GradientDrawable).cornerRadius = pluginRes!!.getDimensionPixelSize(cornerId).toFloat()
                         }
                     } catch (t: Throwable) {
                         off = true
