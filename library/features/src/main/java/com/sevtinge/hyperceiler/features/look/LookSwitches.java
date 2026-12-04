@@ -35,11 +35,11 @@ public final class LookSwitches {
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_CC);
 
     /**
-     * One style table: its name (the file and the record key), the package whose APK files it fingerprints, and whether the hooked
-     * process asks the package manager about that package at start (a binder call that can take a second while the system is busy;
-     * a system app without splits is identified by the size and time of the file the process loads, which is always compared).
+     * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
+     * asks the package manager about the package (a binder call that took 1 to 3 s while the system was busy, 1.4 ms when it was not):
+     * the file size and time of the loaded APK are compared with the verified record instead.
      */
-    public record Target(String table, String apkPackage, boolean askPackageManager) {
+    public record Target(String table, String apkPackage) {
     }
 
     private LookSwitches() {
@@ -68,10 +68,10 @@ public final class LookSwitches {
      */
     public static List<Target> targets(String pkg) {
         if (SETTINGS.equals(pkg)) {
-            return List.of(new Target("settings", SETTINGS, true));
+            return List.of(new Target("settings", SETTINGS));
         }
         if (SYSTEMUI.equals(pkg)) {
-            return List.of(new Target("systemui", SYSTEMUI, false), new Target(PLUGIN_TABLE, PLUGIN, false));
+            return List.of(new Target("systemui", SYSTEMUI), new Target(PLUGIN_TABLE, PLUGIN));
         }
         return List.of();
     }

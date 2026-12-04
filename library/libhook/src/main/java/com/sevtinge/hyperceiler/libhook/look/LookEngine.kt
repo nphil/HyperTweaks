@@ -108,43 +108,29 @@ object LookEngine {
             if (CrashWatch.isTripped(PropUtils.getProp(CrashWatch.TRIP_PROPERTY, ""), pkg)) {
                 return skip("tripped:crash-watch")
             }
+            // HYPERTWEAKS: the start work that does not depend on each other runs side by side, so the start costs the longest piece, not
+            // the sum: the crash guard's file write, and for each table the stored bundle's parse, its fingerprint compare and the
+            // resource table's loader. Every piece is joined before anything is hooked; a failure in any of them stops the whole look.
             val guard = LookGuard(dir.toPath())
-            if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
+            val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
+            val guardTask = Task("HyperTweaks-look-guard") { guard.onStart() }
+            val tableTasks = LookSwitches.targets(pkg, surfaces).map { t -> t to Task("HyperTweaks-look-" + t.table()) { prepareTable(t, os, layers, surfaces) } }
+            if (guardTask.await() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
             val tGuard = SystemClock.elapsedRealtimeNanos()
-            var nParse = 0L
-            var nDecide = 0L
             // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
             main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
 
             // The app prepared everything; here only the stored bundles are read and compared, nothing is built. Every table of the
             // process must pass, else nothing is applied: a surface is never half converted.
-            val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
             val bundles = ArrayList<Bundle>()
-            for (t in LookSwitches.targets(pkg, surfaces)) {
-                val tp = SystemClock.elapsedRealtimeNanos()
-                val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
-                nParse += SystemClock.elapsedRealtimeNanos() - tp
-                val td = SystemClock.elapsedRealtimeNanos()
-                val (installed, updated) = when {
-                    prepared == null -> emptyList<String>() to 0L
-                    t.askPackageManager() -> installedFiles(t.apkPackage())
-                    else -> prepared.installed to prepared.updated
-                }
-                val decision = LookGate.decide(os, prepared, layers, surfaces, installed, updated) { path ->
-                    val f = File(path)
-                    if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
-                }
-                nDecide += SystemClock.elapsedRealtimeNanos() - td
-                if (!decision.apply() || prepared == null) return skip(decision.reason())
-                if (prepared.arsc.isEmpty()) continue
-                val loader = ResourcesLoader()
-                (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
-                    .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
-                    loader.addProvider(ResourcesProvider.loadFromTable(it, null))
-                }
-                bundles += Bundle(t.table(), prepared, loader, decision)
+            val tableMs = ArrayList<String>()
+            for ((t, task) in tableTasks) {
+                val r = task.await()
+                tableMs += "%s %.2f".format(t.table(), task.millis)
+                if (!r.decision.apply() || r.prepared == null) return skip(r.decision.reason())
+                if (r.loader != null) bundles += Bundle(t.table(), r.prepared, r.loader, r.decision)
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
             tGate = SystemClock.elapsedRealtimeNanos()
@@ -159,8 +145,8 @@ object LookEngine {
             val tDone = SystemClock.elapsedRealtimeNanos()
             // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
             HookStatus.look("phase_ms", "gate %.2f hooks %.2f attach %.2f".format((tGate - t0) / 1e6, (tHooks - tGate) / 1e6, (tDone - tHooks) / 1e6))
-            HookStatus.look("gate_ms", "prefs %.2f guard %.2f parse %.2f decide %.2f loader %.2f".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6,
-                nParse / 1e6, nDecide / 1e6, (tGate - tGuard - nParse - nDecide) / 1e6))
+            HookStatus.look("gate_ms", "prefs %.2f guard %.2f (%.2f) tables %s".format((tPrefs - t0) / 1e6, (tGuard - tPrefs) / 1e6, guardTask.millis,
+                tableMs.joinToString(" ")))
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null
@@ -181,167 +167,48 @@ object LookEngine {
         HookStatus.look("state", reason)
     }
 
-    /** Every file of the installed package (base and splits) and its last update time, from the package manager. */
-    private fun installedFiles(pkg: String): Pair<List<String>, Long> {
-        val pm = Class.forName("android.app.ActivityThread").getMethod("getPackageManager").invoke(null)
-        val m = pm.javaClass.getMethod("getPackageInfo", String::class.java, java.lang.Long.TYPE, Integer.TYPE)
-        val info = m.invoke(pm, pkg, 0L, android.os.Process.myUid() / 100000) as android.content.pm.PackageInfo
-        val ai = info.applicationInfo!!
-        return (listOf(ai.sourceDir) + (ai.splitSourceDirs?.toList() ?: emptyList())) to info.lastUpdateTime
-    }
-
-    private fun hookCreation(cl: ClassLoader): Boolean {
-        val cls = Class.forName("android.app.ResourcesManager", false, cl)
-        var hooked = 0
-        for (m in cls.declaredMethods) {
-            if (m.returnType != Resources::class.java) continue
-            val want = creationMethods[m.name] ?: continue
-            if (m.parameterTypes.joinToString(",") { it.name } != want) continue
-            m.createHook {
-                after { param -> (param.result as? Resources)?.let { attach(it) } }
-            }
-            hooked++
-        }
-        return hooked > 0
-    }
-
-    /** Resources objects that exist already (created before the hook). */
-    private fun attachExisting() {
-        val cls = Class.forName("android.app.ResourcesManager")
-        val rm = cls.getMethod("getInstance").invoke(null)
-        val refs = ArrayList<Resources>()
-        runCatching {
-            val f = cls.getDeclaredField("mResourceReferences").apply { isAccessible = true }
-            synchronized(rm) { (f.get(rm) as List<*>).forEach { (it as? WeakReference<*>)?.get()?.let { r -> refs += r as Resources } } }
-        }
-        runCatching {
-            val f = cls.getDeclaredField("mActivityResourceReferences").apply { isAccessible = true }
-            val map = f.get(rm) as Map<*, *>
-            synchronized(rm) {
-                for (ar in map.values) {
-                    val list = ar!!.javaClass.getDeclaredField("activityResources").apply { isAccessible = true }.get(ar) as List<*>
-                    list.forEach { (it as? WeakReference<*>)?.get()?.let { r -> refs += r as Resources } }
-                }
-            }
-        }
-        refs.forEach { attach(it) }
-    }
-
-    private var tGate = 0L
-
-    /** T3 items switched on for this process; they start with the first good attach and only then (LOOK section 9). */
-    private var items: Set<String> = emptySet()
-    private var itemShapes = false
-    private var hostLoader: ClassLoader? = null
-
-    /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
-    private fun startItems() {
-        val cl = hostLoader ?: return
-        if ("icons" in items) {
-            val ts = SystemClock.elapsedRealtimeNanos()
+    /** One piece of the start work on its own thread: the caller waits for it and gets its value, or its failure thrown. */
+    private class Task<T>(name: String, body: () -> T) {
+        private var value: T? = null
+        private var error: Throwable? = null
+        var millis = 0.0
+            private set
+        private val thread = Thread({
+            val t = SystemClock.elapsedRealtimeNanos()
             try {
-                if (!LookIcons.install(cl)) HookStatus.look("icons", "skipped:hooks")
-            } catch (t: Throwable) {
-                XposedLog.e(TAG, "icons install failed", t)
-                HookStatus.look("icons", "failed:" + t.javaClass.simpleName)
+                value = body()
+            } catch (e: Throwable) {
+                error = e
             }
-            HookStatus.look("icons_install_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - ts) / 1_000_000.0))
-        }
-        if ("dialogbuttons" in items) {
-            try {
-                if (!LookDialogButtons.install(cl)) HookStatus.look("dialogbuttons", "skipped:hooks")
-            } catch (t: Throwable) {
-                XposedLog.e(TAG, "dialog buttons install failed", t)
-                HookStatus.look("dialogbuttons", "failed:" + t.javaClass.simpleName)
-            }
-        }
-        if ("cc" in items) {
-            try {
-                if (!LookCc.install(cl, itemShapes)) HookStatus.look("cc", "skipped:hooks")
-            } catch (t: Throwable) {
-                XposedLog.e(TAG, "control center install failed", t)
-                HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
-            }
+            millis = (SystemClock.elapsedRealtimeNanos() - t) / 1e6
+        }, name).also { it.start() }
+
+        fun await(): T {
+            thread.join()
+            error?.let { throw it }
+            @Suppress("UNCHECKED_CAST")
+            return value as T
         }
     }
 
-    private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
+    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?)
 
-    private val apkAssetsMethod by lazy { android.content.res.AssetManager::class.java.getMethod("getApkAssets") }
-
-    // HYPERTWEAKS: looked up once per process; a lookup per ApkAssets entry of every Resources object cost milliseconds at start.
-    private val assetPathMethod by lazy { Class.forName("android.content.res.ApkAssets").getMethod("getAssetPath") }
-
-    private fun apkPaths(r: Resources): List<String> {
-        val assets = apkAssetsMethod.invoke(r.assets) as Array<*>
-        return assets.map { assetPathMethod.invoke(it) as String }
-    }
-
-    private val attached: MutableSet<Resources> = Collections.newSetFromMap(WeakHashMap())
-
-    /** Attachment is serialized on the main thread: other threads hand over and wait briefly, else leave stock values. */
-    private fun attach(r: Resources) {
-        if (active == null || seen.containsKey(r)) return
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            attachNow(r)
-        } else {
-            val latch = java.util.concurrent.CountDownLatch(1)
-            main.post { try { attachNow(r) } finally { latch.countDown() } }
-            latch.await(300, java.util.concurrent.TimeUnit.MILLISECONDS)
+    /** The stored bundle of one table, its fingerprint decision and (when it has entries) the resource table loader. */
+    private fun prepareTable(t: LookSwitches.Target, os: String, layers: Set<String>, surfaces: Set<String>): TableResult {
+        val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
+        val decision = LookGate.decide(os, prepared, layers, surfaces, prepared?.installed ?: emptyList(), prepared?.updated ?: 0L) { path ->
+            val f = File(path)
+            if (f.isFile) LookGate.Stat(path, f.length(), f.lastModified()) else null
         }
-    }
-
-    private fun attachNow(r: Resources) {
-        val a = active ?: return
-        if (seen.containsKey(r)) return
-        try {
-            val paths = apkPaths(r)
-            var matched = false
-            for (b in a.bundles) {
-                if (b.prepared.apks[0].path !in paths) continue
-                if (!b.canariesChecked) {
-                    b.canariesChecked = true
-                    val bad = b.prepared.canaries.filter { !canaryMatches(r, it) }.map { it.name() }
-                    b.decision = LookGate.withCanaries(b.decision, bad)
-                    if (!b.decision.apply()) return rollBack(b.decision.reason())
-                }
-                r.addLoaders(b.loader)
-                attached += r
-                val wrong = readBack(r, b)
-                if (wrong != null) return rollBack("failed:readback:$wrong")
-                matched = true
-            }
-            if (!matched) return
-            seen[r] = true
-            if (!reported) {
-                reported = true
-                HookStatus.look("state", "applied")
-                HookStatus.ruleEvent(RULE_ID, "INSTALLED")
-                HookStatus.ruleEvent(RULE_ID, "EXECUTED")
-                HookStatus.look("density", r.displayMetrics.density.toString())
-                HookStatus.look("font_scale", r.configuration.fontScale.toString())
-                // The font follows the resources (S1 canaries passed) and never takes them down with it.
-                if (a.font) LookFont.start(HookStatus.moduleApk(), main)
-                startItems()
-            }
-            for (b in a.bundles) {
-                if (b.prepared.apks[0].path !in paths) continue
-                for (c in b.prepared.checks) {
-                    val id = java.lang.Long.decode(c.id()).toInt()
-                    when (c.kind()) {
-                        "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
-                        "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
-                        else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
-                    }
-                }
-            }
-        } catch (t: Throwable) {
-            XposedLog.e(TAG, "attach failed", t)
-            rollBack("failed:" + t.javaClass.simpleName)
+        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null)
+        val loader = ResourcesLoader()
+        (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
+            .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
+            loader.addProvider(ResourcesProvider.loadFromTable(it, null))
         }
+        return TableResult(prepared, decision, loader)
     }
 
-    /** Any failure: every loader attached in this process comes off again, nothing more is attached. */
     private fun rollBack(reason: String) {
         val a = active
         active = null
