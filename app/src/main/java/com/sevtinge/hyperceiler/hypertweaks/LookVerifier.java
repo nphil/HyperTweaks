@@ -12,6 +12,7 @@ import android.util.Log;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.features.look.DesignPack;
 import com.sevtinge.hyperceiler.features.look.LookGate;
+import com.sevtinge.hyperceiler.features.look.LookRecordSet;
 import com.sevtinge.hyperceiler.features.look.LookSwitches;
 import com.sevtinge.hyperceiler.features.look.PackValues;
 import com.sevtinge.hyperceiler.features.look.SlotList;
@@ -23,9 +24,11 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,7 +37,8 @@ import java.util.concurrent.Executors;
 
 /**
  * S1 half (a): while the look is switched on, hashes the target APKs of this build's style table on a background thread and
- * stores the ready bundle (fingerprint plus finished resource table) that the hooked process maps without any other work.
+ * stores the ready bundles (fingerprint plus finished resource table of every table of a process, as one record set) that the hooked
+ * process maps without any other work.
  * Runs on enable, on a change of the look switches, after boot and when a package is replaced; does nothing while the look is off.
  * No table for this OS build, or any digest that differs, stores an empty bundle: nothing is applied.
  *
@@ -120,9 +124,7 @@ public final class LookVerifier {
                 }
                 any = true;
                 Set<String> surfaces = LookSwitches.activeSurfaces(host, PrefsBridge::getBoolean);
-                for (LookSwitches.Target t : LookSwitches.targets(host, surfaces)) {
-                    store(context, t, layers, surfaces);
-                }
+                store(context, host, layers, surfaces);
             } catch (Throwable err) {
                 Log.w(TAG, "could not store the bundle of " + host, err);
             }
@@ -145,13 +147,6 @@ public final class LookVerifier {
         try (InputStreamReader r = new InputStreamReader(
             context.getAssets().open("hypertweaks/look/packs/" + id + "/pack.json"), StandardCharsets.UTF_8)) {
             return DesignPack.parse(r);
-        }
-    }
-
-    private static Map<String, String> loadFramework(Context context, String os) throws IOException {
-        try (InputStreamReader r = new InputStreamReader(
-            context.getAssets().open("hypertweaks/look/" + os + "-framework.json"), StandardCharsets.UTF_8)) {
-            return TableComposer.parseFramework(r);
         }
     }
 
@@ -199,21 +194,83 @@ public final class LookVerifier {
         }
     }
 
-    private static void store(Context context, LookSwitches.Target t, Set<String> layers, Set<String> surfaces) {
-        String key = LookSwitches.recordKey(t.table());
+    /** The record set of one host: every table of its process, composed from one pack and stored as a single value. */
+    private static void store(Context context, String host, Set<String> layers, Set<String> surfaces) {
+        List<LookSwitches.Target> targets = LookSwitches.targets(host, surfaces);
         String json = "";
         try {
-            json = prepare(context, t, layers, surfaces);
+            json = prepareSet(context, targets, layers, surfaces);
         } catch (Throwable noTableOrUnreadable) {
             Log.w(TAG, "verify failed", noTableOrUnreadable);
         }
+        String key = LookSwitches.setKey(host);
         if (!json.equals(PrefsBridge.getString(key, ""))) {
             PrefsBridge.putByApp(key, json);
         }
-        Log.i(TAG, t.table() + " bundle " + (json.isEmpty() ? "empty" : "stored, " + json.length() + " chars"));
+        // Records of earlier versions (one per table, no pack): the set replaces them, and a process never reads both.
+        for (LookSwitches.Target t : LookSwitches.targets(host)) {
+            if (!PrefsBridge.getString(LookSwitches.recordKey(t.table()), "").isEmpty()) {
+                PrefsBridge.putByApp(LookSwitches.recordKey(t.table()), "");
+            }
+        }
+        Log.i(TAG, host + " records " + (json.isEmpty() ? "empty" : "stored, " + json.length() + " chars"));
     }
 
-    private static String prepare(Context context, LookSwitches.Target t, Set<String> layers, Set<String> surfaces) throws Exception {
+    private static String asset(Context context, String path) throws IOException {
+        try (java.io.InputStream in = context.getAssets().open(path)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * Composes and verifies every table of the host and returns them as one record set; empty when any table is missing, the pack does not
+     * fit this build, or any APK differs (nothing is then applied in that process). The revision stored with the tables is a checksum of
+     * everything they were composed from.
+     */
+    private static String prepareSet(Context context, List<LookSwitches.Target> targets, Set<String> layers, Set<String> surfaces) throws Exception {
+        String os = Build.VERSION.INCREMENTAL;
+        String packId = packId();
+        String packText = asset(context, "hypertweaks/look/packs/" + packId + "/pack.json");
+        String frameworkText = asset(context, "hypertweaks/look/" + os + "-framework.json");
+        java.util.zip.CRC32 revision = new java.util.zip.CRC32();
+        for (String part : List.of(packId, packText, frameworkText)) {
+            revision.update(part.getBytes(StandardCharsets.UTF_8));
+        }
+        List<String> mapTexts = new ArrayList<>();
+        for (LookSwitches.Target t : targets) {
+            String text = asset(context, "hypertweaks/look/" + os + "-" + t.table() + ".json");
+            mapTexts.add(text);
+            revision.update(text.getBytes(StandardCharsets.UTF_8));
+        }
+        String gen = Long.toHexString(revision.getValue());
+        DesignPack pack = DesignPack.parse(new StringReader(packText));
+        Map<String, String> framework = TableComposer.parseFramework(new StringReader(frameworkText));
+        List<String> problems = pack.validate(SlotList.ENGINE, framework);
+        if (!problems.isEmpty()) {
+            Log.w(TAG, "pack " + packId + " does not fit this build, nothing is applied: " + problems);
+            return "";
+        }
+        PackValues painterValues = PackValues.deliver(pack, SlotList.ENGINE, framework);
+        Map<String, String> bundles = new LinkedHashMap<>();
+        for (int i = 0; i < targets.size(); i++) {
+            LookSwitches.Target t = targets.get(i);
+            StyleTable table = StyleTable.parse(new StringReader(mapTexts.get(i)));
+            problems = TableComposer.compose(table, pack, SlotList.ENGINE, framework);
+            if (!problems.isEmpty()) {
+                Log.w(TAG, t.table() + ": pack " + packId + " does not fit this build, nothing is applied: " + problems);
+                return "";
+            }
+            String bundle = bundle(context, t, table, layers, surfaces, packId, painterValues, gen);
+            if (bundle == null) {
+                return "";
+            }
+            bundles.put(t.table(), bundle);
+        }
+        return LookRecordSet.encode(packId, gen, bundles);
+    }
+
+    private static String bundle(Context context, LookSwitches.Target t, StyleTable table, Set<String> layers, Set<String> surfaces,
+                                 String packId, PackValues painterValues, String gen) throws Exception {
         PackageInfo pi = context.getPackageManager().getPackageInfo(t.apkPackage(), 0);
         ApplicationInfo ai = pi.applicationInfo;
         List<String> installed = new ArrayList<>();
@@ -221,24 +278,6 @@ public final class LookVerifier {
         if (ai.splitSourceDirs != null) {
             installed.addAll(List.of(ai.splitSourceDirs));
         }
-        String os = Build.VERSION.INCREMENTAL;
-        try (InputStreamReader r = new InputStreamReader(
-            context.getAssets().open("hypertweaks/look/" + os + "-" + t.table() + ".json"), StandardCharsets.UTF_8)) {
-            StyleTable table = StyleTable.parse(r);
-            String packId = packId();
-            DesignPack pack = loadPack(context, packId);
-            Map<String, String> framework = loadFramework(context, os);
-            List<String> problems = pack.validate(SlotList.ENGINE, framework);
-            if (problems.isEmpty()) {
-                problems = TableComposer.compose(table, pack, SlotList.ENGINE, framework);
-            }
-            if (!problems.isEmpty()) {
-                Log.w(TAG, t.table() + ": pack " + packId + " does not fit this build, nothing is applied: " + problems);
-                return "";
-            }
-            String v = LookGate.prepare(table, layers, surfaces, path -> new File(path).toPath(), installed, pi.lastUpdateTime,
-                packId, PackValues.deliver(pack, SlotList.ENGINE, framework));
-            return v == null ? "" : v;
-        }
+        return LookGate.prepare(table, layers, surfaces, path -> new File(path).toPath(), installed, pi.lastUpdateTime, packId, painterValues, gen);
     }
 }

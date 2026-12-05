@@ -10,6 +10,8 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.sevtinge.hyperceiler.features.look.PackValues
 import com.sevtinge.hyperceiler.libhook.look.painter.DialogButtonPainter
@@ -120,6 +122,18 @@ internal class M3eDialogButtons(v: PackValues) : DialogButtonPainter {
     private val cornerDp = v.dp("dialog.button.radius")
     private val disabledAlpha = v.intValue("dialog.button.disabled.alpha")
     private val rippleAlpha = v.intValue("dialog.button.ripple.alpha")
+
+    /** Right-aligned text buttons: the bar's content sits at the end edge and each button keeps its own text width. */
+    override fun layout(panel: LinearLayout) {
+        val vertical = panel.orientation == LinearLayout.VERTICAL
+        panel.gravity = if (vertical) Gravity.END else Gravity.END or Gravity.CENTER_VERTICAL
+        for (i in 0 until panel.childCount) {
+            val lp = panel.getChildAt(i).layoutParams as? LinearLayout.LayoutParams ?: continue
+            lp.width = LinearLayout.LayoutParams.WRAP_CONTENT
+            lp.weight = 0f
+            if (vertical) lp.gravity = Gravity.END
+        }
+    }
 
     override fun accent(res: Resources): Int = res.getColor(accent[if (res.isNight()) 1 else 0], null)
 

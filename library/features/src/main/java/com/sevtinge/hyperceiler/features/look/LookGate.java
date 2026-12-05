@@ -68,6 +68,8 @@ public final class LookGate {
         public String pack;
         /** The painter slot values of that pack, as {@link PackValues#toMap()}. */
         public java.util.Map<String, String> painterValues = new java.util.LinkedHashMap<>();
+        /** The revision of what the table was composed from (pack file, framework colours, name maps); every table of a set carries the same. */
+        public String gen;
     }
 
     /**
@@ -98,6 +100,12 @@ public final class LookGate {
      */
     public static String prepare(StyleTable table, Set<String> layers, Set<String> surfaces, Function<String, Path> files,
                                  Collection<String> installed, long updateTime, String pack, PackValues painterValues) throws IOException {
+        return prepare(table, layers, surfaces, files, installed, updateTime, pack, painterValues, null);
+    }
+
+    /** As above, also recording the revision {@code gen} of what the table was composed from (see {@link LookRecordSet}). */
+    public static String prepare(StyleTable table, Set<String> layers, Set<String> surfaces, Function<String, Path> files,
+                                 Collection<String> installed, long updateTime, String pack, PackValues painterValues, String gen) throws IOException {
         Set<String> want = new TreeSet<>();
         for (StyleTable.Apk apk : table.apks) {
             want.add(apk.path);
@@ -182,6 +190,9 @@ public final class LookGate {
             }
             root.add("pv", pv);
         }
+        if (gen != null) {
+            root.addProperty("gen", gen);
+        }
         return root.toString();
     }
 
@@ -191,7 +202,15 @@ public final class LookGate {
             return null;
         }
         try {
-            org.json.JSONObject root = new org.json.JSONObject(json);
+            return parse(new org.json.JSONObject(json));
+        } catch (org.json.JSONException damaged) {
+            return null;
+        }
+    }
+
+    /** The bundle held in a JSON object, or null when it is damaged. */
+    public static Prepared parse(org.json.JSONObject root) {
+        try {
             Prepared p = new Prepared();
             p.table = root.getString("table");
             p.os = root.getString("os");
@@ -230,6 +249,7 @@ public final class LookGate {
             p.arscId = root.getString("arscId");
             p.arsc = Base64.getDecoder().decode(root.getString("arsc"));
             p.pack = root.has("pack") ? root.getString("pack") : null;
+            p.gen = root.has("gen") ? root.getString("gen") : null;
             org.json.JSONObject pv = root.optJSONObject("pv");
             if (pv != null) {
                 for (java.util.Iterator<String> it = pv.keys(); it.hasNext(); ) {

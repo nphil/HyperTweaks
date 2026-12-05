@@ -15,10 +15,10 @@ import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.look.LookGuard
+import com.sevtinge.hyperceiler.features.look.LookRecordSet
 import com.sevtinge.hyperceiler.features.look.LookRollback
 import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.features.look.PackRegistry
-import com.sevtinge.hyperceiler.features.look.PackValues
 import com.sevtinge.hyperceiler.features.look.StyleTable
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import com.sevtinge.hyperceiler.libhook.look.pack.material3e.Material3ePack
@@ -149,21 +149,31 @@ object LookEngine {
             // freezes first leaves the count behind.
             armGuardClear(guard)
 
-            // The app prepared everything; here only the stored bundles are read and compared, nothing is built. Every table of the
-            // process must pass, else nothing is applied: a surface is never half converted.
+            // The app prepared everything; here only the stored records are read and compared, nothing is built. The process's tables
+            // are one record set (a start in the middle of a write reads the whole old set or the whole new one), and the set must name the
+            // pack the user chose, agree with itself on the pack, its values and its revision, and hold exactly this process's tables:
+            // all of that is settled before a loader is built, let alone attached. Every table must then pass the gate, else nothing is
+            // applied: a surface is never half converted. Records of earlier versions count as the first pack until the app replaces them.
             val os = PropUtils.getProp("ro.mi.os.version.incremental", Build.VERSION.INCREMENTAL)
+            val targets = LookSwitches.targets(pkg, surfaces)
+            val sel = LookRecordSet.select(
+                PrefsBridge.getString(LookSwitches.setKey(pkg), ""),
+                { PrefsBridge.getString(LookSwitches.recordKey(it), "") },
+                targets.map { it.table() }, packId
+            )
+            if (!sel.ok()) return skip(sel.reason())
+            val decisions = targets.indices.map { LookGate.decide(os, sel.prepared()[it], layers, surfaces, ::statOf) }
+            decisions.firstOrNull { !it.apply() }?.let { return skip(it.reason()) }
             val bundles = ArrayList<Bundle>()
-            for (t in LookSwitches.targets(pkg, surfaces)) {
-                val r = prepareTable(t, os, layers, surfaces)
-                if (!r.decision.apply() || r.prepared == null) return skip(r.decision.reason())
-                if (r.loader != null) bundles += Bundle(t.table(), r.prepared, r.loader, r.decision)
+            for ((i, t) in targets.withIndex()) {
+                val loader = loaderOf(t, sel.prepared()[i]) ?: continue
+                bundles += Bundle(t.table(), sel.prepared()[i], loader, decisions[i])
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
-            val bundlePack = bundles[0].prepared.pack
-            if (bundlePack == null) return skip(LookGate.REASON_NO_PACK)
-            if (bundlePack != packId) return skip(LookGate.REASON_NO_RECORD)
-            chosen = packs.create(packId, PackValues.of(bundles[0].prepared.painterValues)) ?: return skip(if (packs.has(packId)) LookGate.REASON_PACK else LookGate.REASON_NO_PACK)
-            HookStatus.look("pack", packId)
+            // Painters are built when an item first asks for them, not here.
+            chosen = packs.create(sel) ?: return skip(if (packs.has(sel.pack())) LookGate.REASON_PACK else LookGate.REASON_NO_PACK)
+            HookStatus.look("pack", sel.pack())
+            HookStatus.look("pack_record", if (sel.legacy()) "legacy" else "set")
             tGate = SystemClock.elapsedRealtimeNanos()
             active = Session(bundles, StyleTable.LAYER_TYPE in layers)
             HookStatus.look("state", "waiting")
@@ -250,19 +260,15 @@ object LookEngine {
         HookStatus.look("state", reason)
     }
 
-    private class TableResult(val prepared: LookGate.Prepared?, val decision: LookGate.Decision, val loader: ResourcesLoader?)
-
-    /** The stored bundle of one table, its fingerprint decision and (when it has entries) the resource table loader. */
-    private fun prepareTable(t: LookSwitches.Target, os: String, layers: Set<String>, surfaces: Set<String>): TableResult {
-        val prepared = LookGate.parse(PrefsBridge.getString(LookSwitches.recordKey(t.table), ""))
-        val decision = LookGate.decide(os, prepared, layers, surfaces, ::statOf)
-        if (!decision.apply() || prepared == null || prepared.arsc.isEmpty()) return TableResult(prepared, decision, null)
+    /** The resource table loader of a verified bundle, or null when the bundle has no entries (its files are still checked). */
+    private fun loaderOf(t: LookSwitches.Target, prepared: LookGate.Prepared): ResourcesLoader? {
+        if (prepared.arsc.isEmpty()) return null
         val loader = ResourcesLoader()
         (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
             .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
             loader.addProvider(ResourcesProvider.loadFromTable(it, null))
         }
-        return TableResult(prepared, decision, loader)
+        return loader
     }
 
     /** Size and time of a file as it is now, for the gate; null when it is not there. */

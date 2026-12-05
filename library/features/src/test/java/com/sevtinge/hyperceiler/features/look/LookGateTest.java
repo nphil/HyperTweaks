@@ -103,7 +103,7 @@ public class LookGateTest {
     public void missingOrDamagedBundleAppliesNothing() throws Exception {
         Path apk = apk("x");
         StyleTable t = table(apk);
-        assertNull(LookGate.parse(null));
+        assertNull(LookGate.parse((String) null));
         assertNull(LookGate.parse(""));
         assertNull(LookGate.parse("{not json"));
         assertNull(LookGate.parse("{\"table\":\"other\"}"));

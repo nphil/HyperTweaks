@@ -7,6 +7,7 @@ import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 
 /*
@@ -58,8 +59,14 @@ interface SwitchPainter {
     fun trackStrokeColor(res: Resources): Int
 }
 
-/** Dialog buttons: their text colours and the ripple that replaces the filled background. */
+/** Dialog buttons: how the bar lays them out, their text colours and the ripple that replaces the filled background. */
 interface DialogButtonPainter {
+    /**
+     * Lays the buttons of [panel] out: the bar's gravity and the width, weight and gravity of each button's layout params. The engine calls
+     * it right after Xiaomi's bar has written its own (every measure), and sets colours and backgrounds itself through the methods below.
+     */
+    fun layout(panel: LinearLayout)
+
     fun accent(res: Resources): Int
     fun content(res: Resources): Int
     fun textColors(accent: Int, content: Int): ColorStateList
@@ -126,18 +133,35 @@ interface BackdropPainter {
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
-/** Everything the engine asks of a pack. */
+/**
+ * Everything the engine asks of a pack. A painter is built the first time an item asks for it, so a process pays only for the painters
+ * its layers and items use (Settings never builds the Control Center's, SystemUI never builds the list's) and the start path parses no
+ * value. A painter that cannot be built from the bundle's values throws at that first use, inside the item that asked, which switches
+ * itself off and leaves stock.
+ */
 class PainterSet(
-    val rows: RowPainter,
-    val rowState: RowStatePainter,
-    val search: SearchPainter,
-    val switches: SwitchPainter,
-    val dialogButtons: DialogButtonPainter,
-    val headers: HeaderPainter,
-    val title: TitlePainter,
-    val icons: IconPainter,
-    val tiles: TilePainter,
-    val slider: SliderPainter,
-    val backdrop: BackdropPainter,
+    rowsOf: () -> RowPainter,
+    rowStateOf: () -> RowStatePainter,
+    searchOf: () -> SearchPainter,
+    switchesOf: () -> SwitchPainter,
+    dialogButtonsOf: () -> DialogButtonPainter,
+    headersOf: () -> HeaderPainter,
+    titleOf: () -> TitlePainter,
+    iconsOf: () -> IconPainter,
+    tilesOf: () -> TilePainter,
+    sliderOf: () -> SliderPainter,
+    backdropOf: () -> BackdropPainter,
     val font: FontSpec,
-)
+) {
+    val rows: RowPainter by lazy(rowsOf)
+    val rowState: RowStatePainter by lazy(rowStateOf)
+    val search: SearchPainter by lazy(searchOf)
+    val switches: SwitchPainter by lazy(switchesOf)
+    val dialogButtons: DialogButtonPainter by lazy(dialogButtonsOf)
+    val headers: HeaderPainter by lazy(headersOf)
+    val title: TitlePainter by lazy(titleOf)
+    val icons: IconPainter by lazy(iconsOf)
+    val tiles: TilePainter by lazy(tilesOf)
+    val slider: SliderPainter by lazy(sliderOf)
+    val backdrop: BackdropPainter by lazy(backdropOf)
+}

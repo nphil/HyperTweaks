@@ -13,17 +13,17 @@ object Material3ePack {
 
     @JvmStatic
     fun create(v: PackValues): PainterSet = PainterSet(
-        rows = M3eRows(v),
-        rowState = M3eRowState(v),
-        search = M3eSearch(v),
-        switches = M3eSwitch(v),
-        dialogButtons = M3eDialogButtons(v),
-        headers = M3eHeaders(v),
-        title = M3eTitle(v),
-        icons = M3eIcons(v),
-        tiles = M3eTiles(v),
-        slider = M3eSlider(v),
-        backdrop = M3eBackdrop(v),
+        rowsOf = { M3eRows(v) },
+        rowStateOf = { M3eRowState(v) },
+        searchOf = { M3eSearch(v) },
+        switchesOf = { M3eSwitch(v) },
+        dialogButtonsOf = { M3eDialogButtons(v) },
+        headersOf = { M3eHeaders(v) },
+        titleOf = { M3eTitle(v) },
+        iconsOf = { M3eIcons(v) },
+        tilesOf = { M3eTiles(v) },
+        sliderOf = { M3eSlider(v) },
+        backdropOf = { M3eBackdrop(v) },
         font = FontSpec("hypertweaks/look/packs/material3e/fonts/GoogleSansFlex.ttf", intArrayOf(100, 200, 300, 400, 500, 600, 700, 800, 900)),
     )
 }

@@ -97,8 +97,14 @@ public final class LookSwitches {
         return all.stream().filter(t -> !PLUGIN_TABLE.equals(t.table())).toList();
     }
 
+    /** The key of one table's record as stored before packs (read only while a host has no set record, see {@link LookRecordSet}). */
     public static String recordKey(String table) {
         return RECORD_PREFIX + table;
+    }
+
+    /** The key of a host's record set: every table of the process in one value, so a process never reads half of a write. */
+    public static String setKey(String hostPackage) {
+        return RECORD_PREFIX + "set_" + hostPackage;
     }
 
     /** Surfaces switched on for a package: empty when the master is off. */

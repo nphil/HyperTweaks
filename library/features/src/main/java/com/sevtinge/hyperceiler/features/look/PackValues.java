@@ -15,8 +15,9 @@ public final class PackValues {
         this.values = values;
     }
 
+    /** Reads the values as they are: the map must not change afterwards (a bundle's, or {@link #toMap()}'s copy). */
     public static PackValues of(Map<String, String> values) {
-        return new PackValues(new LinkedHashMap<>(values));
+        return new PackValues(values);
     }
 
     /** The painter slots of a validated pack, colours as {@code "0xLIGHTID|0xDARKID"}. */

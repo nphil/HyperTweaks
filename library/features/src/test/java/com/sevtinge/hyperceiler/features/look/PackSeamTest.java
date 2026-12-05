@@ -106,7 +106,7 @@ public class PackSeamTest {
     }
 
     /** A second pack: other radius and row height, two colour roles, and a painter value; same engine code, no engine change. */
-    private static DesignPack second() throws Exception {
+    static DesignPack second() throws Exception {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("card.radius.outer", "\"12dp\"");
         m.put("row.minHeight", "\"64dp\"");

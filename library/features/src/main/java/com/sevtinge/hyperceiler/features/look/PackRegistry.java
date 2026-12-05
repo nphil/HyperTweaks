@@ -21,6 +21,11 @@ public final class PackRegistry<P> {
         return factories.containsKey(id);
     }
 
+    /** The painters of the pack a record selection names, or null when the selection is refused or this build cannot build them. */
+    public P create(LookRecordSet.Selection selection) {
+        return selection.ok() ? create(selection.pack(), PackValues.of(selection.painterValues())) : null;
+    }
+
     /**
      * The painters of a pack for these values, or null when this build has no such pack or its painters cannot be built from the values
      * (a slot missing or of the wrong type). The engine then applies nothing.

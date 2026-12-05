@@ -1,8 +1,6 @@
 package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.res.ColorStateList
-import android.view.Gravity
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
@@ -15,9 +13,9 @@ import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
  * HYPERTWEAKS: LOOK item 2, dialog buttons as right-aligned text buttons (Settings dialogs).
  *
  * Xiaomi's button bar (`DialogButtonPanel`) writes the width, weight and margins of its buttons every time it is measured, so the change is
- * made right after that step (`handleButtonLayout`, which runs when the bar is measured, not per frame): the bar's gravity is the end
- * edge, each button keeps its own text width, its filled background becomes a transparent ripple and its text takes the palette primary (a disabled button keeps dimmed text)
- * colour (light or dark by configuration). Only properties of views that exist are set; no view is added, removed or moved. A failure
+ * made right after that step (`handleButtonLayout`, which runs when the bar is measured, not per frame): the pack lays the buttons out
+ * ([DialogButtonPainter.layout]: the end edge, each button its own text width), and each button's filled background becomes a transparent
+ * ripple and its text takes the palette primary (a disabled button keeps dimmed text) colour (light or dark by configuration). Only properties of views that exist are set; no view is added, removed or moved. A failure
  * switches the change off for the life of the process and never reaches Settings.
  */
 internal object LookDialogButtons {
@@ -55,14 +53,10 @@ internal object LookDialogButtons {
         val onSurface = p.content(res)
         val density = res.displayMetrics.density
         val colors = textColors(p, primary, onSurface)
-        val vertical = panel.orientation == LinearLayout.VERTICAL
-        panel.gravity = if (vertical) Gravity.END else Gravity.END or Gravity.CENTER_VERTICAL
+        p.layout(panel)
         for (i in 0 until panel.childCount) {
             val b = panel.getChildAt(i)
-            val lp = b.layoutParams as? LinearLayout.LayoutParams ?: continue
-            lp.width = LinearLayout.LayoutParams.WRAP_CONTENT
-            lp.weight = 0f
-            if (vertical) lp.gravity = Gravity.END
+            if (b.layoutParams !is LinearLayout.LayoutParams) continue
             if (b is TextView) {
                 // A state list, so a disabled button keeps its dimmed text; installed only when it is not the current one (palette change).
                 if (b.textColors !== colors) b.setTextColor(colors)
