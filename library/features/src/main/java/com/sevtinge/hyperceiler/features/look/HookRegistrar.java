@@ -50,7 +50,7 @@ public final class HookRegistrar {
         CC_TILE_SIZE,
         /** After a Control Center tile icon view updates its icon (QSTileItemIconView.updateIconInternal), item 3: on a tile state change, never per frame. */
         CC_TILE_ICON,
-        /** After a Control Center tile view sizes its parts (QSTileItemView.updateSize), item 3: at creation and on a configuration change, never per frame. */
+        /** After a Control Center tile view sizes its parts (QSTileItemView.updateSize and changeExpand), item 3: at creation and on a configuration change, never per frame. */
         CC_TILE_LABEL,
         /** After the Control Center media card sizes itself (MediaPlayerController$MediaPlayerViewHolder.updateSize and updateRadius), item 3: at creation and on a configuration change, never per frame. */
         CC_MEDIA_SIZE,
