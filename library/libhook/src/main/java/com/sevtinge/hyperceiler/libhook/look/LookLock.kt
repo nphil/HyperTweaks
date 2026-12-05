@@ -1,5 +1,6 @@
 package com.sevtinge.hyperceiler.libhook.look
 
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
@@ -57,6 +58,9 @@ internal object LookLock {
     private class Seen(val original: Typeface?, var applied: Typeface?, var axes: String?)
 
     private val seen: MutableMap<TextView, Seen> = Collections.synchronizedMap(WeakHashMap())
+
+    /** What a text view's colours were before this hook set one: the latest list that was not ours. Kept apart from [seen] (the font may never load). */
+    private val colors: MutableMap<TextView, ColorStateList> = Collections.synchronizedMap(WeakHashMap())
 
     /** The clock styles whose effect was set to 0 and what it was. */
     private val styles = ArrayList<Pair<WeakReference<Any>, Int>>()
@@ -179,9 +183,15 @@ internal object LookLock {
         val res = time.resources
         if (withFont || seen[time] == null) font(time, date)
         val tc = painter.timeColor(res)
-        if (time.currentTextColor != tc) time.setTextColor(tc)
+        if (time.currentTextColor != tc) {
+            colors[time] = time.textColors
+            time.setTextColor(tc)
+        }
         val dc = painter.dateColor(res)
-        if (date.currentTextColor != dc) date.setTextColor(dc)
+        if (date.currentTextColor != dc) {
+            colors[date] = date.textColors
+            date.setTextColor(dc)
+        }
         // What the process resolved for the palette roles, for the on-device check (written only when it changes).
         if (tc != lastTime || dc != lastDate) {
             lastTime = tc
@@ -245,7 +255,7 @@ internal object LookLock {
         clear()
     }
 
-    /** Rolled back: the styles get their effect back and the views their typefaces; the colours return with Xiaomi's next palette update. */
+    /** Rolled back: the styles get their effect back and the views their typefaces and text colours, whether or not the font ever loaded. */
     private fun clear() {
         synchronized(styles) {
             for ((ref, e) in styles) {
@@ -254,6 +264,9 @@ internal object LookLock {
             }
             styles.clear()
         }
+        val tints = synchronized(colors) { colors.entries.map { it.key to it.value } }
+        colors.clear()
+        for ((tv, list) in tints) tv.post { tv.setTextColor(list) }
         val views = synchronized(seen) { seen.entries.map { it.key to it.value } }
         seen.clear()
         for ((tv, s) in views) {
