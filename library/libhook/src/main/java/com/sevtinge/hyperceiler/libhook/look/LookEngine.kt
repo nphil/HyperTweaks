@@ -123,8 +123,9 @@ object LookEngine {
             if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
                 return skip("tripped:in-process")
             }
-            // Cleared by a main-thread task a minute from now: a start that crashes or freezes first leaves the count behind.
-            main.postDelayed({ runCatching { guard.clear() } }, LookGuard.CLEAR_AFTER_MS)
+            // Cleared once this start has drawn its first frame and the main thread went idle (or after a minute): a start that crashes or
+            // freezes first leaves the count behind.
+            armGuardClear(guard)
 
             // The app prepared everything; here only the stored bundles are read and compared, nothing is built. Every table of the
             // process must pass, else nothing is applied: a surface is never half converted.
@@ -155,6 +156,54 @@ object LookEngine {
         } finally {
             HookStatus.look("style_init_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000.0))
         }
+    }
+
+    /**
+     * LOOK S2(a): the counter is cleared when the first window of this process has drawn a frame and the main thread has then gone idle,
+     * or after [LookGuard.CLEAR_AFTER_MS] (processes without a window). Public API only (activity lifecycle callbacks and the window's frame
+     * metrics listener, both removed after the first frame); nothing per frame afterwards. Any failure leaves the 60 s rule.
+     */
+    private fun armGuardClear(guard: LookGuard) {
+        val gate = com.sevtinge.hyperceiler.features.look.LookGuardClear()
+        val clear = Runnable { runCatching { guard.clear() } }
+        main.postDelayed({ if (gate.onTimeout()) clear.run() }, LookGuard.CLEAR_AFTER_MS)
+        main.post { runCatching { watchFirstFrame(gate, clear, 0) } }
+    }
+
+    private fun watchFirstFrame(gate: com.sevtinge.hyperceiler.features.look.LookGuardClear, clear: Runnable, tries: Int) {
+        val app = Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as? android.app.Application
+        if (app == null) {
+            if (tries < 50) main.postDelayed({ runCatching { watchFirstFrame(gate, clear, tries + 1) } }, 100)
+            return
+        }
+        app.registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            private var done = false
+            override fun onActivityResumed(activity: android.app.Activity) {
+                if (done) return
+                done = true
+                app.unregisterActivityLifecycleCallbacks(this)
+                runCatching {
+                    val w = activity.window
+                    w.addOnFrameMetricsAvailableListener(object : android.view.Window.OnFrameMetricsAvailableListener {
+                        override fun onFrameMetricsAvailable(window: android.view.Window, fm: android.view.FrameMetrics, dropCount: Int) {
+                            window.removeOnFrameMetricsAvailableListener(this)
+                            gate.onFrameDrawn()
+                            Looper.myQueue().addIdleHandler {
+                                if (gate.onIdle()) clear.run()
+                                false
+                            }
+                        }
+                    }, main)
+                }
+            }
+
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityStarted(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivityStopped(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
     }
 
     /** True once the table of this name is attached and its canaries passed in a live session: an item that depends on it may start. */
