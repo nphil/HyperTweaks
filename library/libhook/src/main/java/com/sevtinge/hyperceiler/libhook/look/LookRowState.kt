@@ -48,6 +48,9 @@ internal object LookRowState {
             }
             if (row.foreground != null) row.foreground = null
             RowBg.of(row).setState(own)
+            // a layer put into a LayerDrawable is not told the view's current state: without this a row that was activated before its
+            // bind (the selected row of the list) shows nothing until its state changes again
+            own.state = row.drawableState
             if (first) {
                 val state = "applied"
                 if (state != reported) {
@@ -90,7 +93,7 @@ internal object LookRowState {
             var now = 0
             for (s in state) {
                 if (s == android.R.attr.state_pressed) now = 2
-                else if ((s == android.R.attr.state_activated || s == android.R.attr.state_selected) && now == 0) now = 1
+                else if ((s == android.R.attr.state_activated || s == android.R.attr.state_selected || s == android.R.attr.state_checked) && now == 0) now = 1
             }
             if (now == mode) return false
             mode = now
