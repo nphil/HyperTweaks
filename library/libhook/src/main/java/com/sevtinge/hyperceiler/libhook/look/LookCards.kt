@@ -38,6 +38,8 @@ internal object LookCards {
     private const val JOINT_DP = 4f
     private const val GAP_DP = 2f
     private const val TAG_BOUND = 0x4854_0010
+    private const val TAG_HEADER = 0x4854_0011
+    private const val CATEGORY = "androidx.preference.PreferenceCategory"
 
     @Volatile
     private var off = false
@@ -71,6 +73,8 @@ internal object LookCards {
         val setItem = helper.getDeclaredMethod(
             "setItemCardOutline", holder, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType, Boolean::class.javaPrimitiveType, Long::class.javaPrimitiveType,
         )
+        val category = Class.forName(CATEGORY, false, cl)
+        val getItem = adapter.getMethod("getItem", Int::class.javaPrimitiveType)
         val bind = adapter.declaredMethods.firstOrNull {
             it.name == "onBindViewHolder" && it.parameterTypes.size == 2 && it.parameterTypes[0] == pvh && it.parameterTypes[1] == Int::class.javaPrimitiveType
         } ?: return false
@@ -95,6 +99,13 @@ internal object LookCards {
             }
         }
         bind.createHook {
+            // A category header is a row of the group but no card: it keeps the page colour. Known before the row's outline is requested.
+            before { param ->
+                guarded("header") {
+                    val v = view.get(param.args[0]) as? View ?: return@guarded
+                    v.setTag(TAG_HEADER, category.isInstance(getItem.invoke(param.thisObject, param.args[1])))
+                }
+            }
             after { param ->
                 guarded("bind") {
                     val v = view.get(param.args[0]) as? View ?: return@guarded
@@ -119,7 +130,7 @@ internal object LookCards {
     }
 
     private fun dress(v: View, type: Int, radius: Float) {
-        if (type < 1 || type > 4 || radius <= 0f) {
+        if (type < 1 || type > 4 || radius <= 0f || v.getTag(TAG_HEADER) == true) {
             undress(v)
             return
         }

@@ -7,7 +7,9 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
@@ -33,6 +35,7 @@ internal object LookControls {
     private var off = false
     private var sliderOn: Field? = null
     private var sliderOff: Field? = null
+    private var barOff: Field? = null
     private var reported = false
 
     fun install(cl: ClassLoader): Boolean {
@@ -41,6 +44,7 @@ internal object LookControls {
         val init = helper.getDeclaredMethod("initResource", Context::class.java, TypedArray::class.java)
         sliderOn = helper.getDeclaredField("mSliderOn").apply { isAccessible = true }
         sliderOff = helper.getDeclaredField("mSliderOff").apply { isAccessible = true }
+        barOff = helper.getDeclaredField("mMaskUnCheckedSlideBar").apply { isAccessible = true }
         init.createHook {
             after { param ->
                 if (!off && LookEngine.live()) {
@@ -75,9 +79,47 @@ internal object LookControls {
         )
         sliderOn?.set(helper, on)
         sliderOff?.set(helper, offHandle)
+        // The off track gets the Material 3 outline (2 dp, Outline colour). The helper fades this drawable with the switch state, so the outline
+        // fades out as the track turns on.
+        val bar = barOff?.get(helper) as? Drawable
+        if (bar != null && bar !is OutlinedBar) {
+            barOff?.set(
+                helper,
+                OutlinedBar(bar, density, res.getColor(if (night) android.R.color.system_outline_dark else android.R.color.system_outline_light, null)),
+            )
+        }
         if (!reported) {
             reported = true
             HookStatus.look("switch", "applied")
+        }
+    }
+
+    /** The off track with a 2 dp outline drawn along the inside of its bounds, in step with the track's own alpha. */
+    private class OutlinedBar(inner: Drawable, density: Float, color: Int) : DrawableWrapper(inner) {
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = 2f * density
+        }
+        private val rect = RectF()
+
+        init {
+            setBounds(inner.bounds)
+        }
+
+        override fun setAlpha(alpha: Int) {
+            super.setAlpha(alpha)
+            line.alpha = alpha
+        }
+
+        override fun draw(canvas: Canvas) {
+            super.draw(canvas)
+            val b = bounds
+            if (b.isEmpty) return
+            val half = line.strokeWidth / 2f
+            rect.set(b.left + half, b.top + half, b.right - half, b.bottom - half)
+            val r = rect.height() / 2f
+            canvas.drawRoundRect(rect, r, r, line)
         }
     }
 
