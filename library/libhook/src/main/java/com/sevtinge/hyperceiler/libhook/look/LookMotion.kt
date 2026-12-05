@@ -436,7 +436,7 @@ internal object LookMotion {
         a.duration = curve.settleMs
         a.interpolator = curve
         a.addUpdateListener {
-            val r = from + (target - from) * (it.animatedValue as Float)
+            val r = from + (target - from) * it.animatedFraction
             m.current = r
             m.bg.cornerRadius = r
             view.invalidateOutline()
