@@ -1043,7 +1043,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "broken",
+   "status": "untested",
    "note": "Settings rows as separate cards (20 dp ends, 4 dp joints, 2 dp gap, no divider) on every list: both Xiaomi decoration families and the row outline are replaced together. Not proven on the tablet yet, so it stays off."
   },
   {
@@ -1059,7 +1059,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "broken",
+   "status": "untested",
    "note": "Switch handles with a check (on) and an X (off), Material 3. Not proven on the tablet yet, so it stays off."
   },
   {
@@ -1075,7 +1075,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "broken",
+   "status": "untested",
    "note": "Large page title at 36 sp, medium weight. Not proven on the tablet yet, so it stays off."
   },
   {
@@ -1091,7 +1091,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "broken",
+   "status": "untested",
    "note": "Plain details icon on Wi-Fi networks instead of the circled chevron. Not proven on the tablet yet, so it stays off."
   },
   {
@@ -1107,7 +1107,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "broken",
+   "status": "untested",
    "note": "One style for every list header: accent colour, no capital letters. Not proven on the tablet yet, so it stays off."
   },
   {
