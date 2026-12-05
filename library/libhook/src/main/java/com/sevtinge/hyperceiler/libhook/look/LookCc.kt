@@ -189,6 +189,7 @@ internal object LookCc {
                         val view = param.thisObject as? View
                         val bg = param.result as? GradientDrawable
                         if (view != null && bg != null && pluginRes != null && !card.getBoolean(view)) {
+                            LookMotion.noteStock(bg)
                             (bg.mutate() as GradientDrawable).cornerRadius = pluginRes!!.getDimensionPixelSize(cornerId).toFloat()
                         }
                     } catch (t: Throwable) {

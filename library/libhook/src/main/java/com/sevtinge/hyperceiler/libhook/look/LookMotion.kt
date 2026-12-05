@@ -368,6 +368,7 @@ internal object LookMotion {
     private fun restore() {
         off = true
         tileSpring = null
+        restoreTiles()
         synchronized(changed) {
             for (s in saved) {
                 try {
@@ -386,6 +387,25 @@ internal object LookMotion {
         }
     }
 
+    /**
+     * Rollback: a running tile animation is cancelled on the thread that started it (the tile's UI thread) and the tile's background gets
+     * Xiaomi's radius back. The cancel runs the end listener first (it sets the target), so the stock radius is set after it.
+     */
+    private fun restoreTiles() {
+        val all = synchronized(morphs) { morphs.entries.map { it.key to it.value } }
+        morphs.clear()
+        stockRadius.clear()
+        for ((view, m) in all) {
+            view.post {
+                m.anim?.cancel()
+                m.anim = null
+                m.current = m.stock
+                m.bg.cornerRadius = m.stock
+                view.invalidateOutline()
+            }
+        }
+    }
+
     private inline fun guard(what: String, block: () -> Unit) {
         try {
             block()
@@ -399,7 +419,8 @@ internal object LookMotion {
 
     // ---- the tile's corner morph (item 6) -------------------------------------------------------------------------------------------
 
-    private class Morph(var current: Float) {
+    /** [stock] is the radius the drawable had when the look first touched this tile (Xiaomi's), for a rollback. */
+    private class Morph(var current: Float, val stock: Float) {
         var anim: ValueAnimator? = null
         var target = current
         lateinit var bg: GradientDrawable
@@ -407,13 +428,21 @@ internal object LookMotion {
 
     private val morphs: MutableMap<View, Morph> = Collections.synchronizedMap(WeakHashMap())
 
+    /** The radius Xiaomi gave a tile's active background, noted before the look sets its own on it (first sight only). */
+    private val stockRadius: MutableMap<GradientDrawable, Float> = Collections.synchronizedMap(WeakHashMap())
+
+    /** Called with a tile background just as Xiaomi built it, before the look changes its corner. */
+    fun noteStock(bg: GradientDrawable) {
+        if (!stockRadius.containsKey(bg)) stockRadius[bg] = bg.cornerRadius
+    }
+
     /**
      * A Control Center tile's background changes corner: from where it is now to [target] along the tile spring. The first call for a view,
      * a view that is not on screen and a call that changes nothing set the radius at once. Main thread only (the tile hook runs there).
      */
     fun morph(view: View, bg: GradientDrawable, target: Float) {
         val spec = tileSpring
-        val m = morphs.getOrPut(view) { Morph(target) }
+        val m = morphs.getOrPut(view) { Morph(target, stockRadius[bg] ?: bg.cornerRadius) }
         m.bg = bg
         // The same target while its animation runs (the tile asked again): the new drawable joins it where it is.
         if (m.anim != null && m.target == target) {
