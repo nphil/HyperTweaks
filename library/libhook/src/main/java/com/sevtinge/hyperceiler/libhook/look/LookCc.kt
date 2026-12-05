@@ -203,10 +203,11 @@ internal object LookCc {
     private const val TILE_W_DP = 136f
     private const val TILE_H_DP = 72f
     private const val GLYPH_DP = 24f
-    private const val LABEL_SIDE_DP = 12f
-    private const val LABEL_BOTTOM_DP = 10f
-    private const val GLYPH_LIFT_DP = 24f
-    private const val AVD_GLYPH_DP = 42f
+    private const val PAD_START_DP = 16f
+    private const val GAP_DP = 8f
+    private const val PAD_END_DP = 8f
+    private const val CELL_W_DP = 144f
+    private const val PROBE_PX = 64
     private const val MEDIA_W_DP = 280f
     private const val SLIDER_DP = 136f
     private const val SLIDER_HOLDER = "miui.systemui.controlcenter.panel.main.recyclerview.ToggleSliderViewHolder"
@@ -289,11 +290,7 @@ internal object LookCc {
                     val layers = iv.drawable as? android.graphics.drawable.LayerDrawable
                     if (layers != null && layers.numberOfLayers >= 2) {
                         val g = layers.numberOfLayers - 1
-                        if (layers.getDrawable(g) is android.graphics.drawable.AnimatedVectorDrawable) {
-                            val px = Math.round(AVD_GLYPH_DP * d)
-                            layers.setLayerSize(g, px, px)
-                        }
-                        layers.setLayerInset(g, 0, 0, 0, Math.round(GLYPH_LIFT_DP * d))
+                        fitGlyph(layers, g, d)
                         (layers.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.let {
                             it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else TILE_H_DP * d / 2
                             iv.invalidateOutline()
@@ -336,16 +333,87 @@ internal object LookCc {
             val label = labelOf(item) ?: return@guard
             val d = sd()
             val lp = label.layoutParams as android.widget.FrameLayout.LayoutParams
-            lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-            lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            val side = Math.round(LABEL_SIDE_DP * d)
-            lp.setMargins(side, 0, side, Math.round(LABEL_BOTTOM_DP * d))
+            // Pixel: the glyph at the start of the pill, the label beside it, both centred on the pill's height. The label's box is the
+            // pill (same top as the icon frame, 72 dp high), left of it the pad and the glyph, right of it the end pad.
+            val res = pluginRes
+            val topId = res?.getIdentifier("qs_tile_item_icon_margin_top", "dimen", LookSwitches.PLUGIN) ?: 0
+            val top = if (res != null && topId != 0) res.getDimensionPixelSize(topId) else Math.round(4f * d)
+            val edge = (CELL_W_DP - TILE_W_DP) / 2
+            lp.gravity = android.view.Gravity.LEFT or android.view.Gravity.TOP
+            lp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            lp.height = Math.round(TILE_H_DP * d)
+            lp.setMargins(Math.round((edge + PAD_START_DP + GLYPH_DP + GAP_DP) * d), top, Math.round((edge + PAD_END_DP) * d), 0)
             label.layoutParams = lp
-            label.gravity = android.view.Gravity.CENTER
-            label.maxLines = 1
+            label.gravity = android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
+            label.maxLines = 2
             label.ellipsize = android.text.TextUtils.TruncateAt.END
             if (item.indexOfChild(label) != item.childCount - 1) label.bringToFront()
         }
+    }
+
+    private val fitted: MutableMap<android.graphics.drawable.LayerDrawable, Drawable> = WeakHashMap()
+    private var probe: android.graphics.Bitmap? = null
+    private val probePixels = IntArray(PROBE_PX * PROBE_PX)
+
+    /**
+     * Where a glyph's drawn content lies inside its own square, as fractions [left, top, right, bottom], or null when it cannot be measured.
+     * The glyph is drawn once, from a copy of its constant state (a copy of an animated glyph is not started, so nothing of the tile's own
+     * animation is touched), into a 64 px bitmap; the opaque pixels give the box. Runs when a tile builds or changes its glyph.
+     */
+    @Synchronized
+    private fun contentBox(glyph: Drawable): FloatArray? {
+        val copy = glyph.constantState?.newDrawable()?.mutate() ?: return null
+        val bmp = probe ?: android.graphics.Bitmap.createBitmap(PROBE_PX, PROBE_PX, android.graphics.Bitmap.Config.ARGB_8888).also { probe = it }
+        bmp.eraseColor(0)
+        copy.setBounds(0, 0, PROBE_PX, PROBE_PX)
+        copy.draw(android.graphics.Canvas(bmp))
+        bmp.getPixels(probePixels, 0, PROBE_PX, 0, 0, PROBE_PX, PROBE_PX)
+        var l = PROBE_PX
+        var t = PROBE_PX
+        var r = -1
+        var b = -1
+        for (y in 0 until PROBE_PX) {
+            for (x in 0 until PROBE_PX) {
+                if ((probePixels[y * PROBE_PX + x] ushr 24) > 40) {
+                    if (x < l) l = x
+                    if (x > r) r = x
+                    if (y < t) t = y
+                    if (y > b) b = y
+                }
+            }
+        }
+        if (r < 0) return null
+        return floatArrayOf(l.toFloat() / PROBE_PX, t.toFloat() / PROBE_PX, (r + 1).toFloat() / PROBE_PX, (b + 1).toFloat() / PROBE_PX)
+    }
+
+    /**
+     * One glyph size for every tile (Pixel: 24 dp), at the start of the pill, centred on its height. The tile's own glyph layer has a size
+     * that depends on the picture type (a vector 34, a bitmap 30, an animated glyph the whole tile, each with its own padding), so the
+     * layer is sized from the glyph's measured content: the longest side of what is drawn becomes 24 dp and its centre goes to the slot.
+     */
+    private fun fitGlyph(layers: android.graphics.drawable.LayerDrawable, g: Int, d: Float) {
+        val glyph = layers.getDrawable(g)
+        if (fitted[layers] === glyph) return
+        val box = contentBox(glyph)
+        val side = GLYPH_DP * d
+        var size = side
+        var cx = 0.5f
+        var cy = 0.5f
+        if (box != null) {
+            val m = Math.max(box[2] - box[0], box[3] - box[1])
+            if (m >= 0.2f) {
+                size = side / m
+                cx = (box[0] + box[2]) / 2
+                cy = (box[1] + box[3]) / 2
+            }
+        }
+        val slotX = (PAD_START_DP + GLYPH_DP / 2) * d
+        val slotY = TILE_H_DP * d / 2
+        val px = Math.round(size)
+        layers.setLayerGravity(g, android.view.Gravity.LEFT or android.view.Gravity.TOP)
+        layers.setLayerSize(g, px, px)
+        layers.setLayerInset(g, Math.round(slotX - cx * size), Math.round(slotY - cy * size), 0, 0)
+        fitted[layers] = glyph
     }
 
     private fun widenMedia(holder: Any) {
