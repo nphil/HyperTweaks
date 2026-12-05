@@ -19,12 +19,15 @@ import java.lang.reflect.Field
 internal object LookTitle {
     private const val TAG = "HyperTweaks.Look"
     private const val EXPAND = "miuix.appcompat.internal.app.widget.actionbar.ExpandTitle"
+    private const val COLLAPSE = "miuix.appcompat.internal.app.widget.actionbar.CollapseTitle"
     private const val SIZE_SP = 36f
     private const val WEIGHT = 500
+    private const val COLLAPSED_SP = 22f
 
     @Volatile
     private var off = false
     private var view: Field? = null
+    private var collapsedView: Field? = null
     private var reported = false
 
     fun install(cl: ClassLoader): Boolean {
@@ -36,7 +39,7 @@ internal object LookTitle {
             after { param ->
                 if (!off && LookEngine.live()) {
                     try {
-                        style(view?.get(param.thisObject) as? TextView ?: return@after)
+                        style(view?.get(param.thisObject) as? TextView ?: return@after, SIZE_SP)
                     } catch (t: Throwable) {
                         off = true
                         XposedLog.e(TAG, "title style failed", t)
@@ -45,12 +48,28 @@ internal object LookTitle {
                 }
             }
         }
+        // The collapsed title (Title Large, Emphasized: 22 sp, medium weight) is built once per action bar the same way.
+        val collapse = Class.forName(COLLAPSE, false, cl)
+        collapsedView = collapse.getDeclaredField("mCollapseTitleView").apply { isAccessible = true }
+        collapse.getDeclaredMethod("init").createHook {
+            after { param ->
+                if (!off && LookEngine.live()) {
+                    try {
+                        style(collapsedView?.get(param.thisObject) as? TextView ?: return@after, COLLAPSED_SP)
+                    } catch (t: Throwable) {
+                        off = true
+                        XposedLog.e(TAG, "collapsed title style failed", t)
+                        HookStatus.look("title", "failed:collapsed:" + t.javaClass.simpleName)
+                    }
+                }
+            }
+        }
         HookStatus.look("title", "waiting")
         return true
     }
 
-    private fun style(tv: TextView) {
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, SIZE_SP)
+    private fun style(tv: TextView, sp: Float) {
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         tv.typeface = Typeface.create(tv.typeface, WEIGHT, false)
         if (!reported) {
             reported = true

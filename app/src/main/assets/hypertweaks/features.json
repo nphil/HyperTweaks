@@ -1043,8 +1043,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Settings rows as separate cards (20 dp ends, 4 dp joints, 2 dp gap, no divider) on every list: both Xiaomi decoration families and the row outline are replaced together. Not proven on the tablet yet, so it stays off."
+   "status": "verified",
+   "note": "Settings rows as separate cards (20 dp ends, 4 dp joints, 2 dp gap, no divider) on every list; both Xiaomi decoration families and the row outline are replaced together."
   },
   {
    "id": "look_item_controls",
@@ -1059,8 +1059,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Switch handles with a check (on) and an X (off), Material 3. Not proven on the tablet yet, so it stays off."
+   "status": "verified",
+   "note": "Switch handles with a check (on) and an X (off), Material 3, and a 2 dp outline on the off track."
   },
   {
    "id": "look_item_title",
@@ -1075,8 +1075,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Large page title at 36 sp, medium weight. Not proven on the tablet yet, so it stays off."
+   "status": "verified",
+   "note": "Large page title at 36 sp and collapsed title at 22 sp, medium weight."
   },
   {
    "id": "look_item_chevrons",
@@ -1091,8 +1091,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Plain details icon on Wi-Fi networks instead of the circled chevron. Not proven on the tablet yet, so it stays off."
+   "status": "verified",
+   "note": "Plain gear icon on Wi-Fi networks instead of the circled chevron."
   },
   {
    "id": "look_item_headers",
@@ -1107,8 +1107,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "One style for every list header: accent colour, no capital letters. Not proven on the tablet yet, so it stays off."
+   "status": "verified",
+   "note": "One style for every list header: accent colour, 14 sp, no capital letters."
   },
   {
    "id": "look_item_cc",

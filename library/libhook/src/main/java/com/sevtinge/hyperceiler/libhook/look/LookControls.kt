@@ -7,14 +7,13 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.DrawableWrapper
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.lang.reflect.Field
+import java.lang.reflect.Method
 
 /**
  * HYPERTWEAKS: LOOK item 2, the switch handle (Material 3: a check in the handle when on, an X when off).
@@ -36,6 +35,9 @@ internal object LookControls {
     private var sliderOn: Field? = null
     private var sliderOff: Field? = null
     private var barOff: Field? = null
+    private var strokeWidth: Method? = null
+    private var strokeColor: Method? = null
+    private var smooth: Class<*>? = null
     private var reported = false
 
     fun install(cl: ClassLoader): Boolean {
@@ -45,6 +47,12 @@ internal object LookControls {
         sliderOn = helper.getDeclaredField("mSliderOn").apply { isAccessible = true }
         sliderOff = helper.getDeclaredField("mSliderOff").apply { isAccessible = true }
         barOff = helper.getDeclaredField("mMaskUnCheckedSlideBar").apply { isAccessible = true }
+        // The off track is a kit SmoothContainerDrawable2 (rounded clip around the bar colour) that can draw its own stroke inside its bounds and
+        // fades it with the track's alpha.
+        smooth = Class.forName("miuix.smooth.SmoothContainerDrawable2", false, cl).also {
+            strokeWidth = it.getMethod("setStrokeWidth", Int::class.javaPrimitiveType)
+            strokeColor = it.getMethod("setStrokeColor", Int::class.javaPrimitiveType)
+        }
         init.createHook {
             after { param ->
                 if (!off && LookEngine.live()) {
@@ -79,47 +87,15 @@ internal object LookControls {
         )
         sliderOn?.set(helper, on)
         sliderOff?.set(helper, offHandle)
-        // The off track gets the Material 3 outline (2 dp, Outline colour). The helper fades this drawable with the switch state, so the outline
-        // fades out as the track turns on.
-        val bar = barOff?.get(helper) as? Drawable
-        if (bar != null && bar !is OutlinedBar) {
-            barOff?.set(
-                helper,
-                OutlinedBar(bar, density, res.getColor(if (night) android.R.color.system_outline_dark else android.R.color.system_outline_light, null)),
-            )
+        // The off track gets the Material 3 outline (2 dp, Outline colour); it fades out as the track turns on.
+        val bar = barOff?.get(helper)
+        if (bar != null && smooth!!.isInstance(bar)) {
+            strokeWidth!!.invoke(bar, Math.round(2f * density))
+            strokeColor!!.invoke(bar, res.getColor(if (night) android.R.color.system_outline_dark else android.R.color.system_outline_light, null))
         }
         if (!reported) {
             reported = true
             HookStatus.look("switch", "applied")
-        }
-    }
-
-    /** The off track with a 2 dp outline drawn along the inside of its bounds, in step with the track's own alpha. */
-    private class OutlinedBar(inner: Drawable, density: Float, color: Int) : DrawableWrapper(inner) {
-        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
-            style = Paint.Style.STROKE
-            strokeWidth = 2f * density
-        }
-        private val rect = RectF()
-
-        init {
-            setBounds(inner.bounds)
-        }
-
-        override fun setAlpha(alpha: Int) {
-            super.setAlpha(alpha)
-            line.alpha = alpha
-        }
-
-        override fun draw(canvas: Canvas) {
-            super.draw(canvas)
-            val b = bounds
-            if (b.isEmpty) return
-            val half = line.strokeWidth / 2f
-            rect.set(b.left + half, b.top + half, b.right - half, b.bottom - half)
-            val r = rect.height() / 2f
-            canvas.drawRoundRect(rect, r, r, line)
         }
     }
 

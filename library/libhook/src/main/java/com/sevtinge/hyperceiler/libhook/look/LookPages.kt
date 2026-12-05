@@ -28,72 +28,13 @@ internal object LookPages {
     private const val GROUP = "androidx.preference.PreferenceGroup"
     private const val DP = 40
 
-    /** Pages (xml names) whose icons this build replaces. A page is added only after it was opened on the tablet and every icon on it was a palette glyph. */
-    val ENABLED: Set<String> = setOf(
-        "accessibility_color_and_motion",
-        "accessibility_edit_shortcuts",
-        "accessibility_hearing_aids",
-        "accessibility_pointer_and_touchpad",
-        "accessibility_settings",
-        "accessibility_settings_for_setup_wizard",
-        "accessibility_text_reading_options",
-        "adb_wireless_settings",
-        "apps",
-        "bluetooth_device_details_fragment",
-        "bluetooth_le_audio_sharing",
-        "bluetooth_le_audio_streams",
-        "bluetooth_screen",
-        "bundle_notifications_settings",
-        "channel_notification_settings",
-        "connected_devices",
-        "connected_devices_advanced",
-        "contacts_storage_settings",
-        "conversation_notification_settings",
-        "emergency_gesture_settings",
-        "emergency_settings",
-        "ethernet_interface_details",
-        "gesture_navigation_settings",
-        "installed_app_launch_settings",
-        "interact_across_profiles_permissions_details",
-        "languages",
-        "location_settings_personal",
-        "location_settings_workprofile",
-        "miui_lab_settings",
-        "miui_provision_setup_security_settings_picker",
-        "miui_setup_security_settings_picker",
-        "modes_display_settings",
-        "modes_list_settings",
-        "modes_people_settings",
-        "modes_rule_settings",
-        "modifier_keys_settings",
-        "network_provider_calls_sms",
-        "network_provider_internet",
-        "network_provider_settings",
-        "network_provider_sims_list",
-        "notification_access_permission_details",
-        "private_space_hide_locked",
-        "satellite_setting",
-        "screen_usb_function_settings",
-        "security_privacy_settings",
-        "security_settings_fingerprint",
-        "security_settings_fingerprint_limbo",
-        "security_settings_picker",
-        "security_settings_unlock_common",
-        "setup_security_settings_picker",
-        "sound_settings",
-        "storage_category_fragment",
-        "storage_dashboard_fragment",
-        "storage_dashboard_header_fragment",
-        "sub_screen_settings",
-        "system_dashboard_fragment",
-        "user_settings",
-        "vpn_app_management",
-        "wifi_configure_settings",
-        "wifi_network_details_fragment2",
-        "zen_mode_automation_settings",
-        "zen_mode_bypassing_apps",
-        "zen_mode_select_bypassing_apps",
-    )
+    /**
+     * Pages (xml names) whose icons this build replaces. A page is added only after it was reached the way a user reaches it, opened on the tablet and
+     * every icon on it was a palette glyph. Empty on purpose (B12a, 2026-12-05): walking the main list and 20 public settings intents showed no page that
+     * reports icon rows (Xiaomi sets row icons in code on the pages a user reaches), so none could be eye-checked; the old list of 63 names was never
+     * seen applied. The glyph tables stay in `LookGlyphsPages` for the day a page shows up as `seen:` in the status with icons.
+     */
+    val ENABLED: Set<String> = emptySet()
 
     /** Drawables that are glyph-only controls (seek-bar ends, "see all" chevrons): a circle behind them is wrong, so a page that has one stays stock. */
     private val INLINE = setOf("ic_add_24dp", "ic_remove_24dp", "ic_chevron_right_24dp")
