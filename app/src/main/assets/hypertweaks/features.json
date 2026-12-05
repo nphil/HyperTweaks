@@ -1125,6 +1125,294 @@
    ],
    "status": "verified",
    "note": "Control Center without glass: tiles, sliders and cards in palette colours."
+  },
+  {
+   "id": "gestures_default_home",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_default_home"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.DefaultHomeFlag"
+   ],
+   "status": "untested",
+   "note": "Makes Xiaomi's home screen treat itself as the default home so its gesture windows get built. Off by default; not yet checked on the tablet."
+  },
+  {
+   "id": "gestures_stays_alive",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_stays_alive"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LauncherStaysAlive"
+   ],
+   "status": "untested",
+   "note": "Keeps Xiaomi's home screen running behind another launcher."
+  },
+  {
+   "id": "gestures_app_thread",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_app_thread"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.AppThreadFix"
+   ],
+   "status": "untested",
+   "note": "Runs gesture code on the thread the system expects."
+  },
+  {
+   "id": "gestures_tracking",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_tracking"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.GestureTracking"
+   ],
+   "status": "untested",
+   "note": "Swipe-up, swipe-home and recents gestures work with another launcher as home."
+  },
+  {
+   "id": "gestures_launcher_lifecycle",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_launcher_lifecycle"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LauncherLifecycle"
+   ],
+   "status": "untested",
+   "note": "Keeps Xiaomi's launcher screen running but hidden so recents open fast."
+  },
+  {
+   "id": "gestures_home_handoff",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_home_handoff"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.HomeHandoff"
+   ],
+   "status": "untested",
+   "note": "Every swipe home lands on your real launcher."
+  },
+  {
+   "id": "gestures_leaving_recents",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_leaving_recents"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LeavingRecents"
+   ],
+   "status": "untested",
+   "note": "Closing recents returns to your real launcher."
+  },
+  {
+   "id": "gestures_setting",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_setting"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.GestureSetting"
+   ],
+   "status": "untested",
+   "note": "Turns gesture navigation back on when a launcher change switched it off."
+  },
+  {
+   "id": "gestures_icon_target",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_icon_target"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.IconTarget"
+   ],
+   "status": "untested",
+   "note": "Open animations grow from the icon you tapped in your launcher."
+  },
+  {
+   "id": "gestures_floating_icon",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_floating_icon"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.FloatingIcon"
+   ],
+   "status": "untested",
+   "note": "The flying icon during open and close animations."
+  },
+  {
+   "id": "gestures_icon_slot",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_icon_slot"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.IconSlot"
+   ],
+   "status": "untested",
+   "note": "Your launcher's icon follows Xiaomi's closing animation."
+  },
+  {
+   "id": "gestures_wallpaper_zoom",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_wallpaper_zoom"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.WallpaperZoom"
+   ],
+   "status": "untested",
+   "note": "Wallpaper zooms between home and apps as on stock."
+  },
+  {
+   "id": "gestures_picture_touches",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_picture_touches"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.PictureTouches"
+   ],
+   "status": "untested",
+   "note": "Taps on the picture of your launcher open the app you tapped."
+  },
+  {
+   "id": "gestures_light_desktop",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_light_desktop"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LightDesktop"
+   ],
+   "status": "untested",
+   "note": "Xiaomi's own desktop and drawer are not built while another launcher is home."
+  },
+  {
+   "id": "gestures_no_dock",
+   "section": "home",
+   "target": "com.miui.home",
+   "keys": [
+    "gestures_no_dock"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.NoDock"
+   ],
+   "status": "untested",
+   "note": "Xiaomi's dock stays hidden over your launcher."
+  },
+  {
+   "id": "gestures_launcher_icons",
+   "section": "home",
+   "target": "ginlemon.flowerfree",
+   "keys": [
+    "gestures_launcher_icons"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LauncherIcons"
+   ],
+   "status": "untested",
+   "note": "Your launcher tells Xiaomi's home where its icons are. Runs inside Smart Launcher (or Lawnchair)."
+  },
+  {
+   "id": "gestures_launcher_handover",
+   "section": "home",
+   "target": "ginlemon.flowerfree",
+   "keys": [
+    "gestures_launcher_handover"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LauncherHandover"
+   ],
+   "status": "untested",
+   "note": "Your launcher passes icon taps to Xiaomi's home so its open animation plays."
+  },
+  {
+   "id": "gestures_launcher_wallpaper",
+   "section": "home",
+   "target": "ginlemon.flowerfree",
+   "keys": [
+    "gestures_launcher_wallpaper"
+   ],
+   "screen": {
+    "xml": "home_gestures"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.gestures.LauncherWallpaper"
+   ],
+   "status": "untested",
+   "note": "Your launcher keeps the wallpaper at the stock home level."
   }
  ]
 }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_gestures_title">Home screen gestures</string>
+    <string name="home_gestures_default_home_title">Gestures: default-home flag</string>
+    <string name="home_gestures_default_home_desc">Makes Xiaomi\'s home screen believe it is the default home, so its swipe gestures and recents get built. Most switches below need this one.</string>
+    <string name="home_gestures_stays_alive_title">Gestures: keep Xiaomi home running behind</string>
+    <string name="home_gestures_stays_alive_desc">Keeps Xiaomi\'s home screen running in the background while another launcher is your home. Needs the default-home flag.</string>
+    <string name="home_gestures_app_thread_title">Gestures: app thread fix</string>
+    <string name="home_gestures_app_thread_desc">Makes gesture code run on the thread the system expects. Needs nothing else.</string>
+    <string name="home_gestures_tracking_title">Gestures: swipe tracking</string>
+    <string name="home_gestures_tracking_desc">Lets Xiaomi\'s swipe-up, swipe-home and recents gestures follow your finger while another launcher is home. Needs the default-home flag.</string>
+    <string name="home_gestures_launcher_lifecycle_title">Gestures: hidden launcher stays ready</string>
+    <string name="home_gestures_launcher_lifecycle_desc">Keeps Xiaomi\'s launcher screen running but invisible, so recents open instantly. Needs: keep Xiaomi home running behind.</string>
+    <string name="home_gestures_home_handoff_title">Gestures: swipe home lands on your launcher</string>
+    <string name="home_gestures_home_handoff_desc">Every swipe home goes to your real launcher instead of Xiaomi\'s. Needs: hidden launcher stays ready.</string>
+    <string name="home_gestures_leaving_recents_title">Gestures: leaving recents shows your launcher</string>
+    <string name="home_gestures_leaving_recents_desc">Closing recents brings you back to your real launcher. Needs: hidden launcher stays ready.</string>
+    <string name="home_gestures_setting_title">Gestures: keep gesture navigation on</string>
+    <string name="home_gestures_setting_desc">Turns gesture navigation back on when changing the default launcher switched it off. Needs the default-home flag.</string>
+    <string name="home_gestures_icon_target_title">Gestures: open animation from the real icon</string>
+    <string name="home_gestures_icon_target_desc">App-open animations grow from the icon you tapped in your launcher. Needs the default-home flag.</string>
+    <string name="home_gestures_floating_icon_title">Gestures: flying icon</string>
+    <string name="home_gestures_floating_icon_desc">Shows the flying icon during open and close animations. Needs: open animation from the real icon.</string>
+    <string name="home_gestures_icon_slot_title">Gestures: icon follows the closing animation</string>
+    <string name="home_gestures_icon_slot_desc">Keeps your launcher\'s icon in step with Xiaomi\'s closing animation. Needs the default-home flag.</string>
+    <string name="home_gestures_wallpaper_zoom_title">Gestures: wallpaper zoom</string>
+    <string name="home_gestures_wallpaper_zoom_desc">The wallpaper zooms between home and apps as on stock. Needs the default-home flag.</string>
+    <string name="home_gestures_picture_touches_title">Gestures: taps on the launcher picture</string>
+    <string name="home_gestures_picture_touches_desc">While Xiaomi\'s launcher shows a picture of yours, a tap on it opens what you tapped in your real launcher. Needs: hidden launcher stays ready.</string>
+    <string name="home_gestures_light_desktop_title">Gestures: light Xiaomi desktop</string>
+    <string name="home_gestures_light_desktop_desc">Xiaomi\'s own desktop and app drawer are not built while another launcher is home, which saves memory. Needs: hidden launcher stays ready.</string>
+    <string name="home_gestures_no_dock_title">Gestures: hide Xiaomi\'s dock</string>
+    <string name="home_gestures_no_dock_desc">Keeps Xiaomi\'s dock from appearing over your launcher. Needs the default-home flag.</string>
+    <string name="home_gestures_launcher_icons_title">Gestures: your launcher reports its icons</string>
+    <string name="home_gestures_launcher_icons_desc">Your launcher tells Xiaomi\'s home where its icons are and when it is back in view. Applies when that launcher restarts.</string>
+    <string name="home_gestures_launcher_handover_title">Gestures: your launcher hands taps to Xiaomi home</string>
+    <string name="home_gestures_launcher_handover_desc">Icon taps are passed to Xiaomi\'s home so its open animation plays. Needs: your launcher reports its icons. Applies when that launcher restarts.</string>
+    <string name="home_gestures_launcher_wallpaper_title">Gestures: your launcher holds the wallpaper</string>
+    <string name="home_gestures_launcher_wallpaper_desc">Your launcher keeps the wallpaper at the stock home level, so it does not jump when the two hand over. Applies when that launcher restarts.</string>
+</resources>

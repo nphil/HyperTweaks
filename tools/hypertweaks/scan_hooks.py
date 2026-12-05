@@ -24,6 +24,8 @@ READ_BOOL = ("getBoolean", "isFeatureEnabled", "readBoolean", "readBit")
 READ_OTHER = ("getInt", "getString", "getStringAsInt", "getStringSet", "getLong", "getFloat", "readInt")
 # Helpers whose first argument is the snapshot being read and the second the key.
 SNAPSHOT_READERS = ("readBoolean", "readBit", "readInt")
+# Files whose getBoolean/getInt/getString calls read Bundles and Settings.Global, never preferences (B6 gestures link).
+NOT_PREFERENCE_READS = ("gestures/IconSync.java", "gestures/MiuiHomeSide.java", "gestures/InstantTransition.java")
 
 
 def source_files():
@@ -136,6 +138,8 @@ def scan_reads(files, consts):
     booleans, other, default_on = set(), set(), set()
     call = re.compile(r'\b(' + "|".join(READ_BOOL + READ_OTHER) + r')\(')
     for path in files:
+        if path.replace(os.sep, "/").endswith(NOT_PREFERENCE_READS):
+            continue
         text = code(path)
         for m in call.finditer(text):
             name = m.group(1)

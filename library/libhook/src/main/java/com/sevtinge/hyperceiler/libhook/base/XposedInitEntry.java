@@ -465,6 +465,8 @@ public class XposedInitEntry extends XposedModule {
                 loadSystemEntryHooks(target);
             }
             invokeInit(target);
+            // HYPERTWEAKS: B6 home-screen gestures (never throws; does nothing unless one of its switches is on).
+            com.sevtinge.hyperceiler.libhook.gestures.GestureEntry.install(this, processName, target.getPackageName(), target.getClassLoader());
         }
         // 热重载时个别规则会自行捕获初始化异常并写入 BaseLoad；必须在 EzHookTool 批次
         // 发布任何新物理 hook 前把它们转回失败，不能等旧 hook 已收尾后才发现。
