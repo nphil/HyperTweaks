@@ -127,11 +127,13 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_headers")) on += LookSwitches.ITEM_HEADERS
             if (PrefsBridge.getBoolean("look_item_power")) on += LookSwitches.ITEM_POWER
             if (PrefsBridge.getBoolean("look_item_lock")) on += LookSwitches.ITEM_LOCK
+            if (PrefsBridge.getBoolean("look_item_motion")) on += LookSwitches.ITEM_MOTION
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
             itemShapes = StyleTable.LAYER_SHAPES in layers
             itemColors = StyleTable.LAYER_COLORS in layers
+            hostSurfaces = surfaces
             hostLoader = classLoader
             hostPkg = pkg
             val tPrefs = SystemClock.elapsedRealtimeNanos()
@@ -345,6 +347,7 @@ object LookEngine {
     private var items: Set<String> = emptySet()
     private var itemShapes = false
     private var itemColors = false
+    private var hostSurfaces: Set<String> = emptySet()
     private var hostLoader: ClassLoader? = null
 
     /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
@@ -466,6 +469,14 @@ object LookEngine {
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "lock screen install failed", t)
                 HookStatus.look("lock", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("motion" in items) {
+            try {
+                if (!LookMotion.install(cl, hostPkg ?: "", hostSurfaces)) HookStatus.look("motion", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "motion install failed", t)
+                HookStatus.look("motion", "failed:" + t.javaClass.simpleName)
             }
         }
         if ("volume" in items) {
@@ -615,6 +626,7 @@ object LookEngine {
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
         "power" to listOf("power"),
         "lock" to listOf("lock"),
+        "motion" to listOf("motion", "motion_settings", "motion_shade", "motion_cc", "motion_press"),
         "volume" to listOf("volume"),
     )
     private var itemsStarted = false

@@ -122,6 +122,20 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void motionRunsInEveryHostThatHasASurfaceAndNeverWithoutOne() {
+        Set<String> settings = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_MOTION);
+        assertEquals(Set.of("motion"), LookSwitches.activeItems(SETTINGS, settings::contains));
+        Set<String> shade = on(LookSwitches.MASTER, LookSwitches.SURFACE_SHADE, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_MOTION);
+        assertEquals(Set.of("motion"), LookSwitches.activeItems(SYSTEMUI, shade::contains));
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_MOTION}) {
+            Set<String> s = new HashSet<>(shade);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.ALL_KEYS.contains(LookSwitches.ITEM_MOTION));
+    }
+
+    @Test
     public void theControlCenterItemNeedsTheControlCenterSurface() {
         Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
         assertEquals(Set.of("cc"), LookSwitches.activeItems(SYSTEMUI, all::contains));

@@ -26,6 +26,7 @@ object Material3ePack {
         backdropOf = { M3eBackdrop(v) },
         volumeOf = { M3eVolume(v) },
         lockOf = { M3eLock(v) },
+        motionOf = { M3eMotion(v) },
         font = FontSpec("hypertweaks/look/packs/material3e/fonts/GoogleSansFlex.ttf", intArrayOf(100, 200, 300, 400, 500, 600, 700, 800, 900)),
     )
 }

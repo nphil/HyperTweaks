@@ -28,6 +28,7 @@ public final class LookSwitches {
     public static final String ITEM_HEADERS = "look_item_headers";
     public static final String ITEM_POWER = "look_item_power";
     public static final String ITEM_LOCK = "look_item_lock";
+    public static final String ITEM_MOTION = "look_item_motion";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
     /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
@@ -43,7 +44,7 @@ public final class LookSwitches {
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
-        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK);
+        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -149,7 +150,7 @@ public final class LookSwitches {
      * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards), {@code controls} (switch handles), {@code title} (large page title), {@code chevrons} (Wi-Fi details button), {@code headers} (list headers),
      * {@code cc} (Control Center in the palette; needs the Control Center surface itself), {@code volume} (the volume panel's track, fill and icon
      * colours from the pack; part of the volume surface, which has no item switch of its own: size without colours would be a half-converted
-     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself).
+     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself), {@code motion} (Material 3 Expressive springs in the surfaces that are on: Settings, the shade, the Control Center).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -188,6 +189,9 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("lock")) {
             items.add("lock");
+        }
+        if (on.test(ITEM_MOTION)) {
+            items.add("motion");
         }
         return items;
     }

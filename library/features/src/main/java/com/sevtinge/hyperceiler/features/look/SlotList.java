@@ -136,7 +136,21 @@ public final class SlotList {
             dimen("cc.label.top.fallback", "dp", false, true),
             integer("panel.backdrop.alpha", false, true),
             integer("panel.backdrop.blend", false, true),
-            color("panel.backdrop.surface", false, true)
+            color("panel.backdrop.surface", false, true),
+            integer("motion.spatial.fast.damping", false, true),
+            integer("motion.spatial.fast.stiffness", false, true),
+            integer("motion.spatial.default.damping", false, true),
+            integer("motion.spatial.default.stiffness", false, true),
+            integer("motion.spatial.slow.damping", false, true),
+            integer("motion.spatial.slow.stiffness", false, true),
+            integer("motion.effects.fast.damping", false, true),
+            integer("motion.effects.fast.stiffness", false, true),
+            integer("motion.effects.default.damping", false, true),
+            integer("motion.effects.default.stiffness", false, true),
+            integer("motion.effects.slow.damping", false, true),
+            integer("motion.effects.slow.stiffness", false, true),
+            integer("motion.tile.damping", false, true),
+            integer("motion.tile.stiffness", false, true)
     ));
 
     private final List<Slot> slots;

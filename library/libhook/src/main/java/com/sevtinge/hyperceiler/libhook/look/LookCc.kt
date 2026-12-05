@@ -287,8 +287,14 @@ internal object LookCc {
                         val g = layers.numberOfLayers - 1
                         fitGlyph(layers, g, d)
                         (layers.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.let {
-                            it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else tiles.inactiveCornerPx(d)
-                            iv.invalidateOutline()
+                            val radius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else tiles.inactiveCornerPx(d)
+                            if (LookMotion.tileSpring != null) {
+                                // HYPERTWEAKS: item 6, the corner goes from the old radius to the new one with the pack's tile spring.
+                                LookMotion.morph(iv, it, radius)
+                            } else {
+                                it.cornerRadius = radius
+                                iv.invalidateOutline()
+                            }
                         }
                     }
                     val item = v.parent?.parent as? android.view.ViewGroup ?: return@guard

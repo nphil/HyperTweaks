@@ -94,6 +94,11 @@
             android:key="prefs_key_look_item_lock"
             android:title="@string/look_google_lock_title"
             android:summary="@string/look_google_lock_desc"/>
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="prefs_key_look_item_motion"
+            android:title="@string/look_google_motion_title"
+            android:summary="@string/look_google_motion_desc"/>
         <fan.preference.DropDownPreference
             android:defaultValue="material3e"
             android:key="prefs_key_look_pack"

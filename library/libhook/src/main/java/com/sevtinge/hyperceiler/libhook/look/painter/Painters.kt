@@ -162,6 +162,26 @@ interface LockClockPainter {
     val timeWeight: Int
 }
 
+/** One spring in the units Xiaomi's animation kit takes (damping ratio, response in seconds) and in the units of the design tokens (damping ratio, stiffness). */
+class SpringSpec(val damping: Float, val stiffness: Float) {
+    /** The kit's response time: the period of the undamped spring, 2 pi / sqrt(k). */
+    val response: Float = (2.0 * Math.PI / Math.sqrt(stiffness.toDouble())).toFloat()
+}
+
+/**
+ * The pack's motion: the six spring tokens (spatial for size, position and scale; effects for colour and alpha; each fast, default and
+ * slow) and the spring a tile's corner morphs with. Values are slots, so a pack with another language gives other springs.
+ */
+interface MotionPainter {
+    val spatialFast: SpringSpec
+    val spatialDefault: SpringSpec
+    val spatialSlow: SpringSpec
+    val effectsFast: SpringSpec
+    val effectsDefault: SpringSpec
+    val effectsSlow: SpringSpec
+    val tile: SpringSpec
+}
+
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
@@ -185,6 +205,7 @@ class PainterSet(
     backdropOf: () -> BackdropPainter,
     volumeOf: () -> VolumePainter,
     lockOf: () -> LockClockPainter,
+    motionOf: () -> MotionPainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -200,4 +221,5 @@ class PainterSet(
     val backdrop: BackdropPainter by lazy(backdropOf)
     val volume: VolumePainter by lazy(volumeOf)
     val lock: LockClockPainter by lazy(lockOf)
+    val motion: MotionPainter by lazy(motionOf)
 }

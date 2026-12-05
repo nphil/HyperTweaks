@@ -61,7 +61,9 @@ public final class HookRegistrar {
         /** Replaces the volume plugin's column blend and icon colour setters (VolumeColumn.setSliderBlendColor and updateIconColor) for the panel's columns, item 4: at creation, on expand or collapse and on a stream update, never per frame; the track, fill and icon colour come from the pack. */
         VOLUME_COLUMN,
         /** Before and after the lock screen clock applies a style (PadExclusiveAClock.setClockStyleInfo) and after it applies its colour (PadExclusiveAClock.updateColor), item 12: when a clock style is applied or the palette changes, never per second or per frame; the pack's typeface and text colours go on the clock's two text views and Xiaomi's glass effect is switched off for them. */
-        LOCK_CLOCK
+        LOCK_CLOCK,
+        /** The spring objects Xiaomi's code creates once (static ease fields and configs of its animation kit, read when the process or the Control Center plugin loads, and the two press configs after FolmeTouch's constructor), item 5: each is changed in place once to the pack's spring, never per frame. */
+        MOTION_SPRING
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
