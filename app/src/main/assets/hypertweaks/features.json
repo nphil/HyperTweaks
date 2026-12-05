@@ -948,7 +948,7 @@
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
    "status": "untested",
-   "note": "Volume panel as one slim 60 dp pill in palette colours, with a soft blur behind it."
+   "note": "Volume panel as one slim 60 dp pill in palette colours, with a soft blur behind it. Not finished: the size applies, but the fill and track stay Xiaomi's own colours, so it stays off."
   },
   {
    "id": "look_layer_colors",
@@ -1157,7 +1157,7 @@
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
    "status": "untested",
-   "note": "Power key menu as Android's own round-button menu in palette colours, instead of Xiaomi's slide to power off."
+   "note": "Power key menu as Android's own round-button menu in palette colours, instead of Xiaomi's slide to power off. Works on the tablet, but it needs the volume switch, which is not finished, so it stays off."
   },
   {
    "id": "gestures_default_home",
