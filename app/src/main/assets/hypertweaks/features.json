@@ -1172,8 +1172,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Lock screen like Pixel: clock and date in Google Sans Flex and palette colours (no glass), notification cards as in the shade. Xiaomi's charging details stay. Not checked on the tablet yet."
+   "status": "verified",
+   "note": "Lock screen like Pixel: clock and date in Google Sans Flex and palette colours (no glass), notification cards as in the shade. Xiaomi's charging details stay. Checked on the tablet in light and dark. Not changed: Pixel's stacked two-line clock, the bottom shortcuts (not shown on this tablet) and the charging text size."
   },
   {
    "id": "gestures_default_home",
