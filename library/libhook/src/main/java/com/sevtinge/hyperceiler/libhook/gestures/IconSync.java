@@ -39,6 +39,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.sevtinge.hyperceiler.features.gestures.FolderMemory;
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups;
 
 import java.lang.ref.WeakReference;
@@ -1109,6 +1110,8 @@ final class IconSync {
 
     /** package -> {icon rect, tile rect} of the home-screen folder it was last opened from */
     private static final Map<String, int[]> folders = new HashMap<>();
+    /** apps whose folder was learned from a tap since this process started (guarded by {@code folders}) */
+    private static final Set<String> learnedFolders = new HashSet<>();
     private static int[] folderTap;
     private static long folderTapAt;
     private static boolean lastHomeState = true;
@@ -1153,6 +1156,7 @@ final class IconSync {
             int[] old = folders.get(target);
             if (old != null && java.util.Arrays.equals(old, tap)) return;
             folders.put(target, tap);
+            learnedFolders.add(target);
             if (folders.size() > 300) folders.remove(folders.keySet().iterator().next());
             io.post(() -> saveFolders(a)); // the preferences file is read on first use: not on the main thread
         }
@@ -1169,14 +1173,16 @@ final class IconSync {
         foldersLoaded = true;
         try {
             Map<String, ?> all = c.getSharedPreferences("hypertweaks_gesture_folders", Context.MODE_PRIVATE).getAll();
-            synchronized (folders) {
-                for (Map.Entry<String, ?> e : all.entrySet()) {
-                    String[] p = String.valueOf(e.getValue()).split(",");
-                    if (p.length != 8) continue;
-                    int[] v = new int[8];
-                    for (int i = 0; i < 8; i++) v[i] = Integer.parseInt(p[i]);
-                    folders.put(e.getKey(), v);
-                }
+            Map<String, int[]> saved = new HashMap<>();
+            for (Map.Entry<String, ?> e : all.entrySet()) {
+                String[] p = String.valueOf(e.getValue()).split(",");
+                if (p.length != 8) continue;
+                int[] v = new int[8];
+                for (int i = 0; i < 8; i++) v[i] = Integer.parseInt(p[i]);
+                saved.put(e.getKey(), v);
+            }
+            synchronized (folders) { // what a tap taught since the start is newer than what was saved
+                FolderMemory.mergeSaved(folders, saved, learnedFolders);
             }
         } catch (Throwable t) {
             Log.w(TAG, "remembered folders could not be read", t);
