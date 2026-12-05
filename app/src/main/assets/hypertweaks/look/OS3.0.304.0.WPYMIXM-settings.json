@@ -816,34 +816,6 @@
    "ref_night_id": "0x0106008b"
   },
   {
-   "name": "miuix_preference_navigation_item_selected_color_light",
-   "id": "0x7f060a8b",
-   "type": "color",
-   "layer": "colors",
-   "ref": "system_surface_container_light",
-   "ref_id": "0x01060070",
-   "configs": [
-    {
-     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-     "stock": "#14000000"
-    }
-   ]
-  },
-  {
-   "name": "miuix_preference_navigation_item_selected_color_dark",
-   "id": "0x7f060a8a",
-   "type": "color",
-   "layer": "colors",
-   "ref": "system_surface_container_dark",
-   "ref_id": "0x0106009b",
-   "configs": [
-    {
-     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-     "stock": "#1fffffff"
-    }
-   ]
-  },
-  {
    "name": "miuix_appcompat_edit_text_search_bg_color_light",
    "id": "0x7f0606c7",
    "type": "color",
@@ -954,6 +926,174 @@
      "stock": "@0x7f060a2f"
     }
    ]
+  },
+  {
+   "name": "miuix_preference_connect_bg_connected_color_light",
+   "id": "0x7f060a68",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_container_light",
+   "ref_id": "0x0106005e",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060871"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_connect_bg_connected_color_dark",
+   "id": "0x7f060a67",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_container_dark",
+   "ref_id": "0x01060089",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff0073dd"
+    }
+   ]
+  },
+  {
+   "name": "miuix_preference_connect_icon_connected_color",
+   "id": "0x7f060a6d",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_container_light",
+   "ref_id": "0x0106005f",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    }
+   ],
+   "ref_night": "system_on_primary_container_dark",
+   "ref_night_id": "0x0106008a"
+  },
+  {
+   "name": "miuix_preference_connect_title_connected_color",
+   "id": "0x7f060a77",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_container_light",
+   "ref_id": "0x0106005f",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    }
+   ],
+   "ref_night": "system_on_primary_container_dark",
+   "ref_night_id": "0x0106008a"
+  },
+  {
+   "name": "miuix_preference_connect_summary_connected_color",
+   "id": "0x7f060a72",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_container_light",
+   "ref_id": "0x0106005f",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#99ffffff"
+    }
+   ],
+   "ref_night": "system_on_primary_container_dark",
+   "ref_night_id": "0x0106008a"
+  },
+  {
+   "name": "wifi_add_network_title_color",
+   "id": "0x7f060e7d",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482ff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff277af7"
+    }
+   ],
+   "ref_night": "system_primary_dark",
+   "ref_night_id": "0x0106008b"
+  },
+  {
+   "name": "light_color_mode",
+   "id": "0x7f06025e",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482ff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ccffffff"
+    }
+   ],
+   "ref_night": "system_on_surface_dark",
+   "ref_night_id": "0x01060098"
+  },
+  {
+   "name": "dark_color_mode",
+   "id": "0x7f060146",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_surface_light",
+   "ref_id": "0x0106006d",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#cc000000"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff4788ff"
+    }
+   ],
+   "ref_night": "system_primary_dark",
+   "ref_night_id": "0x0106008b"
+  },
+  {
+   "name": "dark_color_mode_outer",
+   "id": "0x7f060148",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482ff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff3482ff"
+    }
+   ],
+   "ref_night": "system_primary_dark",
+   "ref_night_id": "0x0106008b"
   },
   {
    "name": "miuix_default_color_primary_light",
