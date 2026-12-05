@@ -38,6 +38,8 @@ import java.util.WeakHashMap
 object LookEngine {
     private const val TAG = "HyperTweaks.Look"
     private const val RULE_ID = "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+    private const val SETTINGS_PKG = "com.android.settings"
+    private var hostPkg: String? = null
 
     /** One verified table of a process: its loader and the APK it is for. A process has one per table (SystemUI's plugin APK would add a second). */
     private class Bundle(
@@ -113,6 +115,7 @@ object LookEngine {
             items = LookSwitches.activeItems(pkg) { it in on }
             itemShapes = StyleTable.LAYER_SHAPES in layers
             hostLoader = classLoader
+            hostPkg = pkg
             val tPrefs = SystemClock.elapsedRealtimeNanos()
             if (layers.isEmpty()) {
                 HookStatus.look("state", "off")
@@ -299,9 +302,36 @@ object LookEngine {
     private var hostLoader: ClassLoader? = null
 
     /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
+    private val reporter: java.util.concurrent.ExecutorService by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "ht-look-report").apply { isDaemon = true } }
+    }
+
+    /**
+     * HYPERTWEAKS: in Settings the item hooks are installed on a worker thread while the main thread finishes the app's own start; the
+     * next message of the main thread (the first activity's launch) waits for them at the front of the queue, so every hook is in place
+     * before any Settings page code runs. SystemUI installs in line: its plugin loads on its own threads and has no such join point.
+     */
     private fun startItems() {
         val cl = hostLoader ?: return
         itemsStarted = true
+        if (hostPkg != SETTINGS_PKG) return runItems(cl)
+        val done = java.util.concurrent.CountDownLatch(1)
+        Thread({
+            try {
+                runItems(cl)
+            } finally {
+                done.countDown()
+            }
+        }, "ht-look-items").apply { isDaemon = true }.start()
+        main.postAtFrontOfQueue {
+            val w = SystemClock.elapsedRealtimeNanos()
+            done.await(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            HookStatus.look("items_join_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - w) / 1_000_000.0))
+        }
+    }
+
+    private fun runItems(cl: ClassLoader) {
+        val tItems = SystemClock.elapsedRealtimeNanos()
         if ("icons" in items) {
             val ts = SystemClock.elapsedRealtimeNanos()
             try {
@@ -376,6 +406,7 @@ object LookEngine {
                 HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
             }
         }
+        HookStatus.look("items_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - tItems) / 1_000_000.0))
     }
 
     private val CANARY_VALUE = Regex("""(-?[0-9.]+)(dp|sp)""")
@@ -457,15 +488,25 @@ object LookEngine {
                 if (a.font) LookFont.start(HookStatus.moduleApk(), main)
                 startItems()
             }
-            for (b in a.bundles) {
-                if (b.prepared.apks[0].path !in paths) continue
-                for (c in b.prepared.checks) {
-                    val id = java.lang.Long.decode(c.id()).toInt()
-                    when (c.kind()) {
-                        "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
-                        "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
-                        else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
+            // HYPERTWEAKS: the status rows (one formatted string per changed value, a dozen to a hundred per Resources object) are only a
+            // read-back for the tests and the app: they are written on a worker thread, not on the start path.
+            val paths2 = paths
+            val bundles = a.bundles
+            reporter.execute {
+                try {
+                    for (b in bundles) {
+                        if (b.prepared.apks[0].path !in paths2) continue
+                        for (c in b.prepared.checks) {
+                            val id = java.lang.Long.decode(c.id()).toInt()
+                            when (c.kind()) {
+                                "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
+                                "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
+                                else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
+                            }
+                        }
                     }
+                } catch (t: Throwable) {
+                    XposedLog.e(TAG, "check rows failed", t)
                 }
             }
         } catch (t: Throwable) {
