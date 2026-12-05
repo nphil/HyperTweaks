@@ -206,6 +206,8 @@ internal object LookCc {
     private const val LABEL_SIDE_DP = 12f
     private const val LABEL_BOTTOM_DP = 19f
     private const val MEDIA_W_DP = 280f
+    private const val SLIDER_DP = 136f
+    private const val SLIDER_HOLDER = "miui.systemui.controlcenter.panel.main.recyclerview.ToggleSliderViewHolder"
 
     private var stateInt: Field? = null
     private val labelColorIds = IntArray(3)
@@ -246,6 +248,7 @@ internal object LookCc {
         val updM = tile.declaredMethods.filter { it.name == "updateIconInternal" && it.parameterCount == 5 }
         val itemSize = Class.forName(TILE_VIEW, false, loader).getDeclaredMethod("updateSize")
         val mediaSize = Class.forName(MEDIA_HOLDER, false, loader).getDeclaredMethod("updateSize").apply { isAccessible = true }
+        val mediaRadius = Class.forName(MEDIA_HOLDER, false, loader).getDeclaredMethod("updateRadius").apply { isAccessible = true }
         if (updM.size != 1 || card.type != java.lang.Boolean.TYPE) {
             HookStatus.look("cc_geometry", "skipped:shape")
             return
@@ -254,6 +257,7 @@ internal object LookCc {
         HookRegistrar.require("CC_TILE_ICON")
         HookRegistrar.require("CC_TILE_LABEL")
         HookRegistrar.require("CC_MEDIA_SIZE")
+        HookRegistrar.require("CC_SLIDER_SIZE")
         sizeM.createHook {
             after { param ->
                 if (!off && LookEngine.live()) guard("size") {
@@ -276,15 +280,17 @@ internal object LookCc {
                     if (card.getBoolean(v)) return@guard
                     val iv = iconF.get(v) as android.widget.ImageView
                     val d = v.resources.displayMetrics.density
-                    val layers = iv.drawable as? android.graphics.drawable.LayerDrawable
-                    if (layers != null && layers.numberOfLayers >= 2) {
-                        val g = layers.numberOfLayers - 1
-                        val px = Math.round(GLYPH_DP * d)
-                        layers.setLayerSize(g, px, px)
-                        layers.setLayerInset(g, 0, 0, 0, Math.round(LABEL_BOTTOM_DP * d))
-                    }
                     val st = stateF.get(v) ?: return@guard
                     val f = stateInt ?: st.javaClass.getField("state").also { stateInt = it }
+                    val active = f.getInt(st) == 2
+                    val layers = iv.drawable as? android.graphics.drawable.LayerDrawable
+                    if (layers != null && layers.numberOfLayers >= 2) {
+                        layers.setLayerInset(layers.numberOfLayers - 1, 0, 0, 0, Math.round(LABEL_BOTTOM_DP * d))
+                        (layers.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.let {
+                            it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else TILE_H_DP * d / 2
+                            iv.invalidateOutline()
+                        }
+                    }
                     val item = v.parent?.parent as? android.view.ViewGroup ?: return@guard
                     val c = labelColor(f.getInt(st))
                     if (c != 0) labelOf(item)?.setTextColor(c)
@@ -307,20 +313,37 @@ internal object LookCc {
                     label.maxLines = 1
                     label.ellipsize = android.text.TextUtils.TruncateAt.END
                     label.bringToFront()
+                    HookStatus.look("cc_label_dbg", "vis=" + label.visibility + " len=" + label.text.length + " idx=" + item.indexOfChild(label) + "/" + item.childCount)
                 }
             }
         }
-        mediaSize.createHook {
+        val sliderSize = Class.forName(SLIDER_HOLDER, false, loader).getDeclaredMethod("updateSize")
+        mediaSize.createHook { after { param -> widenMedia(param.thisObject) } }
+        mediaRadius.createHook { after { param -> widenMedia(param.thisObject) } }
+        sliderSize.createHook {
             after { param ->
-                if (!off && LookEngine.live()) guard("media") {
+                if (!off && LookEngine.live()) guard("slider") {
                     val root = param.thisObject.javaClass.getField("itemView").get(param.thisObject) as View
-                    val lp = root.layoutParams ?: return@guard
-                    lp.width = Math.round(MEDIA_W_DP * root.resources.displayMetrics.density)
-                    root.layoutParams = lp
+                    val d = root.resources.displayMetrics.density
+                    val id = pluginRes?.getIdentifier("slider", "id", LookSwitches.PLUGIN) ?: 0
+                    val slider = (if (id != 0) root.findViewById<View>(id) else null) ?: return@guard
+                    val w = Math.round(SLIDER_DP * d)
+                    root.layoutParams?.let { it.width = w; root.layoutParams = it }
+                    slider.layoutParams?.let { it.height = w; slider.layoutParams = it }
                 }
             }
         }
         HookStatus.look("cc_geometry", "applied")
+    }
+
+    private fun widenMedia(holder: Any) {
+        if (off || !LookEngine.live()) return
+        guard("media") {
+            val root = holder.javaClass.getField("itemView").get(holder) as View
+            val lp = root.layoutParams ?: return@guard
+            lp.width = Math.round(MEDIA_W_DP * root.resources.displayMetrics.density)
+            root.layoutParams = lp
+        }
     }
 
     private inline fun guard(what: String, block: () -> Unit) {

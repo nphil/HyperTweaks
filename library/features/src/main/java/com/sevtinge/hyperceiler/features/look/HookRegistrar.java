@@ -52,8 +52,10 @@ public final class HookRegistrar {
         CC_TILE_ICON,
         /** After a Control Center tile view sizes its parts (QSTileItemView.updateSize), item 3: at creation and on a configuration change, never per frame. */
         CC_TILE_LABEL,
-        /** After the Control Center media card sizes itself (MediaPlayerController$MediaPlayerViewHolder.updateSize), item 3: at creation and on a configuration change, never per frame. */
-        CC_MEDIA_SIZE
+        /** After the Control Center media card sizes itself (MediaPlayerController$MediaPlayerViewHolder.updateSize and updateRadius), item 3: at creation and on a configuration change, never per frame. */
+        CC_MEDIA_SIZE,
+        /** After the Control Center brightness and volume sliders size themselves (ToggleSliderViewHolder.updateSize), item 3: at creation and on a configuration change, never per frame. */
+        CC_SLIDER_SIZE
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
