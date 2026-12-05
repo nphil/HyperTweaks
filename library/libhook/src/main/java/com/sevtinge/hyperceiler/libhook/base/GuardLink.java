@@ -78,7 +78,7 @@ public final class GuardLink {
             extras.putString(GuardChannel.EXTRA_PKG, pkg);
             extras.putString(GuardChannel.EXTRA_REASON, reason);
             Bundle answer = context.getContentResolver().call(PROVIDER, GuardChannel.METHOD_REPORT, null, extras);
-            return answer != null && answer.getBoolean("ok", false);
+            return answer != null && Boolean.TRUE.equals(answer.get("ok"));
         } catch (Throwable t) {
             return false;
         }
