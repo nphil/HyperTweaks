@@ -358,16 +358,28 @@ internal object LookCc {
 
     /**
      * Where a glyph's drawn content lies inside its own square, as fractions [left, top, right, bottom], or null when it cannot be measured.
-     * The glyph is drawn once, from a copy of its constant state (a copy of an animated glyph is not started, so nothing of the tile's own
-     * animation is touched), into a 64 px bitmap; the opaque pixels give the box. Runs when a tile builds or changes its glyph.
+     * The glyph is drawn once, from a copy of its constant state (so nothing of the tile's own animation is touched), into a 64 px bitmap;
+     * the opaque pixels give the box. An animated glyph is drawn at its end state (the tile shows that one at rest; its first frame is a
+     * different picture, e.g. a sun without rays): the copy is started and stopped, and its first software draw replays both on the UI
+     * thread. Runs when a tile builds or changes its glyph; a glyph that cannot be measured returns null.
      */
     @Synchronized
     private fun contentBox(glyph: Drawable): FloatArray? {
-        val copy = glyph.constantState?.newDrawable()?.mutate() ?: return null
-        val bmp = probe ?: android.graphics.Bitmap.createBitmap(PROBE_PX, PROBE_PX, android.graphics.Bitmap.Config.ARGB_8888).also { probe = it }
-        bmp.eraseColor(0)
-        copy.setBounds(0, 0, PROBE_PX, PROBE_PX)
-        copy.draw(android.graphics.Canvas(bmp))
+        try {
+            val copy = glyph.constantState?.newDrawable()?.mutate() ?: return null
+            if (copy is android.graphics.drawable.AnimatedVectorDrawable) {
+                copy.start()
+                copy.stop()
+            }
+            val bmp = probe ?: android.graphics.Bitmap.createBitmap(PROBE_PX, PROBE_PX, android.graphics.Bitmap.Config.ARGB_8888).also { probe = it }
+            bmp.eraseColor(0)
+            copy.setBounds(0, 0, PROBE_PX, PROBE_PX)
+            copy.draw(android.graphics.Canvas(bmp))
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "glyph probe failed", t)
+            return null
+        }
+        val bmp = probe ?: return null
         bmp.getPixels(probePixels, 0, PROBE_PX, 0, 0, PROBE_PX, PROBE_PX)
         var l = PROBE_PX
         var t = PROBE_PX
