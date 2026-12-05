@@ -20,6 +20,7 @@ internal object LookTitle {
     private const val TAG = "HyperTweaks.Look"
     private const val EXPAND = "miuix.appcompat.internal.app.widget.actionbar.ExpandTitle"
     private const val COLLAPSE = "miuix.appcompat.internal.app.widget.actionbar.CollapseTitle"
+    private const val BAR = "miuix.appcompat.internal.app.widget.ActionBarView"
     private const val SIZE_SP = 36f
     private const val WEIGHT = 500
     private const val COLLAPSED_SP = 22f
@@ -60,6 +61,24 @@ internal object LookTitle {
                         off = true
                         XposedLog.e(TAG, "collapsed title style failed", t)
                         HookStatus.look("title", "failed:collapsed:" + t.javaClass.simpleName)
+                    }
+                }
+            }
+        }
+        // The reference's top bar title starts at the left; Xiaomi's pages that ask for a centred one (the right pane of the two-pane
+        // Settings) get the start-aligned one. Once per title set, before the bar lays the title out.
+        HookRegistrar.require("TITLE_ALIGN")
+        val bar = Class.forName(BAR, false, cl)
+        val centre = bar.getDeclaredField("mTitleCenter").apply { isAccessible = true }
+        bar.getDeclaredMethod("setTitleImpl", CharSequence::class.java).createHook {
+            before { param ->
+                if (!off && LookEngine.live()) {
+                    try {
+                        if (centre.getBoolean(param.thisObject)) centre.setBoolean(param.thisObject, false)
+                    } catch (t: Throwable) {
+                        off = true
+                        XposedLog.e(TAG, "title align failed", t)
+                        HookStatus.look("title", "failed:align:" + t.javaClass.simpleName)
                     }
                 }
             }

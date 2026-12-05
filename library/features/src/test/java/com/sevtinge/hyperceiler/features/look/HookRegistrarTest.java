@@ -13,7 +13,8 @@ public class HookRegistrarTest {
             HookRegistrar.Point.LAYOUT_INFLATED, HookRegistrar.Point.TYPEFACE_LOOKUP, HookRegistrar.Point.HEADER_BIND, HookRegistrar.Point.DIALOG_BUTTONS,
             HookRegistrar.Point.PLUGIN_LOADED, HookRegistrar.Point.CC_BLUR_STATE,
             HookRegistrar.Point.CC_TILE_BG, HookRegistrar.Point.CC_BACKDROP, HookRegistrar.Point.PAGE_INFLATED, HookRegistrar.Point.CARD_ROWS,
-            HookRegistrar.Point.ROW_OUTLINE, HookRegistrar.Point.LIST_CARD_FILL, HookRegistrar.Point.ROW_BOUND, HookRegistrar.Point.SWITCH_CREATED, HookRegistrar.Point.TITLE_CREATED), HookRegistrar.allowed());
+            HookRegistrar.Point.ROW_OUTLINE, HookRegistrar.Point.LIST_CARD_FILL, HookRegistrar.Point.ROW_BOUND, HookRegistrar.Point.SWITCH_CREATED, HookRegistrar.Point.TITLE_CREATED,
+            HookRegistrar.Point.TITLE_ALIGN, HookRegistrar.Point.CC_TILE_SIZE, HookRegistrar.Point.CC_TILE_ICON, HookRegistrar.Point.CC_TILE_LABEL, HookRegistrar.Point.CC_MEDIA_SIZE), HookRegistrar.allowed());
     }
 
     @Test

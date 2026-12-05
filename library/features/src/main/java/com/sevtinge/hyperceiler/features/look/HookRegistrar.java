@@ -43,7 +43,17 @@ public final class HookRegistrar {
         /** After a switch view builds its drawables (SlidingButtonHelper.initResource), item 2: once per switch view, never per frame. */
         SWITCH_CREATED,
         /** After the action bar builds its large title view (ExpandTitle.init), item 3: once per action bar, never per frame. */
-        TITLE_CREATED
+        TITLE_CREATED,
+        /** Before the action bar sets its title (ActionBarView.setTitleImpl), item 3: once per title set; a title the page asks to centre starts at the left (reference). */
+        TITLE_ALIGN,
+        /** After a Control Center tile icon view sizes its icon (QSTileItemIconView.updateIconSize), item 3: at creation and on a configuration change, never per frame. */
+        CC_TILE_SIZE,
+        /** After a Control Center tile icon view updates its icon (QSTileItemIconView.updateIconInternal), item 3: on a tile state change, never per frame. */
+        CC_TILE_ICON,
+        /** After a Control Center tile view sizes its parts (QSTileItemView.updateSize), item 3: at creation and on a configuration change, never per frame. */
+        CC_TILE_LABEL,
+        /** After the Control Center media card sizes itself (MediaPlayerController$MediaPlayerViewHolder.updateSize), item 3: at creation and on a configuration change, never per frame. */
+        CC_MEDIA_SIZE
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
