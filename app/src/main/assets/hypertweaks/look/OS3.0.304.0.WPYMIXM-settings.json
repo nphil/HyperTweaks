@@ -1298,6 +1298,62 @@
    "ref_night_id": "0x010600a2"
   },
   {
+   "name": "miuix_appcompat_hyper_progress_seekbar_foreground_normal_color_light",
+   "id": "0x7f060746",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_light",
+   "ref_id": "0x01060060",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff000000"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_hyper_progress_seekbar_foreground_normal_color_dark",
+   "id": "0x7f060745",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_primary_dark",
+   "ref_id": "0x0106008b",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_hyper_progress_seekbar_background_normal_color_light",
+   "id": "0x7f060740",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_secondary_container_light",
+   "ref_id": "0x01060062",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#1a000000"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_hyper_progress_seekbar_background_normal_color_dark",
+   "id": "0x7f06073f",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_secondary_container_dark",
+   "ref_id": "0x0106008d",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#1affffff"
+    }
+   ]
+  },
+  {
    "name": "miuix_default_color_primary_light",
    "id": "0x7f060a1f",
    "type": "color",
