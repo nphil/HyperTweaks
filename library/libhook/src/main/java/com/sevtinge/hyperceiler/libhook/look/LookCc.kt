@@ -204,7 +204,9 @@ internal object LookCc {
     private const val TILE_H_DP = 72f
     private const val GLYPH_DP = 24f
     private const val LABEL_SIDE_DP = 12f
-    private const val LABEL_BOTTOM_DP = 19f
+    private const val LABEL_BOTTOM_DP = 10f
+    private const val GLYPH_LIFT_DP = 24f
+    private const val AVD_GLYPH_DP = 42f
     private const val MEDIA_W_DP = 280f
     private const val SLIDER_DP = 136f
     private const val SLIDER_HOLDER = "miui.systemui.controlcenter.panel.main.recyclerview.ToggleSliderViewHolder"
@@ -286,7 +288,12 @@ internal object LookCc {
                     val active = f.getInt(st) == 2
                     val layers = iv.drawable as? android.graphics.drawable.LayerDrawable
                     if (layers != null && layers.numberOfLayers >= 2) {
-                        layers.setLayerInset(layers.numberOfLayers - 1, 0, 0, 0, Math.round(LABEL_BOTTOM_DP * d))
+                        val g = layers.numberOfLayers - 1
+                        if (layers.getDrawable(g) is android.graphics.drawable.AnimatedVectorDrawable) {
+                            val px = Math.round(AVD_GLYPH_DP * d)
+                            layers.setLayerSize(g, px, px)
+                        }
+                        layers.setLayerInset(g, 0, 0, 0, Math.round(GLYPH_LIFT_DP * d))
                         (layers.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.let {
                             it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else TILE_H_DP * d / 2
                             iv.invalidateOutline()
