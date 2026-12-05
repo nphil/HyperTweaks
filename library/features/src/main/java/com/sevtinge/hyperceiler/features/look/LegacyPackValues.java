@@ -62,7 +62,10 @@ final class LegacyPackValues {
             "cc.label.top.fallback", "4dp",
             "panel.backdrop.alpha", "242",
             "panel.backdrop.blend", "3",
-            "panel.backdrop.surface", "0x01060097|0x01060097"
+            "panel.backdrop.surface", "0x01060097|0x01060097",
+            "volume.track", "0x01060072|0x0106009d",
+            "volume.fill", "0x01060060|0x0106008b",
+            "volume.icon", "0x01060072|0x0106009d"
     );
 
     private LegacyPackValues() {

@@ -86,15 +86,23 @@ public class LookSwitchesTest {
     }
 
     @Test
-    public void thePowerItemNeedsTheVolumeAndPowerSurface() {
-        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER);
-        assertEquals(Set.of("power"), LookSwitches.activeItems(SYSTEMUI, all::contains));
-        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER}) {
-            Set<String> s = new HashSet<>(all);
+    public void thePowerMenuIsASurfaceOfItsOwn() {
+        Set<String> power = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER);
+        assertEquals(Set.of("power"), LookSwitches.activeSurfaces(SYSTEMUI, power::contains));
+        assertEquals(Set.of("power"), LookSwitches.activeItems(SYSTEMUI, power::contains));
+        // It needs no plugin table and no volume panel.
+        assertEquals(java.util.List.of("systemui"),
+            LookSwitches.targets(SYSTEMUI, Set.of("power")).stream().map(LookSwitches.Target::table).toList());
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER}) {
+            Set<String> s = new HashSet<>(power);
             s.remove(missing);
             assertTrue(missing, LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
         }
-        assertTrue(LookSwitches.activeItems(SETTINGS, all::contains).isEmpty());
+        assertTrue(LookSwitches.activeItems(SETTINGS, power::contains).isEmpty());
+        // The volume panel on its own does not bring the power menu in, and the power menu does not bring the volume panel in.
+        Set<String> volume = on(LookSwitches.MASTER, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS);
+        assertEquals(Set.of("volume"), LookSwitches.activeItems(SYSTEMUI, volume::contains));
+        assertEquals(Set.of("volume"), LookSwitches.activeSurfaces(SYSTEMUI, volume::contains));
     }
 
     @Test

@@ -55,14 +55,17 @@ public final class LookSwitches {
     private LookSwitches() {
     }
 
-    /** The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts four. */
+    /**
+     * The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts five: the power key menu is a
+     * surface of its own and its switch is the item's, so it never depends on the volume panel.
+     */
     private static List<String[]> surfaceKeys(String pkg) {
         if (SETTINGS.equals(pkg)) {
             return List.<String[]>of(new String[]{SURFACE_SETTINGS, "settings"});
         }
         if (SYSTEMUI.equals(pkg)) {
             return List.<String[]>of(new String[]{SURFACE_DIALOGS, "dialogs"}, new String[]{SURFACE_SHADE, "shade"},
-                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"});
+                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"}, new String[]{ITEM_POWER, "power"});
         }
         return List.of();
     }
@@ -143,7 +146,9 @@ public final class LookSwitches {
     /**
      * The T3 items to run in a package: only where the look has a surface and a layer switched on (an item never runs on a surface that is
      * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards), {@code controls} (switch handles), {@code title} (large page title), {@code chevrons} (Wi-Fi details button), {@code headers} (list headers),
-     * {@code cc} (Control Center in the palette; needs the Control Center surface itself).
+     * {@code cc} (Control Center in the palette; needs the Control Center surface itself), {@code volume} (the volume panel's track, fill and icon
+     * colours from the pack; part of the volume surface, which has no item switch of its own: size without colours would be a half-converted
+     * panel), {@code power} (the stock Android power menu; the power surface itself).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -174,7 +179,10 @@ public final class LookSwitches {
         if (SYSTEMUI.equals(pkg) && on.test(ITEM_CC) && activeSurfaces(pkg, on).contains("cc")) {
             items.add("cc");
         }
-        if (SYSTEMUI.equals(pkg) && on.test(ITEM_POWER) && activeSurfaces(pkg, on).contains("volume")) {
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("volume")) {
+            items.add("volume");
+        }
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("power")) {
             items.add("power");
         }
         return items;

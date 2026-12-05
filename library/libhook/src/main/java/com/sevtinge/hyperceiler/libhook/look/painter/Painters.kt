@@ -130,6 +130,18 @@ interface BackdropPainter {
     fun blend(res: Resources): IntArray
 }
 
+/** The volume panel's slider: the unfilled column, the filled part and the icon on them. */
+interface VolumePainter {
+    /** The unfilled column; a new drawable for each view, it follows the palette when [PackDrawable.refresh] is called. */
+    fun track(res: Resources): PackDrawable
+
+    /** The filled part of the column, from the bottom; a new drawable for each view. */
+    fun fill(res: Resources): PackDrawable
+
+    /** The icon's colour: [onFill] true when the filled part lies under it, false when it lies on the unfilled column. */
+    fun iconColor(res: Resources, onFill: Boolean): Int
+}
+
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
@@ -151,6 +163,7 @@ class PainterSet(
     tilesOf: () -> TilePainter,
     sliderOf: () -> SliderPainter,
     backdropOf: () -> BackdropPainter,
+    volumeOf: () -> VolumePainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -164,4 +177,5 @@ class PainterSet(
     val tiles: TilePainter by lazy(tilesOf)
     val slider: SliderPainter by lazy(sliderOf)
     val backdrop: BackdropPainter by lazy(backdropOf)
+    val volume: VolumePainter by lazy(volumeOf)
 }

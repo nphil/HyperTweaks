@@ -14,7 +14,7 @@ import java.lang.reflect.Method
  * carries the stock Android menu (`GlobalActionsDialogLite`, a grid of round buttons) compiled in with its own colour names; the plugin
  * simply never shows it. This replaces the one place that chooses: `GlobalActionsComponent.handleShowGlobalActionsMenu()` (once per
  * power key long press) runs Xiaomi's own three lines with the stock menu in place of the plugin's. The stock menu's colours are named
- * resources, so the SystemUI table (surface `volume`) gives them palette values. A failure anywhere before the menu is asked to
+ * resources, so the SystemUI table (surface `power`, switched by this item alone) gives them palette values. A failure anywhere before the menu is asked to
  * show leaves the plugin menu to show as before (S3).
  */
 internal object LookPower {

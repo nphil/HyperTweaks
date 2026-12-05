@@ -457,6 +457,14 @@ object LookEngine {
                 HookStatus.look("power", "failed:" + t.javaClass.simpleName)
             }
         }
+        if ("volume" in items) {
+            try {
+                if (!LookVolume.install(cl)) HookStatus.look("volume", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "volume panel install failed", t)
+                HookStatus.look("volume", "failed:" + t.javaClass.simpleName)
+            }
+        }
         HookStatus.look("items_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - tItems) / 1_000_000.0))
     }
 
@@ -595,6 +603,7 @@ object LookEngine {
         "headers" to listOf("headers"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
         "power" to listOf("power"),
+        "volume" to listOf("volume"),
     )
     private var itemsStarted = false
 

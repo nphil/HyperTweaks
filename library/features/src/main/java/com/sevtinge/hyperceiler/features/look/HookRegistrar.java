@@ -57,7 +57,9 @@ public final class HookRegistrar {
         /** After the Control Center brightness and volume sliders size themselves (ToggleSliderViewHolder.updateSize), item 3: at creation and on a configuration change, never per frame. */
         CC_SLIDER_SIZE,
         /** Replaces the power key menu's chooser (GlobalActionsComponent.handleShowGlobalActionsMenu), item 4: once per power key long press, shows the stock Android menu in place of the plugin's. */
-        POWER_ROUTE
+        POWER_ROUTE,
+        /** Replaces the volume plugin's column blend and icon colour setters (VolumeColumn.setSliderBlendColor and updateIconColor) for the panel's columns, item 4: at creation, on expand or collapse and on a stream update, never per frame; the track, fill and icon colour come from the pack. */
+        VOLUME_COLUMN
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
