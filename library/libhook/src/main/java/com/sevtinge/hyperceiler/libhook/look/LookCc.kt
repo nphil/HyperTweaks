@@ -347,6 +347,7 @@ internal object LookCc {
             label.gravity = android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
             label.maxLines = 2
             label.ellipsize = android.text.TextUtils.TruncateAt.END
+            label.hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
             if (item.indexOfChild(label) != item.childCount - 1) label.bringToFront()
         }
     }
@@ -374,7 +375,7 @@ internal object LookCc {
         var b = -1
         for (y in 0 until PROBE_PX) {
             for (x in 0 until PROBE_PX) {
-                if ((probePixels[y * PROBE_PX + x] ushr 24) > 40) {
+                if ((probePixels[y * PROBE_PX + x] ushr 24) > 100) {
                     if (x < l) l = x
                     if (x > r) r = x
                     if (y < t) t = y
@@ -413,6 +414,13 @@ internal object LookCc {
         layers.setLayerGravity(g, android.view.Gravity.LEFT or android.view.Gravity.TOP)
         layers.setLayerSize(g, px, px)
         layers.setLayerInset(g, Math.round(slotX - cx * size), Math.round(slotY - cy * size), 0, 0)
+        // ImageView gives a new drawable its bounds inside setImageDrawable, before this runs on a tile that already has a frame (every tile
+        // updated after its first layout), and a layer drawable lays its layers out only when its bounds change: change them and back
+        val b = layers.copyBounds()
+        if (!b.isEmpty) {
+            layers.setBounds(0, 0, 0, 0)
+            layers.setBounds(b)
+        }
         fitted[layers] = glyph
     }
 
