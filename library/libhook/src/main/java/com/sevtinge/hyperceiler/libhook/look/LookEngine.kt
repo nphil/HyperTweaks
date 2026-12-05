@@ -626,7 +626,7 @@ object LookEngine {
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
         "power" to listOf("power"),
         "lock" to listOf("lock"),
-        "motion" to listOf("motion", "motion_settings", "motion_shade", "motion_cc", "motion_press"),
+        "motion" to listOf("motion", "motion_settings", "motion_shade", "motion_cc", "motion_press", "motion_settings_left", "motion_shade_left", "motion_cc_left"),
         "volume" to listOf("volume"),
     )
     private var itemsStarted = false

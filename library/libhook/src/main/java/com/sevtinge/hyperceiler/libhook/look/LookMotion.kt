@@ -40,7 +40,7 @@ internal object LookMotion {
     private const val TAG = "HyperTweaks.Look"
     private const val FACTORY = "com.android.systemui.shared.plugins.PluginInstance\$PluginFactory"
     private const val EASE = "miuix.animation.utils.EaseManager\$EaseStyle"
-    private const val EASE_DEF = "miuix.animation.utils.EaseManager\$EaseStyleDef"
+    private const val STEP = "miuix.animation.utils.EaseManager\$StepPhysicsEaseStyle"
     private const val SPRING_IP = "miuix.animation.utils.EaseManager\$SpringInterpolator"
     private const val ANIM_CONFIG = "miuix.animation.base.AnimConfig"
 
@@ -161,6 +161,7 @@ internal object LookMotion {
 
     private fun report(part: String) {
         if (!off) HookStatus.look("motion_$part", "applied:${changed.size}:conflicts=$conflicts:left=$skippedObjects")
+        if (skips.isNotEmpty()) HookStatus.look("motion_${part}_left", skips.joinToString(" "))
     }
 
     private fun hookPlugin(host: ClassLoader) {
@@ -199,21 +200,21 @@ internal object LookMotion {
             val c = try {
                 Class.forName(cls, true, loader)
             } catch (e: ClassNotFoundException) {
-                skippedObjects++
+                skip(cls.substringAfterLast('.'), "no-class")
                 continue
             }
             val f = try {
                 c.getDeclaredField(field)
             } catch (e: NoSuchFieldException) {
-                skippedObjects++
+                skip(cls.substringAfterLast('.') + "." + field, "no-field")
                 continue
             }
             if (!java.lang.reflect.Modifier.isStatic(f.modifiers)) {
-                skippedObjects++
+                skip(cls.substringAfterLast('.') + "." + field, "not-static")
                 continue
             }
             f.isAccessible = true
-            tune(f.get(null), kind)
+            tune(f.get(null), kind, "${cls.substringAfterLast('.')}.$field")
         }
     }
 
@@ -228,7 +229,7 @@ internal object LookMotion {
         for (f in c.declaredFields) {
             if (!java.lang.reflect.Modifier.isStatic(f.modifiers) || !f.name.endsWith("_CONFIG")) continue
             f.isAccessible = true
-            tune(f.get(null), Kind.ED)
+            tune(f.get(null), Kind.ED, "${c.simpleName}.${f.name}")
         }
     }
 
@@ -248,8 +249,8 @@ internal object LookMotion {
         ctors.toList().createHooks {
             after { param ->
                 if (!off && LookEngine.live()) guard("press") {
-                    tune(downField!!.get(param.thisObject), Kind.EF)
-                    tune(upField!!.get(param.thisObject), Kind.SF)
+                    tune(downField!!.get(param.thisObject), Kind.EF, "FolmeTouch.down")
+                    tune(upField!!.get(param.thisObject), Kind.SF, "FolmeTouch.up")
                 }
             }
         }
@@ -257,9 +258,9 @@ internal object LookMotion {
     }
 
     /** Changes one spring object in place. Accepts an EaseStyle in spring mode, an AnimConfig (its ease), or the kit's SpringInterpolator. */
-    private fun tune(obj: Any?, kind: Kind) {
+    private fun tune(obj: Any?, kind: Kind, what: String) {
         if (obj == null) {
-            skippedObjects++
+            skip(what, "null")
             return
         }
         val target = if (isA(obj, ANIM_CONFIG)) {
@@ -269,7 +270,7 @@ internal object LookMotion {
             obj
         }
         if (target == null) {
-            skippedObjects++
+            skip(what, "no-ease")
             return
         }
         val s = spec(kind)
@@ -281,14 +282,13 @@ internal object LookMotion {
             }
             if (isA(target, EASE)) {
                 val cls = target.javaClass
-                val style = styleOf(target)
                 val factors = factorsOf(target)
-                if (style == null || style != springPhy(cls.classLoader) || factors == null || factors.size < 2) {
-                    skippedObjects++
+                if (!isA(target, STEP) || factors == null || factors.size < 2) {
+                    skip(what, "not-spring:" + cls.simpleName + ":" + factors?.size)
                     return
                 }
                 val setter = findSetFactors(target.javaClass) ?: run {
-                    skippedObjects++
+                    skip(what, "no-setter")
                     return
                 }
                 saved.add(Saved(target, setter, factors[0], factors[1], false))
@@ -309,9 +309,17 @@ internal object LookMotion {
                 setR.invoke(target, s.response)
                 changed[target] = kind
             } else {
-                skippedObjects++
+                skip(what, "other:" + target.javaClass.name)
             }
         }
+    }
+
+    private val skips = ArrayList<String>()
+
+    private fun skip(what: String, why: String) {
+        skippedObjects++
+        if (skips.size < 8) skips.add("$what=$why")
+        XposedLog.w(TAG, "motion left $what: $why")
     }
 
     private fun isA(o: Any, name: String): Boolean {
@@ -335,22 +343,7 @@ internal object LookMotion {
         return null
     }
 
-    private fun styleOf(o: Any): Int? = easeField(o.javaClass, "style")?.getInt(o)
-
     private fun factorsOf(o: Any): FloatArray? = easeField(o.javaClass, "factors")?.get(o) as? FloatArray
-
-    private var springPhyValue: Int? = null
-
-    private fun springPhy(loader: ClassLoader?): Int? {
-        springPhyValue?.let { return it }
-        val v = try {
-            Class.forName(EASE_DEF, true, loader).getField("SPRING_PHY").getInt(null)
-        } catch (e: ReflectiveOperationException) {
-            return null
-        }
-        springPhyValue = v
-        return v
-    }
 
     private fun findSetFactors(cls: Class<*>): java.lang.reflect.Method? {
         var c: Class<*>? = cls
