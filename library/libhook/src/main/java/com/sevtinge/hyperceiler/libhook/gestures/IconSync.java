@@ -1791,12 +1791,21 @@ final class IconSync {
         }
     }
 
-    /** Passes a touch made on the cover on to the real launcher. */
-    static void sendEvent(MotionEvent ev, boolean direct) {
+    /**
+     * True while there is a launcher process that can be handed touches: it has been heard from and has not died since.
+     * (A message to a dead process is lost without a word, so a touch is taken from MiuiHome only while this holds.)
+     */
+    static boolean peerAlive() {
+        Messenger c = client;
+        return c != null && c.getBinder().isBinderAlive();
+    }
+
+    /** Passes a touch made on the cover on to the real launcher. False when it could not be: nobody to send to, or the send failed. */
+    static boolean sendEvent(MotionEvent ev, boolean direct) {
         Messenger c = client;
         if (c == null) {
             if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) Log.i(TAG, "a touch could not be passed on: the launcher has not been heard from");
-            return;
+            return false;
         }
         try {
             Message m = Message.obtain(null, MSG_EVENT, direct ? 1 : 0, 0);
@@ -1804,8 +1813,28 @@ final class IconSync {
             b.putParcelable("ev", ev);
             m.setData(b);
             c.send(m);
+            return true;
         } catch (Throwable t) {
             client = null;
+            return false;
+        }
+    }
+
+    private static IBinder clientLinked;
+
+    /** Remembers where the launcher answers from, and drops it the moment that process dies. */
+    private static void adoptClient(Messenger m) {
+        client = m;
+        IBinder b = m.getBinder();
+        if (b == clientLinked) return;
+        try {
+            b.linkToDeath(() -> {
+                if (client != null && client.getBinder() == b) client = null;
+                if (clientLinked == b) clientLinked = null;
+            }, 0);
+            clientLinked = b;
+        } catch (Throwable dead) { // already gone
+            if (client == m) client = null;
         }
     }
 
@@ -1817,7 +1846,7 @@ final class IconSync {
     }
 
     private static void receive(Message msg, String home) throws Throwable {
-        if (msg.replyTo != null) client = msg.replyTo;
+        if (msg.replyTo != null) adoptClient(msg.replyTo);
         if (msg.what != MSG_LAUNCH) wallpaperHeld = msg.arg2 == 1;
         Bundle d = msg.peekData();
         if (d != null) d.setClassLoader(Bitmap.class.getClassLoader());

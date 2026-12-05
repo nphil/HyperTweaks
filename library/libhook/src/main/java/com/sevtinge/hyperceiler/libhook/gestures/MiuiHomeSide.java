@@ -1017,9 +1017,15 @@ final class MiuiHomeSide implements IconSync.Host {
             MotionEvent ev = (MotionEvent) chain.getArg(0);
             if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 String type = lastAnimType;
-                downOurs = proxyMode() && !inOverview(a)
+                boolean ours = proxyMode() && !inOverview(a)
                         && (type == null || !type.startsWith("CLOSE_TO_RECENTS"))
                         && SystemClock.uptimeMillis() - recentsAt > 1500;
+                if (ours && !IconSync.peerAlive()) {
+                    // nobody is there to be handed this touch: it is not taken from MiuiHome, and the real home is put back
+                    ours = false;
+                    main.post(this::restoreRealHome);
+                }
+                downOurs = ours;
             }
             if (!downOurs) return chain.proceed();
             pictureTouch(ev);
@@ -1035,6 +1041,10 @@ final class MiuiHomeSide implements IconSync.Host {
             Activity a = launcherRef.get();
             if ((type != null && type.startsWith("CLOSE_TO_RECENTS")) || a == null || inOverview(a)
                     || SystemClock.uptimeMillis() - recentsAt < 1500) return chain.proceed();
+            if (!IconSync.peerAlive()) { // nobody to hand the touch to
+                main.post(this::restoreRealHome);
+                return chain.proceed();
+            }
             pictureTouch((MotionEvent) chain.getArg(0));
             return true;
         });
@@ -1049,14 +1059,27 @@ final class MiuiHomeSide implements IconSync.Host {
         int action = ev.getActionMasked();
         MotionEvent copy = MotionEvent.obtain(ev);
         main.post(() -> {
-            IconSync.sendEvent(copy, false);
+            boolean sent = IconSync.sendEvent(copy, false);
             copy.recycle();
+            if (!sent) { // the launcher is gone: the touch was taken for nothing, so the real home is put back
+                downOurs = false;
+                restoreRealHome();
+                return;
+            }
             // bringing the launcher back now would cancel this touch midway; do it as the finger lifts
             if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && launcherResumed) {
                 homeGesture = false;
                 openRealHome();
             }
         });
+    }
+
+    /** The picture of home is of no use any more (the launcher it shows cannot be reached): take it away and start the real home. Main thread. */
+    private void restoreRealHome() {
+        homeGesture = false;
+        coverHoldUntil = 0;
+        removeCover(true);
+        openRealHome();
     }
 
     /**
@@ -1863,7 +1886,18 @@ final class MiuiHomeSide implements IconSync.Host {
                     && Math.hypot(ev.getRawX() - standInX, ev.getRawY() - standInY) > standInSlop(view)) {
                 standInOver.run(); // a swipe
             }
-            IconSync.sendEvent(ev, standIn);
+            if (!IconSync.sendEvent(ev, standIn)) {
+                // The launcher cannot be reached, so the cover would hold the screen for nothing: it goes, and the real home is put back.
+                standIn = false;
+                main.removeCallbacks(standInOver);
+                if (standInDown != null) {
+                    standInDown.recycle();
+                    standInDown = null;
+                }
+                coverTouched = false;
+                restoreRealHome();
+                return true;
+            }
             if (standIn && action == MotionEvent.ACTION_UP) {
                 main.removeCallbacks(standInOver);
                 main.postDelayed(standInOver, 120); // the launcher says sooner if it was not an icon
