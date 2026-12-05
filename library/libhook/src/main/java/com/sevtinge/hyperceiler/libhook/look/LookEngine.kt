@@ -189,8 +189,14 @@ object LookEngine {
                 runCatching {
                     val w = activity.window
                     w.addOnFrameMetricsAvailableListener(object : android.view.Window.OnFrameMetricsAvailableListener {
+                        private var seen = false
+
                         override fun onFrameMetricsAvailable(window: android.view.Window, fm: android.view.FrameMetrics, dropCount: Int) {
-                            window.removeOnFrameMetricsAvailableListener(this)
+                            if (seen) return
+                            seen = true
+                            // Removing from inside the callback can fail (the window's frame observer list may already be gone): it must never
+                            // reach the app, and a listener that stays does nothing after the first frame.
+                            runCatching { window.removeOnFrameMetricsAvailableListener(this) }
                             gate.onFrameDrawn()
                             Looper.myQueue().addIdleHandler {
                                 if (gate.onIdle()) clear.run()
