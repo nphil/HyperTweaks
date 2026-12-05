@@ -1160,6 +1160,22 @@
    "note": "Power key menu as Android's own round-button menu in palette colours, instead of Xiaomi's slide to power off. Has its own switch and no longer needs the volume panel switch. Checked light and dark on the tablet."
   },
   {
+   "id": "look_item_lock",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_lock"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Lock screen like Pixel: clock and date in Google Sans Flex and palette colours (no glass), notification cards as in the shade. Xiaomi's charging details stay. Not checked on the tablet yet."
+  },
+  {
    "id": "gestures_default_home",
    "section": "home",
    "target": "com.miui.home",

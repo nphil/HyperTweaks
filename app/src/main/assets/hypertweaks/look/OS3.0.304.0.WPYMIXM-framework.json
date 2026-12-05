@@ -1,6 +1,8 @@
 {
  "os_build": "OS3.0.304.0.WPYMIXM",
  "colors": {
+  "system_accent1_100": "0x0106003a",
+  "system_accent2_600": "0x0106004c",
   "system_on_primary_container_dark": "0x0106008a",
   "system_on_primary_container_light": "0x0106005f",
   "system_on_primary_dark": "0x0106008c",
@@ -27,11 +29,11 @@
   "system_surface_container_highest_dark": "0x0106009d",
   "system_surface_container_highest_light": "0x01060072",
   "system_surface_container_light": "0x01060070",
+  "system_surface_container_low_dark": "0x01060099",
+  "system_surface_container_low_light": "0x0106006e",
   "system_surface_container_lowest_dark": "0x0106009a",
   "system_surface_container_lowest_light": "0x0106006f",
   "system_surface_dark": "0x01060097",
-  "system_surface_light": "0x0106006c",
-  "system_surface_container_low_light": "0x0106006e",
-  "system_surface_container_low_dark": "0x01060099"
+  "system_surface_light": "0x0106006c"
  }
 }

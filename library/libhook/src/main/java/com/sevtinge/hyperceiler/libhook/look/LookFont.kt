@@ -24,6 +24,11 @@ import java.nio.channels.FileChannel
  */
 internal object LookFont {
 
+    /** The regular face of the pack's family once it is installed in this process (null before, and after a rollback); items that need the family itself read it here. */
+    @Volatile
+    internal var regular: Typeface? = null
+        private set
+
     private class Prepared(
         val oldMap: Map<String, Typeface>,
         val newMap: Map<String, Typeface>,
@@ -133,11 +138,15 @@ internal object LookFont {
             // A later rollback puts the old map and defaults back (the same step a failed swap takes).
             val kept = LookEngine.undoOnRollback {
                 undo()
+                regular = null
                 HookStatus.look("font", "off:rolled-back")
             }
             if (!kept) return
+            regular = p.regular
             HookStatus.look("font_names", p.replaced.toString())
             HookStatus.look("font", "applied")
+            // Text that was set up before the font arrived (the lock screen clock) takes it now.
+            LookLock.onFontReady()
         } catch (t: Throwable) {
             restore?.invoke()
             HookStatus.look("font", "failed:" + t.javaClass.simpleName)

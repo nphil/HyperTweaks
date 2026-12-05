@@ -106,6 +106,22 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void theLockScreenIsASurfaceOfItsOwn() {
+        Set<String> lock = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_LOCK);
+        assertEquals(Set.of("lock"), LookSwitches.activeSurfaces(SYSTEMUI, lock::contains));
+        assertEquals(Set.of("lock"), LookSwitches.activeItems(SYSTEMUI, lock::contains));
+        assertEquals(java.util.List.of("systemui"),
+            LookSwitches.targets(SYSTEMUI, Set.of("lock")).stream().map(LookSwitches.Target::table).toList());
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_LOCK}) {
+            Set<String> s = new HashSet<>(lock);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.activeItems(SETTINGS, lock::contains).isEmpty());
+        assertTrue(LookSwitches.ALL_KEYS.contains(LookSwitches.ITEM_LOCK));
+    }
+
+    @Test
     public void theControlCenterItemNeedsTheControlCenterSurface() {
         Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
         assertEquals(Set.of("cc"), LookSwitches.activeItems(SYSTEMUI, all::contains));

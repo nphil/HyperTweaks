@@ -142,6 +142,26 @@ interface VolumePainter {
     fun iconColor(res: Resources, onFill: Boolean): Int
 }
 
+/**
+ * The lock screen's clock: the colours of the time and date text and the axes of the clock font. The sizes and margins are table
+ * values (T1), not painter values. The colours are read through the view's own Resources, so the palette overlay and the day or night
+ * mode apply.
+ */
+interface LockClockPainter {
+    fun timeColor(res: Resources): Int
+
+    fun dateColor(res: Resources): Int
+
+    /** The clock font's variable axes, in the form [android.widget.TextView.setFontVariationSettings] takes. */
+    val timeAxes: String
+
+    /** Weight of the date font (a weight of the pack's family). */
+    val dateWeight: Int
+
+    /** Weight of the clock font (a weight of the pack's family; the axes refine it). */
+    val timeWeight: Int
+}
+
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
@@ -164,6 +184,7 @@ class PainterSet(
     sliderOf: () -> SliderPainter,
     backdropOf: () -> BackdropPainter,
     volumeOf: () -> VolumePainter,
+    lockOf: () -> LockClockPainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -178,4 +199,5 @@ class PainterSet(
     val slider: SliderPainter by lazy(sliderOf)
     val backdrop: BackdropPainter by lazy(backdropOf)
     val volume: VolumePainter by lazy(volumeOf)
+    val lock: LockClockPainter by lazy(lockOf)
 }

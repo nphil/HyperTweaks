@@ -65,7 +65,13 @@ final class LegacyPackValues {
             "panel.backdrop.surface", "0x01060097|0x01060097",
             "volume.track", "0x01060072|0x0106009d",
             "volume.fill", "0x01060060|0x0106008b",
-            "volume.icon", "0x01060072|0x0106009d"
+            "volume.icon", "0x01060072|0x0106009d",
+            "lock.clock.color", "0x0106004c|0x0106003a",
+            "lock.date.color", "0x0106004c|0x0106003a",
+            "lock.clock.weight", "500",
+            "lock.clock.width", "100",
+            "lock.clock.round", "100",
+            "lock.date.weight", "500"
     );
 
     private LegacyPackValues() {

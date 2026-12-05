@@ -27,6 +27,7 @@ public final class LookSwitches {
     public static final String ITEM_CHEVRONS = "look_item_chevrons";
     public static final String ITEM_HEADERS = "look_item_headers";
     public static final String ITEM_POWER = "look_item_power";
+    public static final String ITEM_LOCK = "look_item_lock";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
     /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
@@ -42,7 +43,7 @@ public final class LookSwitches {
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
-        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER);
+        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -56,8 +57,8 @@ public final class LookSwitches {
     }
 
     /**
-     * The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts five: the power key menu is a
-     * surface of its own and its switch is the item's, so it never depends on the volume panel.
+     * The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts six: the power key menu and the lock screen are
+     * surfaces of their own and their switches are the items', so neither depends on the volume panel.
      */
     private static List<String[]> surfaceKeys(String pkg) {
         if (SETTINGS.equals(pkg)) {
@@ -65,7 +66,7 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg)) {
             return List.<String[]>of(new String[]{SURFACE_DIALOGS, "dialogs"}, new String[]{SURFACE_SHADE, "shade"},
-                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"}, new String[]{ITEM_POWER, "power"});
+                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"}, new String[]{ITEM_POWER, "power"}, new String[]{ITEM_LOCK, "lock"});
         }
         return List.of();
     }
@@ -148,7 +149,7 @@ public final class LookSwitches {
      * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards), {@code controls} (switch handles), {@code title} (large page title), {@code chevrons} (Wi-Fi details button), {@code headers} (list headers),
      * {@code cc} (Control Center in the palette; needs the Control Center surface itself), {@code volume} (the volume panel's track, fill and icon
      * colours from the pack; part of the volume surface, which has no item switch of its own: size without colours would be a half-converted
-     * panel), {@code power} (the stock Android power menu; the power surface itself).
+     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -184,6 +185,9 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("power")) {
             items.add("power");
+        }
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("lock")) {
+            items.add("lock");
         }
         return items;
     }

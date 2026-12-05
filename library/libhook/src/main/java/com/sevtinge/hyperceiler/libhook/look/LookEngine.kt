@@ -126,10 +126,12 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_chevrons")) on += LookSwitches.ITEM_CHEVRONS
             if (PrefsBridge.getBoolean("look_item_headers")) on += LookSwitches.ITEM_HEADERS
             if (PrefsBridge.getBoolean("look_item_power")) on += LookSwitches.ITEM_POWER
+            if (PrefsBridge.getBoolean("look_item_lock")) on += LookSwitches.ITEM_LOCK
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
             itemShapes = StyleTable.LAYER_SHAPES in layers
+            itemColors = StyleTable.LAYER_COLORS in layers
             hostLoader = classLoader
             hostPkg = pkg
             val tPrefs = SystemClock.elapsedRealtimeNanos()
@@ -342,6 +344,7 @@ object LookEngine {
     /** T3 items switched on for this process; they start with the first good attach and only then (LOOK section 9). */
     private var items: Set<String> = emptySet()
     private var itemShapes = false
+    private var itemColors = false
     private var hostLoader: ClassLoader? = null
 
     /** Items follow the resources: installed once, after the canaries passed; a failure leaves stock and never reaches the host. */
@@ -455,6 +458,14 @@ object LookEngine {
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "power menu install failed", t)
                 HookStatus.look("power", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("lock" in items) {
+            try {
+                if (!LookLock.install(cl, itemColors)) HookStatus.look("lock", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "lock screen install failed", t)
+                HookStatus.look("lock", "failed:" + t.javaClass.simpleName)
             }
         }
         if ("volume" in items) {
@@ -603,6 +614,7 @@ object LookEngine {
         "headers" to listOf("headers"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
         "power" to listOf("power"),
+        "lock" to listOf("lock"),
         "volume" to listOf("volume"),
     )
     private var itemsStarted = false
