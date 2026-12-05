@@ -125,6 +125,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_title")) on += LookSwitches.ITEM_TITLE
             if (PrefsBridge.getBoolean("look_item_chevrons")) on += LookSwitches.ITEM_CHEVRONS
             if (PrefsBridge.getBoolean("look_item_headers")) on += LookSwitches.ITEM_HEADERS
+            if (PrefsBridge.getBoolean("look_item_power")) on += LookSwitches.ITEM_POWER
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -438,6 +439,14 @@ object LookEngine {
                 HookStatus.look("cc", "failed:" + t.javaClass.simpleName)
             }
         }
+        if ("power" in items) {
+            try {
+                if (!LookPower.install(cl)) HookStatus.look("power", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "power menu install failed", t)
+                HookStatus.look("power", "failed:" + t.javaClass.simpleName)
+            }
+        }
         HookStatus.look("items_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - tItems) / 1_000_000.0))
     }
 
@@ -575,6 +584,7 @@ object LookEngine {
         "chevrons" to listOf("chevrons"),
         "headers" to listOf("headers"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
+        "power" to listOf("power"),
     )
     private var itemsStarted = false
 

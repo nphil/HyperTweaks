@@ -26,6 +26,7 @@ public final class LookSwitches {
     public static final String ITEM_TITLE = "look_item_title";
     public static final String ITEM_CHEVRONS = "look_item_chevrons";
     public static final String ITEM_HEADERS = "look_item_headers";
+    public static final String ITEM_POWER = "look_item_power";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
     /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
@@ -41,7 +42,7 @@ public final class LookSwitches {
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
-        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS);
+        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -172,6 +173,9 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg) && on.test(ITEM_CC) && activeSurfaces(pkg, on).contains("cc")) {
             items.add("cc");
+        }
+        if (SYSTEMUI.equals(pkg) && on.test(ITEM_POWER) && activeSurfaces(pkg, on).contains("volume")) {
+            items.add("power");
         }
         return items;
     }

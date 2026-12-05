@@ -86,6 +86,18 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void thePowerItemNeedsTheVolumeAndPowerSurface() {
+        Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER);
+        assertEquals(Set.of("power"), LookSwitches.activeItems(SYSTEMUI, all::contains));
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.SURFACE_VOLUME, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_POWER}) {
+            Set<String> s = new HashSet<>(all);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.activeItems(SETTINGS, all::contains).isEmpty());
+    }
+
+    @Test
     public void theControlCenterItemNeedsTheControlCenterSurface() {
         Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
         assertEquals(Set.of("cc"), LookSwitches.activeItems(SYSTEMUI, all::contains));

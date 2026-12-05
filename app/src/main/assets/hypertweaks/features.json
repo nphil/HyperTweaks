@@ -1144,6 +1144,22 @@
    "note": "Control Center without glass: tiles, sliders and cards in palette colours."
   },
   {
+   "id": "look_item_power",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_power"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "dropped",
+   "note": "Not verified yet: hidden until the Android power menu has been checked on the tablet."
+  },
+  {
    "id": "gestures_default_home",
    "section": "home",
    "target": "com.miui.home",

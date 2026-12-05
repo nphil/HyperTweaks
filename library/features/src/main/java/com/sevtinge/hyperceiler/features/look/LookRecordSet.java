@@ -80,24 +80,28 @@ public final class LookRecordSet {
             pack = LEGACY_PACK;
             values = LegacyPackValues.MATERIAL3E;
         } else {
-            JsonObject root;
+            // One pass over the stored text (org.json, which the bundles are read with anyway): the set is a quarter of a megabyte on the
+            // tablet and this runs in the host's start, so it is never parsed twice or turned back into text.
+            org.json.JSONObject root;
+            org.json.JSONObject bundles;
             try {
-                root = JsonParser.parseString(setJson).getAsJsonObject();
-            } catch (RuntimeException damaged) {
+                root = new org.json.JSONObject(setJson);
+                bundles = root.optJSONObject("bundles");
+            } catch (org.json.JSONException damaged) {
                 return Selection.refused(LookGate.REASON_NO_RECORD);
             }
-            pack = root.has("pack") ? root.get("pack").getAsString() : null;
-            String gen = root.has("gen") ? root.get("gen").getAsString() : null;
-            JsonObject bundles = root.has("bundles") ? root.getAsJsonObject("bundles") : null;
+            pack = root.has("pack") ? root.optString("pack", null) : null;
+            String gen = root.has("gen") ? root.optString("gen", null) : null;
             if (pack == null) {
                 return Selection.refused(LookGate.REASON_NO_PACK);
             }
-            if (gen == null || bundles == null || bundles.size() != tables.size()) {
+            if (gen == null || bundles == null || bundles.length() != tables.size()) {
                 return Selection.refused(LookGate.REASON_NO_RECORD);
             }
             values = null;
             for (String t : tables) {
-                LookGate.Prepared p = bundles.has(t) ? parseOne(bundles.get(t).toString()) : null;
+                org.json.JSONObject one = bundles.optJSONObject(t);
+                LookGate.Prepared p = one == null ? null : LookGate.parse(one);
                 if (p == null || !pack.equals(p.pack) || !gen.equals(p.gen)) {
                     return Selection.refused(LookGate.REASON_NO_RECORD);
                 }
@@ -113,9 +117,5 @@ public final class LookRecordSet {
             return Selection.refused(LookGate.REASON_NO_RECORD);
         }
         return new Selection(null, pack, values, found, legacy);
-    }
-
-    private static LookGate.Prepared parseOne(String json) {
-        return LookGate.parse(json);
     }
 }

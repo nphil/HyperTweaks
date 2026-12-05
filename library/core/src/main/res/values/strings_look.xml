@@ -29,6 +29,8 @@
     <string name="look_google_chevrons_title">Plain Wi-Fi details button</string>
     <string name="look_google_chevrons_desc">The circled chevron on Wi-Fi networks becomes a plain details icon. Needs the Settings look on.</string>
     <string name="look_google_headers_title">One style for list headers</string>
+    <string name="look_google_power_title">Android power menu</string>
+    <string name="look_google_power_desc">The power key shows Android's round-button menu in palette colours instead of the slide-to-power-off menu. Needs the volume and power surface on.</string>
     <string name="look_google_headers_desc">Every list header is drawn in the accent colour, without capital letters. Needs the Settings look on.</string>
     <string name="look_google_cc_item_title">Palette Control Center, no glass</string>
     <string name="look_google_cc_item_desc">Tiles, sliders and cards of the Control Center become plain palette colours instead of glass. Needs the Control Center look on. The system UI restarts to apply this.</string>

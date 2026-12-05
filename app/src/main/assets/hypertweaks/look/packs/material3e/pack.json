@@ -165,6 +165,40 @@
    "light": "system_on_surface_variant_light",
    "dark": "system_on_surface_variant_dark"
   },
+  "volume.column.width": "64.26dp",
+  "volume.column.height": "272.03dp",
+  "volume.corner": "32.13dp",
+  "volume.blur.radius": "24.63dp",
+  "volume.card.corner": "30dp",
+  "volume.card.height": "446.03dp",
+  "volume.track": {
+   "light": "system_surface_container_highest_light",
+   "dark": "system_surface_container_highest_dark"
+  },
+  "volume.fill": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "volume.icon": {
+   "light": "system_surface_container_highest_light",
+   "dark": "system_surface_container_highest_dark"
+  },
+  "volume.card.fill": {
+   "light": "system_surface_light",
+   "dark": "system_surface_dark"
+  },
+  "power.fill": {
+   "light": "system_surface_container_low_light",
+   "dark": "system_surface_container_low_dark"
+  },
+  "power.button": {
+   "light": "system_surface_container_highest_light",
+   "dark": "system_surface_container_highest_dark"
+  },
+  "power.text": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
   "card.radius.joint": "4dp",
   "card.gap": "2dp",
   "rowstate.radius": "28dp",
@@ -243,6 +277,11 @@
   "cc.tile.width": "@cc.tile.width",
   "cc.tile.height": "@cc.tile.height",
   "cc.glyph.centre.x": 28.0,
-  "cc.glyph.centre.y": 36.0
+  "cc.glyph.centre.y": 36.0,
+  "volume.column.width": "@volume.column.width",
+  "volume.column.height": "@volume.column.height",
+  "volume.corner": "@volume.corner",
+  "volume.card.corner": "@volume.card.corner",
+  "volume.blur": "@volume.blur.radius"
  }
 }

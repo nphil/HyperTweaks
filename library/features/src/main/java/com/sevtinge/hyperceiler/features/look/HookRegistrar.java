@@ -55,7 +55,9 @@ public final class HookRegistrar {
         /** After the Control Center media card sizes itself (MediaPlayerController$MediaPlayerViewHolder.updateSize and updateRadius), item 3: at creation and on a configuration change, never per frame. */
         CC_MEDIA_SIZE,
         /** After the Control Center brightness and volume sliders size themselves (ToggleSliderViewHolder.updateSize), item 3: at creation and on a configuration change, never per frame. */
-        CC_SLIDER_SIZE
+        CC_SLIDER_SIZE,
+        /** Replaces the power key menu's chooser (GlobalActionsComponent.handleShowGlobalActionsMenu), item 4: once per power key long press, shows the stock Android menu in place of the plugin's. */
+        POWER_ROUTE
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
