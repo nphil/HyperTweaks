@@ -1138,6 +1138,166 @@
    "ref_night_id": "0x0106008b"
   },
   {
+   "name": "miuix_appcompat_sliding_btn_slider_on_normal_color_light",
+   "id": "0x7f0607f7",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_light",
+   "ref_id": "0x01060061",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_on_normal_color_dark",
+   "id": "0x7f0607f6",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_dark",
+   "ref_id": "0x0106008c",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_on_pressed_color_light",
+   "id": "0x7f0607f9",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_light",
+   "ref_id": "0x01060061",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_on_pressed_color_dark",
+   "id": "0x7f0607f8",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_on_primary_dark",
+   "ref_id": "0x0106008c",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_off_normal_color_light",
+   "id": "0x7f0607f1",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_outline_light",
+   "ref_id": "0x01060077",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_off_normal_color_dark",
+   "id": "0x7f0607f0",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_outline_dark",
+   "ref_id": "0x010600a2",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0a"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_off_pressed_color_light",
+   "id": "0x7f0607f3",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_outline_light",
+   "ref_id": "0x01060077",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0b"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_btn_slider_off_pressed_color_dark",
+   "id": "0x7f0607f2",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_outline_dark",
+   "ref_id": "0x010600a2",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a0a"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_button_bar_off_normal_color_light",
+   "id": "0x7f0607fd",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_highest_light",
+   "ref_id": "0x01060072",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a24"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_button_bar_off_dark",
+   "id": "0x7f0607fa",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_surface_container_highest_dark",
+   "ref_id": "0x0106009d",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f060a23"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_button_bg_border_color",
+   "id": "0x7f060800",
+   "type": "color",
+   "layer": "colors",
+   "ref": "system_outline_light",
+   "ref_id": "0x01060077",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#19000000"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#19000000"
+    }
+   ],
+   "ref_night": "system_outline_dark",
+   "ref_night_id": "0x010600a2"
+  },
+  {
    "name": "miuix_default_color_primary_light",
    "id": "0x7f060a1f",
    "type": "color",
