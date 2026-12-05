@@ -80,9 +80,9 @@ interface HeaderPainter {
     fun color(res: Resources): Int
 }
 
-/** The page title in its large and collapsed forms. */
+/** The large page title. The collapsed title stays Xiaomi's. */
 interface TitlePainter {
-    fun style(tv: TextView, collapsed: Boolean)
+    fun style(tv: TextView)
 }
 
 /** Icons: the main list's and the pages' glyph circles and the details button's glyph. */

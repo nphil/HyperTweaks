@@ -18,13 +18,11 @@ import java.lang.reflect.Field
 internal object LookTitle {
     private const val TAG = "HyperTweaks.Look"
     private const val EXPAND = "miuix.appcompat.internal.app.widget.actionbar.ExpandTitle"
-    private const val COLLAPSE = "miuix.appcompat.internal.app.widget.actionbar.CollapseTitle"
     private const val BAR = "miuix.appcompat.internal.app.widget.ActionBarView"
 
     @Volatile
     private var off = false
     private var view: Field? = null
-    private var collapsedView: Field? = null
     private var reported = false
     private lateinit var painter: TitlePainter
 
@@ -38,27 +36,11 @@ internal object LookTitle {
             after { param ->
                 if (!off && LookEngine.live()) {
                     try {
-                        style(view?.get(param.thisObject) as? TextView ?: return@after, false)
+                        style(view?.get(param.thisObject) as? TextView ?: return@after)
                     } catch (t: Throwable) {
                         off = true
                         XposedLog.e(TAG, "title style failed", t)
                         HookStatus.look("title", "failed:" + t.javaClass.simpleName)
-                    }
-                }
-            }
-        }
-        // The collapsed title (Title Large, Emphasized: 22 sp, medium weight) is built once per action bar the same way.
-        val collapse = Class.forName(COLLAPSE, false, cl)
-        collapsedView = collapse.getDeclaredField("mCollapseTitleView").apply { isAccessible = true }
-        collapse.getDeclaredMethod("init").createHook {
-            after { param ->
-                if (!off && LookEngine.live()) {
-                    try {
-                        style(collapsedView?.get(param.thisObject) as? TextView ?: return@after, true)
-                    } catch (t: Throwable) {
-                        off = true
-                        XposedLog.e(TAG, "collapsed title style failed", t)
-                        HookStatus.look("title", "failed:collapsed:" + t.javaClass.simpleName)
                     }
                 }
             }
@@ -85,8 +67,8 @@ internal object LookTitle {
         return true
     }
 
-    private fun style(tv: TextView, collapsed: Boolean) {
-        painter.style(tv, collapsed)
+    private fun style(tv: TextView) {
+        painter.style(tv)
         if (!reported) {
             reported = true
             HookStatus.look("title", "applied")

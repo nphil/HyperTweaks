@@ -118,7 +118,6 @@ public final class SlotList {
             dimen("header.size", "sp", false, true),
             integer("header.weight", false, true),
             dimen("title.size", "sp", false, true),
-            dimen("title.collapsed.size", "sp", false, true),
             integer("title.weight", false, true),
             dimen("details.size", "dp", false, true),
             dimen("icon.circle.size", "dp", false, true),

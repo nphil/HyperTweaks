@@ -44,7 +44,6 @@ final class LegacyPackValues {
             "header.size", "14sp",
             "header.weight", "500",
             "title.size", "36sp",
-            "title.collapsed.size", "22sp",
             "title.weight", "500",
             "details.size", "24dp",
             "icon.circle.size", "40dp",

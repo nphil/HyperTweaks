@@ -163,14 +163,13 @@ internal class M3eHeaders(v: PackValues) : HeaderPainter {
     override fun color(res: Resources): Int = res.getColor(accent[if (res.isNight()) 1 else 0], null)
 }
 
-/** The page title of the pack (LOOK item 3): Display Small Emphasized, and the collapsed Title Large Emphasized. */
+/** The large page title of the pack (LOOK item 3): Display Small Emphasized. */
 internal class M3eTitle(v: PackValues) : TitlePainter {
     private val sizeSp = v.sp("title.size")
-    private val collapsedSp = v.sp("title.collapsed.size")
     private val weight = v.intValue("title.weight")
 
-    override fun style(tv: TextView, collapsed: Boolean) {
-        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, if (collapsed) collapsedSp else sizeSp)
+    override fun style(tv: TextView) {
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sizeSp)
         tv.typeface = android.graphics.Typeface.create(tv.typeface, weight, false)
     }
 }
