@@ -14,7 +14,9 @@ import com.sevtinge.hyperceiler.common.utils.PrefsBridge
 import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
+import com.sevtinge.hyperceiler.features.GuardChannel
 import com.sevtinge.hyperceiler.features.look.LookGuard
+import com.sevtinge.hyperceiler.libhook.base.GuardLink
 import com.sevtinge.hyperceiler.features.look.LookRecordSet
 import com.sevtinge.hyperceiler.features.look.LookRollback
 import com.sevtinge.hyperceiler.features.look.LookSwitches
@@ -138,11 +140,15 @@ object LookEngine {
             val packId = PrefsBridge.getString("look_pack", LookSwitches.DEFAULT_PACK)
             HookStatus.ruleEvent(RULE_ID, "INITIALIZING")
             HookStatus.ruleEvent(RULE_ID, "INITIALIZED")
+            val guard = LookGuard(dir.toPath())
+            // The app's re-arm (non-root): clear this process's markers before they are read. system_server clears the property.
+            GuardLink.applyRearm(GuardChannel.LOOK, dir.toPath()) { guard.rearm() }
             if (CrashWatch.isTripped(PropUtils.getProp(CrashWatch.TRIP_PROPERTY, ""), pkg)) {
+                GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:crash-watch")
                 return skip("tripped:crash-watch")
             }
-            val guard = LookGuard(dir.toPath())
             if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
+                GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:in-process")
                 return skip("tripped:in-process")
             }
             // Cleared once this start has drawn its first frame and the main thread went idle (or after a minute): a start that crashes or

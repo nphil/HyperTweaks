@@ -36,6 +36,7 @@ import com.sevtinge.hyperceiler.common.log.ModuleLog;
 import androidx.annotation.NonNull;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.features.GuardChannel;
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.tool.AppsTool;
 
 import java.io.File;
@@ -65,10 +66,34 @@ public class SharedPrefsProvider extends ContentProvider {
         if (method != null && method.startsWith("dock_glass_")) {
             return dockGlassHost.call(getContext(), method, arg, extras);
         }
+        if (GuardChannel.METHOD_REPORT.equals(method)) {
+            return guardReport(extras);
+        }
         if ("hc_debug_put".equals(method)) {
             return debugPut(arg);
         }
         return super.call(method, arg, extras);
+    }
+
+    /**
+     * HYPERTWEAKS: a crash guard tripped in a hooked process or in system_server (see {@link GuardChannel}). The provider is exported without
+     * a permission, so the caller is checked: only system_server or the very package the report is about.
+     */
+    private Bundle guardReport(Bundle extras) {
+        final Bundle result = new Bundle();
+        try {
+            Context context = getContext();
+            String guard = extras == null ? null : extras.getString(GuardChannel.EXTRA_GUARD);
+            String pkg = extras == null ? null : extras.getString(GuardChannel.EXTRA_PKG);
+            int uid = Binder.getCallingUid();
+            String[] callers = context == null ? null : context.getPackageManager().getPackagesForUid(uid);
+            boolean ok = context != null && GuardChannel.acceptReport(guard, pkg, uid, callers == null ? null : java.util.Arrays.asList(callers));
+            if (ok) GuardStore.record(context, guard, pkg, extras.getString(GuardChannel.EXTRA_REASON));
+            result.putBoolean("ok", ok);
+        } catch (Throwable t) {
+            result.putBoolean("ok", false);
+        }
+        return result;
     }
 
     /**

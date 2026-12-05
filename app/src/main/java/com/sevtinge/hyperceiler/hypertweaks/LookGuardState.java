@@ -1,17 +1,24 @@
 package com.sevtinge.hyperceiler.hypertweaks;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
 import com.sevtinge.hyperceiler.common.utils.ShellUtils;
+import com.sevtinge.hyperceiler.features.GuardChannel;
 import com.sevtinge.hyperceiler.features.look.CrashWatch;
 import com.sevtinge.hyperceiler.features.look.LookGuard;
+
+import com.sevtinge.hyperceiler.libhook.provider.GuardStore;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-/** App side of the look's crash guard (S2): reads and clears both markers through the root shell, off the main thread. */
+/**
+ * App side of the look's crash guard (S2). The state comes from what the themed processes and system_server reported to the app (no root,
+ * see {@link GuardChannel}); the root shell is only a fallback for markers that no report covers. Always off the main thread.
+ */
 public final class LookGuardState {
     /** The files folders of the apps that show the look; each holds its own guard markers. */
     private static final String[] FILES = {
@@ -33,7 +40,8 @@ public final class LookGuardState {
         return tripped;
     }
 
-    private static boolean readTripped() {
+    private static boolean readTripped(Context context) {
+        if (GuardStore.isTripped(context, GuardChannel.LOOK)) return true;
         StringBuilder cmd = new StringBuilder("[ -n \"$(getprop " + CrashWatch.TRIP_PROPERTY + ")\" ]");
         for (String dir : FILES) {
             cmd.append(" || [ -e ").append(dir).append("/").append(LookGuard.TRIPPED_FILE).append(" ]");
@@ -41,23 +49,24 @@ public final class LookGuardState {
         return ShellUtils.execCommand(cmd.toString(), true).result == 0;
     }
 
-    public static void refreshAsync(Runnable onDone) {
+    public static void refreshAsync(Context context, Runnable onDone) {
         IO.execute(() -> {
-            tripped = readTripped();
+            tripped = readTripped(context);
             MAIN.post(onDone);
         });
     }
 
-    /** Clears both lines' markers, then reports whether the guard is armed again. */
-    public static void rearmAsync(Consumer<Boolean> onDone) {
+    /** Re-arms through the module (and, where the app has root, the markers directly), then reports whether the guard shows armed. */
+    public static void rearmAsync(Context context, Consumer<Boolean> onDone) {
         IO.execute(() -> {
+            GuardStore.rearm(context, GuardChannel.LOOK); // the processes clear their own markers at their next start
             StringBuilder cmd = new StringBuilder(CrashWatch.rearmShellCommand());
             for (String dir : FILES) {
                 cmd.append("; ").append(LookGuard.rearmShellCommand(dir));
             }
-            boolean done = ShellUtils.execCommand(cmd.toString(), true).result == 0;
-            tripped = readTripped();
-            boolean ok = done && !tripped;
+            ShellUtils.execCommand(cmd.toString(), true); // fallback where the app has root: clears the markers now
+            tripped = readTripped(context);
+            boolean ok = !tripped;
             MAIN.post(() -> onDone.accept(ok));
         });
     }

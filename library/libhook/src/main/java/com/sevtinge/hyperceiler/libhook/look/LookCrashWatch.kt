@@ -2,6 +2,7 @@ package com.sevtinge.hyperceiler.libhook.look
 
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge
+import com.sevtinge.hyperceiler.features.GuardChannel
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups
 import com.sevtinge.hyperceiler.features.gestures.GestureGuard
 import com.sevtinge.hyperceiler.features.look.CrashWatch
@@ -11,6 +12,8 @@ import android.content.Context
 import android.os.DropBoxManager
 import android.os.SystemProperties
 import com.sevtinge.hyperceiler.libhook.base.BaseHook
+import com.sevtinge.hyperceiler.libhook.base.GuardLink
+import android.content.SharedPreferences
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -48,6 +51,33 @@ object LookCrashWatch {
     @JvmStatic
     fun hookInstalled() {
         since = System.currentTimeMillis()
+        watchRearm()
+    }
+
+    private val serverDir = File("/data/system/hypertweaks").toPath()
+    private var rearmListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    /**
+     * The user's re-arm from the app (no root): the app writes a time into the module's remote preferences, and this clears the trip
+     * properties when it is newer than the one acted on last. Done now (a re-arm made while system_server was restarting), when the
+     * preference changes, and before every report is counted. Never throws.
+     */
+    private fun watchRearm() {
+        try {
+            worker.execute { applyRearms() }
+            val l = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                if (key != null && key.contains("guard_rearm_")) worker.execute { applyRearms() }
+            }
+            rearmListener = l // preferences hold listeners weakly
+            PrefsBridge.getSharedPreferences().registerOnSharedPreferenceChangeListener(l)
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "re-arm listener not registered", t)
+        }
+    }
+
+    private fun applyRearms() {
+        GuardLink.applyRearm(GuardChannel.LOOK, serverDir) { SystemProperties.set(CrashWatch.TRIP_PROPERTY, "") }
+        GuardLink.applyRearm(GuardChannel.GESTURES, serverDir) { SystemProperties.set(GestureGuard.TRIP_PROPERTY, "") }
     }
 
     /**
@@ -93,6 +123,7 @@ object LookCrashWatch {
     }
 
     private fun onReport(pkg: String, incident: String?, timeMillis: Long) {
+        applyRearms()
         lookReport(pkg, incident, timeMillis)
         gestureReport(pkg, incident, timeMillis)
     }
@@ -106,6 +137,7 @@ object LookCrashWatch {
                 val now = PropUtils.getProp(CrashWatch.TRIP_PROPERTY, "")
                 // system_server has no root shell: set the property directly (it may set persist.sys.*).
                 SystemProperties.set(CrashWatch.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
+                GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:crash-watch")
                 XposedLog.e(TAG, "look tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
             }
         } catch (t: Throwable) {
@@ -120,6 +152,7 @@ object LookCrashWatch {
             if (gestureWatch.onReport(pkg, incident, timeMillis, true)) {
                 val now = PropUtils.getProp(GestureGuard.TRIP_PROPERTY, "")
                 SystemProperties.set(GestureGuard.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
+                GuardLink.reportTripped(GuardChannel.GESTURES, pkg, "tripped:crash-watch")
                 XposedLog.e(TAG, "gestures tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
             }
         } catch (t: Throwable) {

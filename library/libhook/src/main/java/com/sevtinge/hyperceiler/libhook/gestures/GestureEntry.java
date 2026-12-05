@@ -6,12 +6,14 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.features.GuardChannel;
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups;
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups.Side;
 import com.sevtinge.hyperceiler.features.gestures.GestureGuard;
 import com.sevtinge.hyperceiler.features.look.CrashWatch;
 import com.sevtinge.hyperceiler.features.look.LookGuard;
 import com.sevtinge.hyperceiler.libhook.base.DataBase;
+import com.sevtinge.hyperceiler.libhook.base.GuardLink;
 import com.sevtinge.hyperceiler.libhook.base.HookStatus;
 import com.sevtinge.hyperceiler.libhook.base.ModuleMatcher;
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils;
@@ -91,10 +93,15 @@ public final class GestureEntry {
      */
     private static String crashGuardStop(String pkg, File filesDir) {
         try {
-            if (CrashWatch.isTripped(PropUtils.getProp(GestureGuard.TRIP_PROPERTY, ""), pkg)) return "tripped:crash-watch";
+            // The app's re-arm (non-root): clear this process's markers before they are read. system_server clears the property.
+            if (filesDir != null) {
+                LookGuard mine = GestureGuard.processGuard(filesDir.toPath());
+                GuardLink.applyRearm(GuardChannel.GESTURES, filesDir.toPath(), mine::rearm);
+            }
+            if (CrashWatch.isTripped(PropUtils.getProp(GestureGuard.TRIP_PROPERTY, ""), pkg)) return reported(pkg, "tripped:crash-watch");
             if (filesDir == null) return null;
             LookGuard g = GestureGuard.processGuard(filesDir.toPath());
-            if (g.onStart() == LookGuard.Outcome.TRIPPED) return "tripped:in-process";
+            if (g.onStart() == LookGuard.Outcome.TRIPPED) return reported(pkg, "tripped:in-process");
             guard = g;
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 Thread t = new Thread(GestureEntry::deliberateExit, "HyperTweaksGesturesGuard"); // the file is not touched on the main thread
@@ -105,6 +112,12 @@ public final class GestureEntry {
             Log.w(TAG, "crash guard unavailable in " + pkg + ": " + t);
         }
         return null;
+    }
+
+    /** Tells the app that the guard stopped the gestures here (no root needed to show it), and hands the reason back. */
+    private static String reported(String pkg, String reason) {
+        GuardLink.reportTripped(GuardChannel.GESTURES, pkg, reason);
+        return reason;
     }
 
     /** This start is known good, or about to end on purpose (a restart this module asks for): it must not count as a crash. */

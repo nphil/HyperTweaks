@@ -209,7 +209,7 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         lookGuard.setSummary(R.string.hypertweaks_guard_summary_checking);
         lookGuard.setOnPreferenceClickListener(p -> {
             if (LookGuardState.isTripped()) {
-                LookGuardState.rearmAsync(ok -> {
+                LookGuardState.rearmAsync(context.getApplicationContext(), ok -> {
                     updateLookGuardRow(lookGuard);
                     if (!ok && isAdded()) {
                         Toast.makeText(requireContext(), R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
@@ -219,7 +219,7 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             return true;
         });
         screen.addPreference(lookGuard);
-        LookGuardState.refreshAsync(() -> updateLookGuardRow(lookGuard));
+        LookGuardState.refreshAsync(context.getApplicationContext(), () -> updateLookGuardRow(lookGuard));
 
         // Other modules scoped to a process the look themes can change the same screens; shown only when Vector lists one.
         Preference lookOthers = new Preference(context);
@@ -237,7 +237,7 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         gestureGuard.setSummary(R.string.hypertweaks_guard_summary_checking);
         gestureGuard.setOnPreferenceClickListener(p -> {
             if (GestureGuardState.isTripped()) {
-                GestureGuardState.rearmAsync(ok -> {
+                GestureGuardState.rearmAsync(context.getApplicationContext(), ok -> {
                     updateGestureGuardRow(gestureGuard);
                     if (!ok && isAdded()) {
                         Toast.makeText(requireContext(), R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
@@ -247,7 +247,7 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             return true;
         });
         screen.addPreference(gestureGuard);
-        GestureGuardState.refreshAsync(() -> updateGestureGuardRow(gestureGuard));
+        GestureGuardState.refreshAsync(context.getApplicationContext(), () -> updateGestureGuardRow(gestureGuard));
 
         Preference safeMode = new Preference(context);
         safeMode.setKey("hypertweaks_status_safe_mode");
