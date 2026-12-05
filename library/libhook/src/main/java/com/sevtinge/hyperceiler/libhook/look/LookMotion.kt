@@ -41,7 +41,7 @@ internal object LookMotion {
     private const val FACTORY = "com.android.systemui.shared.plugins.PluginInstance\$PluginFactory"
     private const val EASE = "miuix.animation.utils.EaseManager\$EaseStyle"
     private const val STEP = "miuix.animation.utils.EaseManager\$StepPhysicsEaseStyle"
-    private const val SPRING_IP = "miuix.animation.utils.EaseManager\$SpringInterpolator"
+    private const val SPRING_PHY = -2
     private const val ANIM_CONFIG = "miuix.animation.base.AnimConfig"
 
     private enum class Kind { SF, SD, SS, EF, ED, ES }
@@ -55,7 +55,7 @@ internal object LookMotion {
     internal var tileSpring: SpringSpec? = null
         private set
 
-    private class Saved(val obj: Any, val setter: java.lang.reflect.Method, val damping: Float, val response: Float, val ip: Boolean)
+    private class Saved(val obj: Any, val setter: java.lang.reflect.Method, val original: Any, val ip: Boolean)
 
     private val changed = IdentityHashMap<Any, Kind>()
     private val saved = ArrayList<Saved>()
@@ -283,7 +283,7 @@ internal object LookMotion {
             if (isA(target, EASE)) {
                 val cls = target.javaClass
                 val factors = factorsOf(target)
-                if (!isA(target, STEP) || factors == null || factors.size < 2) {
+                if (!isA(target, STEP) || styleOf(target) != SPRING_PHY || factors == null || factors.size < 2) {
                     skip(what, "not-spring:" + cls.simpleName + ":" + factors?.size)
                     return
                 }
@@ -291,22 +291,25 @@ internal object LookMotion {
                     skip(what, "no-setter")
                     return
                 }
-                saved.add(Saved(target, setter, factors[0], factors[1], false))
-                setter.invoke(target, floatArrayOf(s.damping, s.response))
+                val next = factors.copyOf()
+                next[0] = s.damping.toDouble()
+                next[1] = s.response.toDouble()
+                saved.add(Saved(target, setter, factors.copyOf(), false))
+                setter.invoke(target, next)
                 val back = factorsOf(target)
-                if (back == null || Math.abs(back[0] - s.damping) > 1e-4f || Math.abs(back[1] - s.response) > 1e-4f) {
+                if (back == null || Math.abs(back[0] - next[0]) > 1e-6 || Math.abs(back[1] - next[1]) > 1e-6) {
                     throw IllegalStateException("spring did not take: ${back?.joinToString("/")}")
                 }
                 changed[target] = kind
-            } else if (target.javaClass.name == SPRING_IP) {
+            } else if (target.javaClass.name.endsWith(".SpringInterpolator")) {
+                // the page-slide interpolator: damping ratio and response in one call (it recomputes its solution)
                 val cls = target.javaClass
                 val getD = cls.getMethod("getDamping")
                 val getR = cls.getMethod("getResponse")
-                val setD = cls.getMethod("setDamping", java.lang.Float.TYPE)
-                val setR = cls.getMethod("setResponse", java.lang.Float.TYPE)
-                saved.add(Saved(target, setD, (getD.invoke(target) as Number).toFloat(), (getR.invoke(target) as Number).toFloat(), true))
-                setD.invoke(target, s.damping)
-                setR.invoke(target, s.response)
+                val set = cls.getMethod("setDampingAndResponse", java.lang.Float.TYPE, java.lang.Float.TYPE)
+                saved.add(Saved(target, set, floatArrayOf((getD.invoke(target) as Number).toFloat(), (getR.invoke(target) as Number).toFloat()), true))
+                set.invoke(target, s.damping, s.response)
+                if ((getD.invoke(target) as Number).toFloat() != s.damping) throw IllegalStateException("interpolator did not take")
                 changed[target] = kind
             } else {
                 skip(what, "other:" + target.javaClass.name)
@@ -343,13 +346,15 @@ internal object LookMotion {
         return null
     }
 
-    private fun factorsOf(o: Any): FloatArray? = easeField(o.javaClass, "factors")?.get(o) as? FloatArray
+    private fun factorsOf(o: Any): DoubleArray? = easeField(o.javaClass, "factors")?.get(o) as? DoubleArray
+
+    private fun styleOf(o: Any): Int? = easeField(o.javaClass, "style")?.getInt(o)
 
     private fun findSetFactors(cls: Class<*>): java.lang.reflect.Method? {
         var c: Class<*>? = cls
         while (c != null) {
             for (m in c.declaredMethods) {
-                if (m.name == "setFactors" && m.parameterCount == 1 && m.parameterTypes[0] == FloatArray::class.java) {
+                if (m.name == "setFactors" && m.parameterCount == 1 && m.parameterTypes[0] == DoubleArray::class.java) {
                     m.isAccessible = true
                     return m
                 }
@@ -367,10 +372,10 @@ internal object LookMotion {
             for (s in saved) {
                 try {
                     if (s.ip) {
-                        s.setter.invoke(s.obj, s.damping)
-                        s.obj.javaClass.getMethod("setResponse", java.lang.Float.TYPE).invoke(s.obj, s.response)
+                        val o = s.original as FloatArray
+                        s.setter.invoke(s.obj, o[0], o[1])
                     } else {
-                        s.setter.invoke(s.obj, floatArrayOf(s.damping, s.response))
+                        s.setter.invoke(s.obj, s.original)
                     }
                 } catch (t: Throwable) {
                     XposedLog.e(TAG, "motion rollback failed", t)
