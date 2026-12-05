@@ -159,8 +159,6 @@ final class MiuiHomeSide implements IconSync.Host {
     private static Object overviewState;
     private static Object overviewWindowState;
     private static Object normalState;
-    private static volatile String homeCache;
-    private static volatile long homeCacheAt;
 
     private static volatile MiuiHomeSide self;
     private ClassLoader cl;
@@ -176,6 +174,7 @@ final class MiuiHomeSide implements IconSync.Host {
     /** Installs the groups in {@code run} into MiuiHome; every other group is reported as off. */
     static void install(XposedModule xposed, String pkg, ClassLoader loader, Set<String> run) {
         ownPackage = pkg;
+        TaskState.arm(MiuiHomeSide::lookupHome, MiuiHomeSide::currentApplication);
         MiuiHomeSide side = new MiuiHomeSide(xposed);
         side.cl = loader;
         side.installHooks(run);
@@ -559,6 +558,7 @@ final class MiuiHomeSide implements IconSync.Host {
 
     private void gestureUp(float x, float y, boolean lifted) {
         touching = false;
+        TaskState.refresh(); // what is in front is about to change: read it again, off this thread
         if (homeGesture) {
             main.postDelayed(this::catchTouches, 24);
             for (long wait : new long[]{120, 280, 480, 800}) main.postDelayed(this::endHomeGestureIfRested, wait);
@@ -761,7 +761,7 @@ final class MiuiHomeSide implements IconSync.Host {
     private void hookGestureSetting() throws Throwable {
         hook(overviewObserver.getDeclaredMethod("updateOverviewTargets")).intercept(chain -> {
             homeChangedAt = SystemClock.uptimeMillis();
-            homeCacheAt = 0;
+            TaskState.invalidateHome();
             Application app = currentApplication();
             if (app != null) IconSync.listen(app);
             watchGestureSetting();
@@ -921,11 +921,13 @@ final class MiuiHomeSide implements IconSync.Host {
         // loaded, and only a fresh start of the process does that. (It needs the default-home group, which
         // this one requires, for the observer.)
         hook(overviewObserver.getDeclaredMethod("updateOverviewTargets")).intercept(chain -> {
-            homeCacheAt = 0;
-            if (desktopLeftOut && !proxyMode()) {
-                log(Log.INFO, TAG, "MiuiHome is the default home again: restarting it to load its desktop");
-                android.os.Process.killProcess(android.os.Process.myPid());
-            }
+            // the home is looked up again off this thread; the decision is made when that is done
+            TaskState.refreshHome(() -> {
+                if (desktopLeftOut && !proxyMode()) {
+                    log(Log.INFO, TAG, "MiuiHome is the default home again: restarting it to load its desktop");
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                }
+            });
             return chain.proceed();
         });
     }
@@ -1315,7 +1317,7 @@ final class MiuiHomeSide implements IconSync.Host {
                 // on top means it opened. Anything else: MiuiHome dropped the tap after all
                 if (topPackage().equals(launch.getComponent().getPackageName())) return;
                 // (opened, and the user has already left it again: that is not a lost tap)
-                if (openSeenAt >= asked && !ownLauncherOnTop(launcherRef.get())) return;
+                if (openSeenAt >= asked && !ownLauncherOnTop()) return;
                 log(Log.INFO, TAG, "icon launch: the app is not in front (animation seen: " + (openSeenAt >= asked)
                         + "), starting it plainly");
                 startDirect(launch);
@@ -1345,8 +1347,8 @@ final class MiuiHomeSide implements IconSync.Host {
         }
     }
 
-    /** The default home, whatever MiuiHome is being told about it. */
-    private static ComponentName realHome() throws Throwable {
+    /** Asks the system for the default home, whatever MiuiHome is being told about it. A binder call: never on the main thread. */
+    private static ComponentName lookupHome() throws Throwable {
         if (currentDefaultHome != null) return (ComponentName) currentDefaultHome.invoke(null);
         Application app = currentApplication();
         if (app == null) return null;
@@ -1356,20 +1358,15 @@ final class MiuiHomeSide implements IconSync.Host {
                 : new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
     }
 
+    /** The default home as last looked up (in the background), or null when it is not known yet. */
+    private static ComponentName realHome() {
+        return TaskState.home();
+    }
+
     /** The default home's package, or null when it cannot be told. */
     private static String currentHome() {
-        long now = SystemClock.uptimeMillis();
-        if (now - homeCacheAt < 1500) return homeCache;
-        String home = null;
-        try {
-            ComponentName cn = realHome();
-            home = cn == null ? null : cn.getPackageName();
-        } catch (Throwable t) {
-            // unknown
-        }
-        homeCache = home;
-        homeCacheAt = now;
-        return home;
+        ComponentName cn = TaskState.home();
+        return cn == null ? null : cn.getPackageName();
     }
 
     @Override
@@ -1454,43 +1451,26 @@ final class MiuiHomeSide implements IconSync.Host {
         }
     }
 
-    @SuppressWarnings("deprecation")
+    /** The app a swipe starts from (its base activity), or null for the home screens or when it is not known. */
     private static ComponentName topComponent() {
-        try {
-            ActivityManager am = (ActivityManager) currentApplication().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ActivityManager.RunningTaskInfo> t = am.getRunningTasks(1);
-            if (t == null || t.isEmpty() || t.get(0).topActivity == null) return null;
-            ComponentName c = t.get(0).baseActivity != null ? t.get(0).baseActivity : t.get(0).topActivity;
-            String home = currentHome();
-            return ownPackage.equals(c.getPackageName()) || c.getPackageName().equals(home) ? null : c;
-        } catch (Throwable e) {
-            return null;
-        }
+        TaskState.Top t = TaskState.top();
+        if (t == null) return null;
+        ComponentName c = t.base() != null ? t.base() : t.top();
+        String home = currentHome();
+        return ownPackage.equals(c.getPackageName()) || c.getPackageName().equals(home) ? null : c;
     }
 
-    @SuppressWarnings("deprecation")
     private static String topPackage() {
-        try {
-            ActivityManager am = (ActivityManager) currentApplication().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ActivityManager.RunningTaskInfo> t = am.getRunningTasks(1);
-            return t == null || t.isEmpty() || t.get(0).topActivity == null ? "" : t.get(0).topActivity.getPackageName();
-        } catch (Throwable e) {
-            return "";
-        }
+        TaskState.Top t = TaskState.top();
+        return t == null ? "" : t.top().getPackageName();
     }
 
     /** True when the real home screen, not an app, is what the finger is swiping up from. */
-    @SuppressWarnings("deprecation")
     private static boolean foregroundIsHome() {
-        try {
-            ActivityManager am = (ActivityManager) currentApplication().getSystemService(Context.ACTIVITY_SERVICE);
-            List<ActivityManager.RunningTaskInfo> t = am.getRunningTasks(1);
-            if (t == null || t.isEmpty() || t.get(0).topActivity == null) return false;
-            String home = currentHome();
-            return home != null && proxyMode() && home.equals(t.get(0).topActivity.getPackageName());
-        } catch (Throwable e) {
-            return false;
-        }
+        TaskState.Top t = TaskState.top();
+        if (t == null) return false;
+        String home = currentHome();
+        return home != null && proxyMode() && home.equals(t.top().getPackageName());
     }
 
     /** True when MiuiHome's Launcher is in front with nothing of its own going on. */
@@ -1500,20 +1480,13 @@ final class MiuiHomeSide implements IconSync.Host {
         if (!launcherResumed || a.isDestroyed() || !proxyMode() || touching || animatingNow() || prewarming
                 || pendingLaunch != null || now - launchingAt < 2500 || now - recentsAt < 1500) return false;
         PowerManager pm = (PowerManager) a.getSystemService(Context.POWER_SERVICE);
-        return pm.isInteractive() && !inOverview(a) && ownLauncherOnTop(a);
+        return pm.isInteractive() && !inOverview(a) && ownLauncherOnTop();
     }
 
     /** Going "home" from here only makes sense if MiuiHome's Launcher is what the user is looking at. */
-    @SuppressWarnings("deprecation")
-    private static boolean ownLauncherOnTop(Activity a) {
-        try {
-            ActivityManager am = (ActivityManager) a.getSystemService(Context.ACTIVITY_SERVICE);
-            List<ActivityManager.RunningTaskInfo> t = am.getRunningTasks(1);
-            return t == null || t.isEmpty() || t.get(0).topActivity == null
-                    || ownPackage.equals(t.get(0).topActivity.getPackageName());
-        } catch (Throwable e) {
-            return true;
-        }
+    private static boolean ownLauncherOnTop() {
+        TaskState.Top t = TaskState.top();
+        return t == null || ownPackage.equals(t.top().getPackageName());
     }
 
     private static final long LINGER_MS = 1500;
@@ -2221,7 +2194,7 @@ final class MiuiHomeSide implements IconSync.Host {
     private void startRealHomeNow() {
         try {
             Application app = currentApplication();
-            homeCacheAt = 0;
+            TaskState.invalidateHome();
             ComponentName home = realHome();
             if (app == null || home == null || ownPackage.equals(home.getPackageName())
                     || isSetupOrResolver(home.getPackageName())) return;
@@ -2250,7 +2223,7 @@ final class MiuiHomeSide implements IconSync.Host {
         }
         try {
             Application app = currentApplication();
-            homeCacheAt = 0;
+            TaskState.invalidateHome();
             ComponentName home = realHome();
             if (app == null || home == null || ownPackage.equals(home.getPackageName())
                     || isSetupOrResolver(home.getPackageName())) return;
@@ -2319,7 +2292,7 @@ final class MiuiHomeSide implements IconSync.Host {
                     // the system's reset can land just before or just after MiuiHome notices the new default home
                     long off = SystemClock.uptimeMillis();
                     bg.postDelayed(() -> {
-                        homeCacheAt = 0;
+                        TaskState.invalidateHome();
                         if (Settings.Global.getInt(cr, FSG, 0) == 1) return;
                         boolean homeJustChanged = Math.abs(homeChangedAt - off) < 6000;
                         if (homeJustChanged && Settings.Global.getInt(cr, WANTS, 0) == 1) {
@@ -2336,8 +2309,14 @@ final class MiuiHomeSide implements IconSync.Host {
 
     /** Puts gesture navigation back if it was only lost because the default launcher changed. */
     private boolean reconcileGestures(ContentResolver cr) {
-        homeCacheAt = 0;
-        String home = currentHome();
+        String home = null;
+        try { // (this runs off the main thread, so the home is asked for here and now)
+            ComponentName cn = lookupHome();
+            home = cn == null ? null : cn.getPackageName();
+        } catch (Throwable t) {
+            // unknown
+        }
+        TaskState.invalidateHome();
         if (home == null || isSetupOrResolver(home)) return false;
         String last = Settings.Global.getString(cr, LAST_HOME);
         boolean fsg = Settings.Global.getInt(cr, FSG, 0) == 1;
