@@ -47,6 +47,8 @@ internal object LookLock {
     @Volatile
     private var tableOk: Boolean? = null
     private var reported = false
+    private var lastTime = 0
+    private var lastDate = 0
 
     /** The clocks seen, so a font that arrives late can be applied to them. Held weakly. */
     private val clocks: MutableMap<Any, Boolean> = Collections.synchronizedMap(WeakHashMap())
@@ -180,6 +182,13 @@ internal object LookLock {
         if (time.currentTextColor != tc) time.setTextColor(tc)
         val dc = painter.dateColor(res)
         if (date.currentTextColor != dc) date.setTextColor(dc)
+        // What the process resolved for the palette roles, for the on-device check (written only when it changes).
+        if (tc != lastTime || dc != lastDate) {
+            lastTime = tc
+            lastDate = dc
+            HookStatus.look("lock_time", "#%08x".format(tc))
+            HookStatus.look("lock_date", "#%08x".format(dc))
+        }
         if (!reported) {
             reported = true
             HookStatus.look("lock", "applied")
