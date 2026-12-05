@@ -33,7 +33,7 @@ internal object LookCc {
     private val done: MutableSet<ClassLoader> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     private const val TILE_ICON = "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
-    private const val ACTIVE_CORNER_DP = 24f
+    private const val ACTIVE_CORNER_DP = 25.7f
 
     /** The shapes layer is on: active tiles get the 24 dp corner. */
     private var shapes = false
@@ -159,7 +159,10 @@ internal object LookCc {
         flag.setBoolean(null, true)
         if (!LookEngine.undoOnRollback { flag.setBoolean(null, real) }) return
         HookStatus.look("cc", "applied")
-        if (shapes) hookTiles(loader)
+        if (shapes) {
+            hookTiles(loader)
+            hookGeometry(loader)
+        }
     }
 
     /** Active tiles take a 24 dp corner when the tile builds its background; the inactive tile stays Xiaomi's circle. */
@@ -193,5 +196,140 @@ internal object LookCc {
             }
         }
         HookStatus.look("cc_tiles", "applied")
+    }
+
+    private const val TILE_VIEW = "miui.systemui.controlcenter.qs.tileview.QSTileItemView"
+    private const val MEDIA_HOLDER = "miui.systemui.controlcenter.panel.main.media.MediaPlayerController\$MediaPlayerViewHolder"
+    private const val TILE_W_DP = 136f
+    private const val TILE_H_DP = 72f
+    private const val GLYPH_DP = 24f
+    private const val LABEL_SIDE_DP = 12f
+    private const val LABEL_BOTTOM_DP = 19f
+    private const val MEDIA_W_DP = 280f
+
+    private var stateInt: Field? = null
+    private val labelColorIds = IntArray(3)
+
+    /** The tile's label colour: the glyph's own colour for the state (on primary, on surface, on surface variant), read from the plugin's table. */
+    private fun labelColor(state: Int): Int {
+        val res = pluginRes ?: return 0
+        val slot = if (state == 2) 0 else if (state == 1) 1 else 2
+        if (labelColorIds[slot] == 0) {
+            labelColorIds[slot] = res.getIdentifier(
+                if (slot == 0) "qs_icon_enabled_color" else if (slot == 1) "qs_icon_disabled_color" else "qs_icon_unavailable_color",
+                "color", LookSwitches.PLUGIN
+            )
+        }
+        return if (labelColorIds[slot] == 0) 0 else res.getColor(labelColorIds[slot], null)
+    }
+
+    private fun labelOf(item: android.view.ViewGroup): android.widget.TextView? {
+        for (i in 0 until item.childCount) {
+            val c = item.getChildAt(i)
+            if (c is android.widget.TextView) return c
+        }
+        return null
+    }
+
+    /**
+     * B12b, the Pixel grid: cells 144 x 80 dp, tiles 136 x 72 dp with the label inside. The plugin table gives the cell sizes (T1); here the
+     * tile's icon view gets its 136 x 72 size and its glyph moves up (a layer inset, 24 dp glyph), the label moves to the bottom of the
+     * tile and takes the glyph's colour for the tile's state, and the media card takes the width of its two cells. Each runs at creation, on a
+     * configuration change or a tile state change, never per frame.
+     */
+    private fun hookGeometry(loader: ClassLoader) {
+        val tile = Class.forName(TILE_ICON, false, loader)
+        val card = tile.getDeclaredField("card").apply { isAccessible = true }
+        val iconF = tile.getDeclaredField("icon").apply { isAccessible = true }
+        val stateF = tile.getDeclaredField("state").apply { isAccessible = true }
+        val sizeM = tile.getDeclaredMethod("updateIconSize").apply { isAccessible = true }
+        val updM = tile.declaredMethods.filter { it.name == "updateIconInternal" && it.parameterCount == 5 }
+        val itemSize = Class.forName(TILE_VIEW, false, loader).getDeclaredMethod("updateSize")
+        val mediaSize = Class.forName(MEDIA_HOLDER, false, loader).getDeclaredMethod("updateSize").apply { isAccessible = true }
+        if (updM.size != 1 || card.type != java.lang.Boolean.TYPE) {
+            HookStatus.look("cc_geometry", "skipped:shape")
+            return
+        }
+        HookRegistrar.require("CC_TILE_SIZE")
+        HookRegistrar.require("CC_TILE_ICON")
+        HookRegistrar.require("CC_TILE_LABEL")
+        HookRegistrar.require("CC_MEDIA_SIZE")
+        sizeM.createHook {
+            after { param ->
+                if (!off && LookEngine.live()) guard("size") {
+                    val v = param.thisObject as android.widget.LinearLayout
+                    if (card.getBoolean(v)) return@guard
+                    val iv = iconF.get(v) as android.widget.ImageView
+                    val d = v.resources.displayMetrics.density
+                    val lp = iv.layoutParams ?: return@guard
+                    lp.width = Math.round(TILE_W_DP * d)
+                    lp.height = Math.round(TILE_H_DP * d)
+                    iv.layoutParams = lp
+                    v.gravity = android.view.Gravity.CENTER_HORIZONTAL
+                }
+            }
+        }
+        updM[0].createHook {
+            after { param ->
+                if (!off && LookEngine.live()) guard("icon") {
+                    val v = param.thisObject as android.widget.LinearLayout
+                    if (card.getBoolean(v)) return@guard
+                    val iv = iconF.get(v) as android.widget.ImageView
+                    val d = v.resources.displayMetrics.density
+                    val layers = iv.drawable as? android.graphics.drawable.LayerDrawable
+                    if (layers != null && layers.numberOfLayers >= 2) {
+                        val g = layers.numberOfLayers - 1
+                        val px = Math.round(GLYPH_DP * d)
+                        layers.setLayerSize(g, px, px)
+                        layers.setLayerInset(g, 0, 0, 0, Math.round(LABEL_BOTTOM_DP * d))
+                    }
+                    val st = stateF.get(v) ?: return@guard
+                    val f = stateInt ?: st.javaClass.getField("state").also { stateInt = it }
+                    val item = v.parent?.parent as? android.view.ViewGroup ?: return@guard
+                    val c = labelColor(f.getInt(st))
+                    if (c != 0) labelOf(item)?.setTextColor(c)
+                }
+            }
+        }
+        itemSize.createHook {
+            after { param ->
+                if (!off && LookEngine.live()) guard("label") {
+                    val item = param.thisObject as android.widget.FrameLayout
+                    val label = labelOf(item) ?: return@guard
+                    val d = item.resources.displayMetrics.density
+                    val lp = label.layoutParams as android.widget.FrameLayout.LayoutParams
+                    lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+                    lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    val side = Math.round(LABEL_SIDE_DP * d)
+                    lp.setMargins(side, 0, side, Math.round(LABEL_BOTTOM_DP * d))
+                    label.layoutParams = lp
+                    label.gravity = android.view.Gravity.CENTER
+                    label.maxLines = 1
+                    label.ellipsize = android.text.TextUtils.TruncateAt.END
+                    label.bringToFront()
+                }
+            }
+        }
+        mediaSize.createHook {
+            after { param ->
+                if (!off && LookEngine.live()) guard("media") {
+                    val root = param.thisObject.javaClass.getField("itemView").get(param.thisObject) as View
+                    val lp = root.layoutParams ?: return@guard
+                    lp.width = Math.round(MEDIA_W_DP * root.resources.displayMetrics.density)
+                    root.layoutParams = lp
+                }
+            }
+        }
+        HookStatus.look("cc_geometry", "applied")
+    }
+
+    private inline fun guard(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            off = true
+            XposedLog.e(TAG, "control center geometry failed: $what", t)
+            HookStatus.look("cc_geometry", "failed:" + what + ":" + t.javaClass.simpleName)
+        }
     }
 }
