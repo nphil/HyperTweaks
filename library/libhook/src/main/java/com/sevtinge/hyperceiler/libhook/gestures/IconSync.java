@@ -46,13 +46,13 @@ import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
 
 /**
@@ -133,46 +133,59 @@ final class IconSync {
     private static float savedScale = -1f;
 
     private static XposedModule module;
+    private static GroupHooks hooks;
     private static Class<?> resumedHooked;
 
     /** Installs the launcher-side groups in {@code run} into the third-party launcher; the others are reported as off. */
     static void installLauncher(XposedModule m, String pkg, Set<String> run) {
         module = m;
+        hooks = new GroupHooks(m);
         ownPkg = pkg;
         HandlerThread t = new HandlerThread("HyperTweaksGesturesIo", android.os.Process.THREAD_PRIORITY_BACKGROUND);
         t.start();
         io = new Handler(t.getLooper());
-        group(GestureGroups.LAUNCHER_ICONS, run, IconSync::installIcons);
-        group(GestureGroups.LAUNCHER_HANDOVER, run, IconSync::installHandover);
-        group(GestureGroups.LAUNCHER_WALLPAPER, run, IconSync::installWallpaper);
+        Set<String> installed = new HashSet<>();
+        group(GestureGroups.LAUNCHER_ICONS, run, installed, IconSync::installIcons);
+        group(GestureGroups.LAUNCHER_HANDOVER, run, installed, IconSync::installHandover);
+        group(GestureGroups.LAUNCHER_WALLPAPER, run, installed, IconSync::installWallpaper);
     }
 
-    private static void group(String key, Set<String> run, Risky r) {
+    /** One group, all or nothing, and only if everything it needs really installed. */
+    private static void group(String key, Set<String> run, Set<String> installed, Risky r) {
         if (!run.contains(key)) {
             GestureReport.off(key);
             return;
         }
+        String need = GestureGroups.missingNeed(GestureGroups.byKey(key), installed);
+        if (need != null) {
+            Log.w(TAG, key + " not installed: " + need + " did not install");
+            GestureReport.skipped(key, "needs-" + need);
+            return;
+        }
         GestureReport.begin(key);
         groupFailed = false;
+        hooks.begin(key);
         try {
             r.run();
+            if (groupFailed) hooks.abandon(); // a hook it needs could not be found: none of its hooks go in
+            else hooks.commit();
         } catch (Throwable e) {
+            hooks.abandon();
             Log.w(TAG, "launcher group failed: " + key, e);
             groupFailed = true;
         }
         GestureReport.end(key, !groupFailed);
+        if (!groupFailed) installed.add(key);
     }
 
-    /** Every hook goes through here: counted for its group, and a hooker that throws is skipped, never passed to the launcher. */
-    private static XposedInterface.HookBuilder hook(String key, Executable target) {
-        GestureReport.hooked(key);
-        return module.hook(target).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE);
+    /** Every hook goes through here: held until its whole group has been found, and a hooker that throws is skipped, never passed to the launcher. */
+    private static GroupHooks.Hook hook(Executable target) {
+        return hooks.hook(target);
     }
 
     /** What the launcher reports to MiuiHome: where its icons are, what its home screen looks like, and when it is back in view. */
     private static void installIcons() {
-        String key = GestureGroups.LAUNCHER_ICONS;
-        attempt("click", () -> hook(key, View.class.getDeclaredMethod("performClick")).intercept(chain -> {
+        attempt("click", () -> hook(View.class.getDeclaredMethod("performClick")).intercept(chain -> {
             View prev = clicked.get();
             clicked.set((View) chain.getThisObject());
             try {
@@ -183,7 +196,7 @@ final class IconSync {
         }));
         for (Method e : Instrumentation.class.getDeclaredMethods()) {
             if (e.getName().equals("callActivityOnNewIntent")) {
-                attempt("new intent", () -> hook(key, e).intercept(chain -> {
+                attempt("new intent", () -> hook(e).intercept(chain -> {
                     try {
                         Object a = chain.getArg(0), in = chain.getArg(1);
                         if (a instanceof Activity && in instanceof Intent) noteNewIntent((Activity) a, (Intent) in);
@@ -194,7 +207,7 @@ final class IconSync {
                 }));
             }
         }
-        attempt("resume", () -> hook(key, Activity.class.getDeclaredMethod("onResume")).intercept(chain -> {
+        attempt("resume", () -> hook(Activity.class.getDeclaredMethod("onResume")).intercept(chain -> {
             Object r = chain.proceed();
             try {
                 onResumed((Activity) chain.getThisObject());
@@ -203,7 +216,7 @@ final class IconSync {
             }
             return r;
         }));
-        attempt("pause", () -> hook(key, Activity.class.getDeclaredMethod("onPause")).intercept(chain -> {
+        attempt("pause", () -> hook(Activity.class.getDeclaredMethod("onPause")).intercept(chain -> {
             if (chain.getThisObject() == homeRef.get()) {
                 resumed = false;
                 settledLaunch = launchId;
@@ -211,11 +224,11 @@ final class IconSync {
             }
             return chain.proceed();
         }));
-        attempt("stop", () -> hook(key, Activity.class.getDeclaredMethod("onStop")).intercept(chain -> {
+        attempt("stop", () -> hook(Activity.class.getDeclaredMethod("onStop")).intercept(chain -> {
             if (chain.getThisObject() == homeRef.get()) unfreeze(); // out of sight now: free to draw again
             return chain.proceed();
         }));
-        attempt("touch", () -> hook(key, Activity.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class))
+        attempt("touch", () -> hook(Activity.class.getDeclaredMethod("dispatchTouchEvent", MotionEvent.class))
                 .intercept(chain -> {
                     Activity a = (Activity) chain.getThisObject();
                     if (a == homeRef.get()) {
@@ -243,7 +256,6 @@ final class IconSync {
 
     /** Icon taps are handed to MiuiHome so its own open animation runs. */
     private static void installHandover() {
-        String key = GestureGroups.LAUNCHER_HANDOVER;
         for (Method e : Instrumentation.class.getDeclaredMethods()) {
             if (!e.getName().equals("execStartActivity")) continue;
             Class<?>[] p = e.getParameterTypes();
@@ -254,7 +266,7 @@ final class IconSync {
             }
             if (at < 0 || p.length == 0 || p[0] != Context.class) continue;
             final int idx = at, oidx = optsAt;
-            attempt("start", () -> hook(key, e).intercept(chain -> {
+            attempt("start", () -> hook(e).intercept(chain -> {
                 Object who = chain.getArg(0);
                 Intent in = (Intent) chain.getArg(idx);
                 if (!bypass && who instanceof Context && in != null) {
@@ -267,7 +279,7 @@ final class IconSync {
                 return chain.proceed();
             }));
         }
-        attempt("launcher apps", () -> hook(key, android.content.pm.LauncherApps.class.getDeclaredMethod(
+        attempt("launcher apps", () -> hook(android.content.pm.LauncherApps.class.getDeclaredMethod(
                 "startMainActivity", ComponentName.class, UserHandle.class, Rect.class, Bundle.class))
                 .intercept(chain -> {
                     ComponentName cn = (ComponentName) chain.getArg(0);
@@ -294,7 +306,7 @@ final class IconSync {
     private static void installWallpaper() {
         attempt("wallpaper", () -> {
             zoomOut = android.app.WallpaperManager.class.getMethod("setWallpaperZoomOut", IBinder.class, float.class);
-            hook(GestureGroups.LAUNCHER_WALLPAPER, zoomOut).intercept(chain -> chain.proceed(new Object[]{chain.getArg(0), 1f}));
+            hook(zoomOut).intercept(chain -> chain.proceed(new Object[]{chain.getArg(0), 1f}));
         });
     }
 
@@ -390,7 +402,7 @@ final class IconSync {
             try {
                 Method has = c.getDeclaredMethod("hasBeenResumed");
                 if (has.getReturnType() != boolean.class) continue;
-                attempt("resumed", () -> hook(GestureGroups.LAUNCHER_ICONS, has).intercept(chain ->
+                attempt("resumed", () -> hook(has).intercept(chain ->
                         standIn && chain.getThisObject() == homeRef.get() ? (Object) true : chain.proceed()));
                 return;
             } catch (NoSuchMethodException e) {

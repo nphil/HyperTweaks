@@ -14,7 +14,8 @@ import java.util.TreeMap;
  * <p>Rule states: {@code attached} (init finished, at least one hook installed, nothing failed),
  * {@code no-op} (init finished but nothing was installed), {@code failed}, {@code off} (the rule's
  * condition was false), {@code waiting} (needs DexKit and was declined), {@code pending} (started,
- * not finished). A whole process can instead be {@code skipped:<reason>}.
+ * not finished). A rule can be {@code skipped:<reason>} (it was left out on purpose, e.g. something it needs did not install),
+ * and a whole process can instead be {@code skipped:<reason>}.
  */
 public final class HookStatusModel {
     public static final String ATTACHED = "attached";
@@ -33,11 +34,15 @@ public final class HookStatusModel {
         boolean waiting;
         boolean failed;
         boolean executed;
+        String skipped;
         int installs;
 
         String state() {
             if (failed) {
                 return FAILED;
+            }
+            if (skipped != null) {
+                return "skipped:" + skipped;
             }
             if (initialized) {
                 return installs > 0 ? ATTACHED : NO_OP;
@@ -83,6 +88,7 @@ public final class HookStatusModel {
             case "INSTALLED" -> rule.installs++;
             case "EXECUTED" -> rule.executed = true;
             case "FAILED", "DEGRADED" -> rule.failed = true;
+            case "SKIPPED" -> rule.skipped = code == null || code.isEmpty() ? "unknown" : code;
             default -> {
             }
         }
@@ -135,11 +141,15 @@ public final class HookStatusModel {
         if (skipReason != null) {
             return "skipped:" + skipReason;
         }
-        String[] order = {FAILED, ATTACHED, NO_OP, WAITING, OFF, PENDING};
+        String[] order = {FAILED, ATTACHED, NO_OP, WAITING, "skipped:", OFF, PENDING};
         for (String wanted : order) {
             for (String hook : hooks) {
-                if (wanted.equals(ruleStates.get(hook))) {
-                    return wanted;
+                String state = ruleStates.get(hook);
+                if (state == null) {
+                    continue;
+                }
+                if (wanted.equals(state) || (wanted.endsWith(":") && state.startsWith(wanted))) {
+                    return state;
                 }
             }
         }

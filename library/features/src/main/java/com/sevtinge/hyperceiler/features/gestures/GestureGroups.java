@@ -117,6 +117,18 @@ public final class GestureGroups {
         return run;
     }
 
+    /**
+     * The first group {@code g} needs that did not install, or null when everything it needs is in. Asked while installing,
+     * with the groups that really installed: a group whose hooks did not all go in is no use to the ones built on it, whatever
+     * the switches say.
+     */
+    public static String missingNeed(Group g, Set<String> installed) {
+        for (String need : g.requires()) {
+            if (!installed.contains(need)) return need;
+        }
+        return null;
+    }
+
     /** The switched-on groups of {@code side} that cannot run because something they need is off, for the log. */
     public static List<String> blocked(Side side, Predicate<String> switchedOn) {
         Set<String> run = runnable(side, switchedOn);

@@ -66,6 +66,24 @@ public class GestureGroupsTest {
     }
 
     @Test
+    public void aGroupIsGivenTheFirstNeedThatDidNotInstall() {
+        Group handoff = GestureGroups.byKey(GestureGroups.HOME_HANDOFF);
+        assertNull(GestureGroups.missingNeed(handoff, Set.of(GestureGroups.LAUNCHER_LIFECYCLE)));
+        assertEquals(GestureGroups.LAUNCHER_LIFECYCLE, GestureGroups.missingNeed(handoff, Set.of()));
+        // switched on is not enough: only what really went in counts
+        assertNull(GestureGroups.missingNeed(GestureGroups.byKey(GestureGroups.APP_THREAD), Set.of()));
+    }
+
+    @Test
+    public void installingInListOrderNeverMeetsAGroupBeforeItsNeeds() {
+        Set<String> seen = new HashSet<>();
+        for (Group g : GestureGroups.all()) {
+            assertNull(g.key() + " comes before something it needs", GestureGroups.missingNeed(g, seen));
+            seen.add(g.key());
+        }
+    }
+
+    @Test
     public void aSwitchOfTheOtherSideIsIgnored() {
         assertTrue(GestureGroups.runnable(Side.LAUNCHER, k -> keys(Side.MIUI_HOME).contains(k)).isEmpty());
     }

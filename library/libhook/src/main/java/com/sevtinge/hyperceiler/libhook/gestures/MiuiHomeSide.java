@@ -48,10 +48,12 @@ import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
 
 /**
@@ -163,10 +165,12 @@ final class MiuiHomeSide implements IconSync.Host {
     private static volatile MiuiHomeSide self;
     private ClassLoader cl;
     private final XposedModule xposed;
+    private final GroupHooks hooks;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private MiuiHomeSide(XposedModule xposed) {
         this.xposed = xposed;
+        this.hooks = new GroupHooks(xposed);
     }
 
     /** Installs the groups in {@code run} into MiuiHome; every other group is reported as off. */
@@ -184,46 +188,68 @@ final class MiuiHomeSide implements IconSync.Host {
         Class<?> navStub = safeCls("com.miui.home.recents.NavStubView");
         padGestures = navStub == null || declared(navStub, "setWindowAnimType",
                 safeCls("com.miui.home.recents.util.RectFSpringAnim$AnimType")) == null;
-        String[] keys = {GestureGroups.DEFAULT_HOME, GestureGroups.STAYS_ALIVE, GestureGroups.APP_THREAD,
-                GestureGroups.TRACKING, GestureGroups.HOME_HANDOFF, GestureGroups.LAUNCHER_LIFECYCLE,
-                GestureGroups.LEAVING_RECENTS, GestureGroups.GESTURE_SETTING, GestureGroups.ICON_TARGET,
-                GestureGroups.FLOATING_ICON, GestureGroups.ICON_SLOT, GestureGroups.WALLPAPER_ZOOM,
-                GestureGroups.PICTURE_TOUCHES, GestureGroups.LIGHT_DESKTOP, GestureGroups.NO_DOCK};
-        ThrowingRunnable[] groups = {this::hookDefaultHomeFlag, this::hookFallbackHome, this::hookAppThread,
-                this::hookGestureTracking, this::hookHomeHandoff, this::hookLauncherLifecycle,
-                this::hookLeavingRecents, this::hookGestureSetting, this::hookIconTarget,
-                this::hookFloatingIcon, this::hookHomeBlur, this::hookWallpaperZoom,
-                this::hookPictureTouches, this::hookLightDesktop, this::hookDock};
+        Map<String, ThrowingRunnable> groups = new HashMap<>();
+        groups.put(GestureGroups.DEFAULT_HOME, this::hookDefaultHomeFlag);
+        groups.put(GestureGroups.STAYS_ALIVE, this::hookFallbackHome);
+        groups.put(GestureGroups.APP_THREAD, this::hookAppThread);
+        groups.put(GestureGroups.TRACKING, this::hookGestureTracking);
+        groups.put(GestureGroups.LAUNCHER_LIFECYCLE, this::hookLauncherLifecycle);
+        groups.put(GestureGroups.HOME_HANDOFF, this::hookHomeHandoff);
+        groups.put(GestureGroups.LEAVING_RECENTS, this::hookLeavingRecents);
+        groups.put(GestureGroups.GESTURE_SETTING, this::hookGestureSetting);
+        groups.put(GestureGroups.ICON_TARGET, this::hookIconTarget);
+        groups.put(GestureGroups.FLOATING_ICON, this::hookFloatingIcon);
+        groups.put(GestureGroups.ICON_SLOT, this::hookHomeBlur);
+        groups.put(GestureGroups.WALLPAPER_ZOOM, this::hookWallpaperZoom);
+        groups.put(GestureGroups.PICTURE_TOUCHES, this::hookPictureTouches);
+        groups.put(GestureGroups.LIGHT_DESKTOP, this::hookLightDesktop);
+        groups.put(GestureGroups.NO_DOCK, this::hookDock);
         IconSync.host = this;
         self = this;
-        for (int i = 0; i < groups.length; i++) {
-            if (!run.contains(keys[i])) {
-                GestureReport.off(keys[i]);
+        // In dependency order (the order of the group list), each group only if everything it needs really went in.
+        Set<String> installed = new HashSet<>();
+        for (GestureGroups.Group g : GestureGroups.all()) {
+            if (g.side() != GestureGroups.Side.MIUI_HOME) continue;
+            String key = g.key();
+            if (!run.contains(key)) {
+                GestureReport.off(key);
                 continue;
             }
             all++;
-            ok += guard(keys[i], groups[i]);
+            String need = GestureGroups.missingNeed(g, installed);
+            if (need != null) {
+                log(Log.WARN, TAG, key + " not installed: " + need + " did not install");
+                GestureReport.skipped(key, "needs-" + need);
+                continue;
+            }
+            if (guard(key, groups.get(key))) {
+                installed.add(key);
+                ok++;
+            }
         }
         log(Log.INFO, TAG, "hooks installed: " + ok + "/" + all + " in " + ownPackage);
     }
 
-    private int guard(String key, ThrowingRunnable r) {
+    /** One group, all or nothing: what it needs is looked up first and its hooks are put in only then. */
+    private boolean guard(String key, ThrowingRunnable r) {
         GestureReport.begin(key);
+        hooks.begin(key);
         try {
             r.run();
+            hooks.commit();
             GestureReport.end(key, true);
-            return 1;
+            return true;
         } catch (Throwable t) {
+            hooks.abandon();
             log(Log.ERROR, TAG, "hook group failed: " + key, t);
             GestureReport.end(key, false);
-            return 0;
+            return false;
         }
     }
 
-    /** Every hook goes through here: counted for the group being installed, and a hooker that throws is skipped, never passed to MiuiHome. */
-    private XposedInterface.HookBuilder hook(Executable target) {
-        GestureReport.hooked();
-        return xposed.hook(target).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE);
+    /** Every hook goes through here: held until its whole group has been found, and a hooker that throws is skipped, never passed to MiuiHome. */
+    private GroupHooks.Hook hook(Executable target) {
+        return hooks.hook(target);
     }
 
     private void log(int priority, String tag, String msg) {

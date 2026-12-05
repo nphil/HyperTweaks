@@ -85,6 +85,11 @@ public final class HookStatus {
         onEvent(id, phase, "");
     }
 
+    /** HYPERTWEAKS: a rule was left out on purpose (for example a hook it needs did not install); shown as {@code skipped:<reason>}. */
+    public static void ruleSkipped(String id, String reason) {
+        onEvent(id, "SKIPPED", reason);
+    }
+
     @Nullable
     public static String moduleApk() {
         return sModuleApk.isEmpty() ? null : sModuleApk;

@@ -53,6 +53,26 @@ public class HookStatusModelTest {
     }
 
     @Test
+    public void aRuleLeftOutOnPurposeSaysWhy() {
+        HookStatusModel m = new HookStatusModel();
+        m.record(RULE, "SKIPPED", "needs-gestures_x");
+        assertEquals("skipped:needs-gestures_x", m.ruleStates().get(RULE));
+        assertEquals("skipped:needs-gestures_x",
+            HookStatusModel.featureState(List.of(RULE), m.ruleStates(), null));
+    }
+
+    @Test
+    public void aSkippedRuleLosesToAnAttachedOneInTheSameFeature() {
+        HookStatusModel m = new HookStatusModel();
+        m.record(RULE, "SKIPPED", "needs-x");
+        String other = "com.x.rules.Other";
+        init(m, other);
+        m.record(other + "/A#b()", "INSTALLED", "INSTALL_OK");
+        m.record(other, "INITIALIZED", "INIT_COMPLETE");
+        assertEquals("attached", HookStatusModel.featureState(List.of(RULE, other), m.ruleStates(), null));
+    }
+
+    @Test
     public void falseConditionIsOff() {
         HookStatusModel m = new HookStatusModel();
         m.record(RULE, "NOT_APPLICABLE", "CONDITION_NOT_MET");
