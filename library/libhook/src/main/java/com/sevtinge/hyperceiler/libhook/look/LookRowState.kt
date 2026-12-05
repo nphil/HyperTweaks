@@ -52,6 +52,8 @@ internal object LookRowState {
             if (layers == null || row.background !== layers) {
                 val base = row.background
                 val made = if (base == null) android.graphics.drawable.LayerDrawable(arrayOf<Drawable>(own)) else android.graphics.drawable.LayerDrawable(arrayOf(base, own))
+                // Stack: each layer keeps the view's bounds (nest mode would inset ours by the padding of the stock background).
+                made.paddingMode = android.graphics.drawable.LayerDrawable.PADDING_MODE_STACK
                 row.setTag(TAG_LAYERS, made)
                 row.background = made
             }
