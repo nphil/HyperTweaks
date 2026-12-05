@@ -33,6 +33,11 @@ internal class RowBg private constructor(under: Drawable?) :
         if (getDrawable(2) !== state) setDrawable(2, state)
     }
 
+    /** Takes the state layer out again (the look was revoked): the row is Xiaomi's background and card fill alone. */
+    fun clearState() {
+        if (getDrawable(2) !is ColorDrawable) setDrawable(2, ColorDrawable(0))
+    }
+
     companion object {
         /** The row's look background, wrapping what is there now. The padding the stock code set is kept (setting a background resets it). */
         fun of(view: View): RowBg {
