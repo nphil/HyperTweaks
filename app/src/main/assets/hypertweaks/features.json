@@ -1188,8 +1188,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
-   "note": "Material 3 Expressive springs for the Control Center, the shade and Settings (Xiaomi's spring settings changed once where they are created) and the Control Center tile corner morph. Not checked on the tablet yet."
+   "status": "verified",
+   "note": "Material 3 Expressive springs for the Control Center, the shade and Settings (Xiaomi's spring settings changed once where they are created, never per frame) and the Control Center tile corner morph on switching a tile on or off. Checked on the tablet: all 37 plugin, 3 shade and 14 Settings springs changed, frame times and memory within the limits."
   },
   {
    "id": "gestures_default_home",
