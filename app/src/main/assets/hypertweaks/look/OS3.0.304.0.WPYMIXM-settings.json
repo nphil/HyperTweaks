@@ -298,6 +298,45 @@
    ]
   },
   {
+   "name": "miuix_appcompat_sliding_button_width",
+   "id": "0x7f070a29",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "52dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "49dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_sliding_button_slider_size",
+   "id": "0x7f070a27",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "24dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "20dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_appcompat_action_bar_title_horizontal_padding",
+   "id": "0x7f07082a",
+   "type": "dimen",
+   "layer": "shapes",
+   "ours": "24dp",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "26dp"
+    }
+   ]
+  },
+  {
    "name": "miuix_default_color_surface_low_light",
    "id": "0x7f060a35",
    "type": "color",
