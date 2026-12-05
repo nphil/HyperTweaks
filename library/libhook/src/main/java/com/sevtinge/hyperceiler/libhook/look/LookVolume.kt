@@ -39,19 +39,36 @@ internal object LookVolume {
     private var off = false
     private val done: MutableSet<ClassLoader> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
-    /** The drawables of one column. The views are not held: a column is reachable from its root view's tag. */
-    private class Parts(val track: PackDrawable, val fill: PackDrawable)
+    /**
+     * The members of one plugin load's `VolumeColumn`. A plugin reload makes a new class (another class loader), so a hook installed by an
+     * earlier load must keep reading its own fields: nothing here is shared between loads.
+     */
+    private class Binding(
+        val cls: Class<*>,
+        val getSlider: Method,
+        val getProgress: Method,
+        val getIcon: Method,
+        val getSs: Method,
+        val needDialog: Field,
+        val muted: Field
+    ) {
+        /** True for a column of this load's class that belongs to the panel (not the Control Center). */
+        fun isPanel(col: Any): Boolean = cls.isInstance(col) && needDialog.getBoolean(col)
+    }
+
+    /** The drawables of one column and what the views had before. The views are not held: a column is reachable from its root view's tag. */
+    private class Parts(
+        val b: Binding,
+        val track: PackDrawable,
+        val fill: PackDrawable,
+        val trackStock: Drawable?,
+        val fillStock: Drawable?,
+        val tintStock: ColorStateList?
+    )
 
     private val columns: MutableMap<Any, Parts> = Collections.synchronizedMap(WeakHashMap())
     private lateinit var painter: VolumePainter
     private var reported = false
-
-    private lateinit var getSlider: Method
-    private lateinit var getProgress: Method
-    private lateinit var getIcon: Method
-    private lateinit var getSs: Method
-    private lateinit var needDialog: Field
-    private lateinit var muted: Field
 
     fun install(host: ClassLoader): Boolean {
         painter = LookEngine.painters().volume
@@ -65,9 +82,7 @@ internal object LookVolume {
                     try {
                         onPlugin(param.result as? Context)
                     } catch (t: Throwable) {
-                        off = true
-                        XposedLog.e(TAG, "volume panel failed", t)
-                        HookStatus.look("volume", "failed:" + t.javaClass.simpleName)
+                        fail(t)
                     }
                 }
             }
@@ -92,12 +107,12 @@ internal object LookVolume {
         }
         val blend = cls.getDeclaredMethod("setSliderBlendColor", java.lang.Boolean.TYPE)
         val iconColor = cls.getDeclaredMethod("updateIconColor")
-        getSlider = cls.getMethod("getSlider")
-        getProgress = cls.getMethod("getProgressView")
-        getIcon = cls.getMethod("getIcon")
-        getSs = cls.getMethod("getSs")
-        needDialog = cls.getDeclaredField("isNeedShowDialog")
-        muted = getSs.returnType.getField("muted")
+        val getSlider = cls.getMethod("getSlider")
+        val getProgress = cls.getMethod("getProgressView")
+        val getIcon = cls.getMethod("getIcon")
+        val getSs = cls.getMethod("getSs")
+        val needDialog = cls.getDeclaredField("isNeedShowDialog")
+        val muted = getSs.returnType.getField("muted")
         if (!SeekBar::class.java.isAssignableFrom(getSlider.returnType) || !View::class.java.isAssignableFrom(getProgress.returnType) ||
             !ImageView::class.java.isAssignableFrom(getIcon.returnType) || needDialog.type != java.lang.Boolean.TYPE ||
             muted.type != java.lang.Boolean.TYPE
@@ -106,45 +121,51 @@ internal object LookVolume {
             return
         }
         needDialog.isAccessible = true
+        // Captured by both hooks below: a later plugin load replaces nothing they read.
+        val b = Binding(cls, getSlider, getProgress, getIcon, getSs, needDialog, muted)
         HookRegistrar.require("VOLUME_COLUMN")
         blend.createHook {
             before { param ->
                 if (off || !LookEngine.live()) return@before
                 try {
-                    if (paint(param.thisObject)) param.result = null
+                    if (paint(b, param.thisObject)) param.result = null
                 } catch (t: Throwable) {
-                    off = true
-                    XposedLog.e(TAG, "volume panel failed", t)
-                    HookStatus.look("volume", "failed:" + t.javaClass.simpleName)
+                    fail(t)
                 }
             }
         }
         iconColor.createHook {
             before { param ->
-                if (!off && LookEngine.live() && needDialog.getBoolean(param.thisObject)) param.result = null
+                if (off || !LookEngine.live()) return@before
+                try {
+                    if (b.isPanel(param.thisObject)) param.result = null
+                } catch (t: Throwable) {
+                    fail(t)
+                }
             }
         }
         if (!LookEngine.undoOnRollback { clear() }) return
     }
 
     /** Paints one column of the panel; false for any other (the Control Center's) column, which keeps Xiaomi's glass. */
-    private fun paint(col: Any): Boolean {
-        if (!needDialog.getBoolean(col)) return false
-        val slider = getSlider.invoke(col) as SeekBar
-        val progress = getProgress.invoke(col) as View
-        val icon = getIcon.invoke(col) as ImageView
+    private fun paint(b: Binding, col: Any): Boolean {
+        if (!b.isPanel(col)) return false
+        val slider = b.getSlider.invoke(col) as SeekBar
+        val progress = b.getProgress.invoke(col) as View
+        val icon = b.getIcon.invoke(col) as ImageView
         val res = slider.resources
         var parts = columns[col]
         if (parts == null) {
-            parts = Parts(painter.track(res), painter.fill(res))
+            // What the views have now is Xiaomi's: kept for a rollback or a failure, taken before anything is changed.
+            parts = Parts(b, painter.track(res), painter.fill(res), slider.background, progress.background, icon.imageTintList)
             columns[col] = parts
             slider.background = parts.track
         } else {
             parts.track.refresh(res)
             parts.fill.refresh(res)
         }
-        val ss = getSs.invoke(col)
-        val isMuted = ss != null && muted.getBoolean(ss)
+        val ss = b.getSs.invoke(col)
+        val isMuted = ss != null && b.muted.getBoolean(ss)
         // A muted stream shows no fill (the reference draws a disabled slider as the track alone).
         val fill: Drawable? = if (isMuted) null else parts.fill
         if (progress.background !== fill) progress.background = fill
@@ -162,17 +183,27 @@ internal object LookVolume {
         return true
     }
 
-    /** Rolled back: the drawables come off the views (on their own thread); Xiaomi's next update draws the glass again. */
+    /** A step failed: nothing more is applied in this process and the columns get back what Xiaomi had. */
+    private fun fail(t: Throwable) {
+        off = true
+        XposedLog.e(TAG, "volume panel failed", t)
+        HookStatus.look("volume", "failed:" + t.javaClass.simpleName)
+        clear()
+    }
+
+    /** Rolled back or failed: the track, fill and icon tint go back to Xiaomi's on each column's own thread; its next update draws the glass. */
     private fun clear() {
-        val views = synchronized(columns) { columns.keys.toList() }
+        val all = synchronized(columns) { columns.entries.map { it.key to it.value } }
         columns.clear()
-        for (col in views) {
+        for ((col, p) in all) {
             try {
-                val slider = getSlider.invoke(col) as View
-                val progress = getProgress.invoke(col) as View
+                val slider = p.b.getSlider.invoke(col) as View
+                val progress = p.b.getProgress.invoke(col) as View
+                val icon = p.b.getIcon.invoke(col) as ImageView
                 slider.post {
-                    slider.background = null
-                    progress.background = null
+                    slider.background = p.trackStock
+                    progress.background = p.fillStock
+                    icon.imageTintList = p.tintStock
                 }
             } catch (_: Throwable) {
             }
