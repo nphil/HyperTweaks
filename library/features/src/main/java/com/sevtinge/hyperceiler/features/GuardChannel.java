@@ -107,6 +107,7 @@ public final class GuardChannel {
      * {@code dir/<guard>-rearm-seen}, runs {@code clear} (markers and counter) and stores the new time. Returns whether it cleared.
      */
     public static boolean consumeRearm(Path dir, String guard, long requested, Clear clear) throws IOException {
+        if (requested <= 0) return false; // never re-armed: nothing to read at every start
         Path seenFile = dir.resolve(guard + "-rearm-seen");
         long seen = 0;
         try {

@@ -155,6 +155,7 @@ object LookEngine {
             // Cleared once this start has drawn its first frame and the main thread went idle (or after a minute): a start that crashes or
             // freezes first leaves the count behind.
             armGuardClear(guard)
+            val tGuard = SystemClock.elapsedRealtimeNanos()
 
             // The app prepared everything; here only the stored records are read and compared, nothing is built. The process's tables
             // are one record set (a start in the middle of a write reads the whole old set or the whole new one), and the set must name the
@@ -169,14 +170,17 @@ object LookEngine {
                 targets.map { it.table() }, packId
             )
             if (!sel.ok()) return skip(sel.reason())
+            val tSet = SystemClock.elapsedRealtimeNanos()
             val decisions = targets.indices.map { LookGate.decide(os, sel.prepared()[it], layers, surfaces, ::statOf) }
             decisions.firstOrNull { !it.apply() }?.let { return skip(it.reason()) }
+            val tDecide = SystemClock.elapsedRealtimeNanos()
             val bundles = ArrayList<Bundle>()
             for ((i, t) in targets.withIndex()) {
                 val loader = loaderOf(t, sel.prepared()[i]) ?: continue
                 bundles += Bundle(t.table(), sel.prepared()[i], loader, decisions[i])
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
+            val tLoaders = SystemClock.elapsedRealtimeNanos()
             // Painters are built when an item first asks for them, not here.
             chosen = packs.create(sel) ?: return skip(if (packs.has(sel.pack())) LookGate.REASON_PACK else LookGate.REASON_NO_PACK)
             HookStatus.look("pack", sel.pack())
@@ -192,7 +196,13 @@ object LookEngine {
             attachExisting()
             val tDone = SystemClock.elapsedRealtimeNanos()
             // HYPERTWEAKS: where the start time goes (ms): prefs and gate, the creation hooks, attaching the existing resources.
-            HookStatus.look("phase_ms", "gate " + us(tGate - t0) + " hooks " + us(tHooks - tGate) + " attach " + us(tDone - tHooks))
+            // The gate's own steps: switches (prefs), guard, stored set (select), gate decision, loaders, pack.
+            HookStatus.look(
+                "phase_ms",
+                "gate " + us(tGate - t0) + " [prefs " + us(tPrefs - t0) + " guard " + us(tGuard - tPrefs) + " set " + us(tSet - tGuard) +
+                    " decide " + us(tDecide - tSet) + " loaders " + us(tLoaders - tDecide) + " pack " + us(tGate - tLoaders) + "] hooks " +
+                    us(tHooks - tGate) + " attach " + us(tDone - tHooks)
+            )
         } catch (t: Throwable) {
             XposedLog.e(TAG, "look install failed", t)
             active = null

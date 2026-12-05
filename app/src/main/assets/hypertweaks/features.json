@@ -947,8 +947,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "dropped",
-   "note": "Not built yet: hidden until the volume panel look exists."
+   "status": "untested",
+   "note": "Volume panel as one slim 60 dp pill in palette colours, with a soft blur behind it."
   },
   {
    "id": "look_layer_colors",
@@ -1156,8 +1156,8 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "dropped",
-   "note": "Not verified yet: hidden until the Android power menu has been checked on the tablet."
+   "status": "untested",
+   "note": "Power key menu as Android's own round-button menu in palette colours, instead of Xiaomi's slide to power off."
   },
   {
    "id": "gestures_default_home",

@@ -64,6 +64,9 @@ public class LookGateTest {
         LookGate.Prepared p = prepared(t, apk, List.of(APK));
         assertNotNull(p);
         assertTrue(p.arsc.length > 0);
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(p.arsc);
+        assertTrue("the stored table is the table that was built", (Long.toHexString(crc.getValue()) + "-" + p.arsc.length).equals(p.arscId));
         LookGate.Decision d = LookGate.decide(t.os_build, p, COLORS, null, stat(apk));
         assertTrue(d.reason(), d.apply());
     }

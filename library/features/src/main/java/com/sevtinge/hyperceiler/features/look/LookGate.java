@@ -181,7 +181,9 @@ public final class LookGate {
         java.util.zip.CRC32 crc = new java.util.zip.CRC32();
         crc.update(arsc);
         root.addProperty("arscId", Long.toHexString(crc.getValue()) + "-" + arsc.length);
-        root.addProperty("arsc", Base64.getEncoder().encodeToString(arsc));
+        // Packed as runs (see ArscPack): the table is mostly one byte repeated, and the process reads this at every start.
+        root.addProperty("arscn", arsc.length);
+        root.addProperty("arscr", Base64.getEncoder().encodeToString(ArscPack.encode(arsc)));
         if (pack != null) {
             root.addProperty("pack", pack);
             JsonObject pv = new JsonObject();
@@ -247,7 +249,9 @@ public final class LookGate {
                     color ? 0 : o.getInt("d")));
             }
             p.arscId = root.getString("arscId");
-            p.arsc = Base64.getDecoder().decode(root.getString("arsc"));
+            p.arsc = root.has("arscr")
+                ? ArscPack.decode(Base64.getDecoder().decode(root.getString("arscr")), root.getInt("arscn"))
+                : Base64.getDecoder().decode(root.getString("arsc"));
             p.pack = root.has("pack") ? root.getString("pack") : null;
             p.gen = root.has("gen") ? root.getString("gen") : null;
             org.json.JSONObject pv = root.optJSONObject("pv");
