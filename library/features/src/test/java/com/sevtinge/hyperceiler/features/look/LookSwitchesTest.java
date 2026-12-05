@@ -74,6 +74,18 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void everySettingsItemHasItsOwnSwitchAndOnlyRunsWithIt() {
+        String[][] items = {{LookSwitches.ITEM_ROWS, "rows"}, {LookSwitches.ITEM_CONTROLS, "controls"}, {LookSwitches.ITEM_TITLE, "title"},
+            {LookSwitches.ITEM_CHEVRONS, "chevrons"}, {LookSwitches.ITEM_HEADERS, "headers"}};
+        for (String[] item : items) {
+            Set<String> s = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, item[0]);
+            assertEquals(item[0], Set.of(item[1]), LookSwitches.activeItems(SETTINGS, s::contains));
+            assertTrue(item[0], LookSwitches.activeItems(SYSTEMUI, s::contains).isEmpty());
+            assertTrue(item[0], LookSwitches.ALL_KEYS.contains(item[0]));
+        }
+    }
+
+    @Test
     public void theControlCenterItemNeedsTheControlCenterSurface() {
         Set<String> all = on(LookSwitches.MASTER, LookSwitches.SURFACE_CC, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_CC);
         assertEquals(Set.of("cc"), LookSwitches.activeItems(SYSTEMUI, all::contains));

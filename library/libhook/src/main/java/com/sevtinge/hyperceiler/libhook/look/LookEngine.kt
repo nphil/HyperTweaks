@@ -104,6 +104,10 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_dialogbuttons")) on += LookSwitches.ITEM_DIALOG_BUTTONS
             if (PrefsBridge.getBoolean("look_item_rows")) on += LookSwitches.ITEM_ROWS
             if (PrefsBridge.getBoolean("look_item_cc")) on += LookSwitches.ITEM_CC
+            if (PrefsBridge.getBoolean("look_item_controls")) on += LookSwitches.ITEM_CONTROLS
+            if (PrefsBridge.getBoolean("look_item_title")) on += LookSwitches.ITEM_TITLE
+            if (PrefsBridge.getBoolean("look_item_chevrons")) on += LookSwitches.ITEM_CHEVRONS
+            if (PrefsBridge.getBoolean("look_item_headers")) on += LookSwitches.ITEM_HEADERS
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -320,10 +324,42 @@ object LookEngine {
         }
         if ("rows" in items) {
             try {
-                if (!LookRows.install(cl)) HookStatus.look("rows", "skipped:hooks")
+                if (!LookCards.install(cl)) HookStatus.look("rows", "skipped:hooks")
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "rows install failed", t)
                 HookStatus.look("rows", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("controls" in items) {
+            try {
+                if (!LookControls.install(cl)) HookStatus.look("controls", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "controls install failed", t)
+                HookStatus.look("controls", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("title" in items) {
+            try {
+                if (!LookTitle.install(cl)) HookStatus.look("title", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "title install failed", t)
+                HookStatus.look("title", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("chevrons" in items) {
+            try {
+                if (!LookChevrons.install(cl)) HookStatus.look("chevrons", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "chevrons install failed", t)
+                HookStatus.look("chevrons", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("headers" in items) {
+            try {
+                if (!LookHeaders.install(cl)) HookStatus.look("headers", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "headers install failed", t)
+                HookStatus.look("headers", "failed:" + t.javaClass.simpleName)
             }
         }
         if ("cc" in items) {
@@ -454,7 +490,11 @@ object LookEngine {
     private val ITEM_KEYS = mapOf(
         "icons" to listOf("icons", "pages", "search", "rowstate"),
         "dialogbuttons" to listOf("dialogbuttons"),
-        "rows" to listOf("rows", "rows_backdrop"),
+        "rows" to listOf("rows", "rows_fill"),
+        "controls" to listOf("switch"),
+        "title" to listOf("title"),
+        "chevrons" to listOf("chevrons"),
+        "headers" to listOf("headers"),
         "cc" to listOf("cc", "cc_backdrop", "cc_tiles"),
     )
     private var itemsStarted = false

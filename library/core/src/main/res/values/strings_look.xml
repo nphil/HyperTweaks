@@ -22,6 +22,14 @@
     <string name="look_google_rows_title">Separate cards for Settings rows</string>
     <string name="look_google_rows_desc">Each row is its own card with a small gap, as in Android 17. Needs the Settings look on.</string>
     <string name="look_google_dialogbuttons_desc">Dialog buttons become plain text buttons on the right. Needs the Settings look on.</string>
+    <string name="look_google_controls_title">Material 3 switch handles</string>
+    <string name="look_google_controls_desc">Switch handles show a check when on and an X when off, as in Material 3. Needs the Settings look on.</string>
+    <string name="look_google_title_title">Large page title</string>
+    <string name="look_google_title_desc">The large page title is 36 sp and medium weight, as in Android 17. Needs the Settings look on.</string>
+    <string name="look_google_chevrons_title">Plain Wi-Fi details button</string>
+    <string name="look_google_chevrons_desc">The circled chevron on Wi-Fi networks becomes a plain details icon. Needs the Settings look on.</string>
+    <string name="look_google_headers_title">One style for list headers</string>
+    <string name="look_google_headers_desc">Every list header is drawn in the accent colour, without capital letters. Needs the Settings look on.</string>
     <string name="look_google_cc_item_title">Palette Control Center, no glass</string>
     <string name="look_google_cc_item_desc">Tiles, sliders and cards of the Control Center become plain palette colours instead of glass. Needs the Control Center look on. The system UI restarts to apply this.</string>
 </resources>

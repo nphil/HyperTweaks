@@ -24,7 +24,6 @@ import com.sevtinge.hyperceiler.libhook.base.HookStatus
 internal object LookRowState {
     private const val TAG = "HyperTweaks.Look"
     private const val TAG_DRAWABLE = 0x4854_0003
-    private const val TAG_LAYERS = 0x4854_0004
     private const val RADIUS_DP = 28f
     private const val INSET_X_DP = 8f
     private const val INSET_Y_DP = 4f
@@ -48,15 +47,7 @@ internal object LookRowState {
                 own.setFor(res, night)
             }
             if (row.foreground != null) row.foreground = null
-            val layers = row.getTag(TAG_LAYERS)
-            if (layers == null || row.background !== layers) {
-                val base = row.background
-                val made = if (base == null) android.graphics.drawable.LayerDrawable(arrayOf<Drawable>(own)) else android.graphics.drawable.LayerDrawable(arrayOf(base, own))
-                // Stack: each layer keeps the view's bounds (nest mode would inset ours by the padding of the stock background).
-                made.paddingMode = android.graphics.drawable.LayerDrawable.PADDING_MODE_STACK
-                row.setTag(TAG_LAYERS, made)
-                row.background = made
-            }
+            RowBg.of(row).setState(own)
             if (first) {
                 val state = "applied"
                 if (state != reported) {

@@ -32,8 +32,18 @@ public final class HookRegistrar {
         CC_BACKDROP,
         /** After the preference manager inflates a page from its xml (PreferenceManager.inflateFromResource), item 7: once per page open, never per frame. */
         PAGE_INFLATED,
-        /** After the kit sets a row's card outline (ViewOutlineHelper.setItemCardOutline), item 8: once per row on scroll, never per frame. */
-        CARD_ROWS
+        /** After the kit sets a row's card outline (ViewOutlineHelper.setItemCardOutline), item 1: marks the bind as a card bind, once per row on scroll, never per frame. */
+        CARD_ROWS,
+        /** After the kit applies a row's card outline (ViewOutlineHelper.setOutline), item 1: once per row on scroll (or after the kit's own delay), never per frame. */
+        ROW_OUTLINE,
+        /** After a list's decoration is built or its card colour is resolved (PreferenceFragment$FrameDecoration.setCardDrawable, CardItemDecoration.initCardPaddingAndMargin), item 1: once per list. */
+        LIST_CARD_FILL,
+        /** After a Settings preference row binds (miuix PreferenceGroupAdapter.onBindViewHolder), items 1, 4 and 5: once per row on scroll, never per frame. */
+        ROW_BOUND,
+        /** After a switch view builds its drawables (SlidingButtonHelper.initResource), item 2: once per switch view, never per frame. */
+        SWITCH_CREATED,
+        /** After the action bar builds its large title view (ExpandTitle.init), item 3: once per action bar, never per frame. */
+        TITLE_CREATED
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
