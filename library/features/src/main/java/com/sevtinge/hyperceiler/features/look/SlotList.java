@@ -1,0 +1,141 @@
+package com.sevtinge.hyperceiler.features.look;
+
+import static com.sevtinge.hyperceiler.features.look.Slot.color;
+import static com.sevtinge.hyperceiler.features.look.Slot.dimen;
+import static com.sevtinge.hyperceiler.features.look.Slot.integer;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The engine's typed slot list (LOOK section 11): every value a design pack must give. A pack supplies a value for every slot; the engine
+ * never carries a design number of its own. Slots that only some surfaces use are still required, so one pack is complete for the whole look.
+ */
+public final class SlotList {
+    /** The slot list this engine build asks packs for. */
+    public static final SlotList ENGINE = new SlotList(List.of(
+            dimen("row.minHeight", "dp", true, false),
+            dimen("row.padding.vertical", "dp", true, false),
+            dimen("text.row.title", "sp", true, false),
+            dimen("card.radius.outer", "dp", true, true),
+            dimen("page.margin", "dp", true, false),
+            dimen("control.radius", "dp", true, false),
+            dimen("dialog.radius", "dp", true, false),
+            dimen("dialog.button.height", "dp", true, false),
+            dimen("dialog.button.radius", "dp", true, true),
+            dimen("text.dialog.title", "sp", true, false),
+            dimen("text.dialog.body", "sp", true, false),
+            dimen("dialog.padding", "dp", true, false),
+            dimen("switch.track.width", "dp", true, false),
+            dimen("switch.thumb.size", "dp", true, true),
+            dimen("page.title.padding", "dp", true, false),
+            color("surface.page", true, false),
+            color("card.fill", true, true),
+            color("text.primary", true, true),
+            color("text.secondary", true, true),
+            color("text.hint", true, false),
+            color("accent", true, true),
+            color("search.fill", true, true),
+            color("divider", true, false),
+            color("dialog.fill", true, false),
+            color("connect.fill", true, false),
+            color("connect.content", true, false),
+            color("theme.light.stroke", true, false),
+            color("theme.dark.stroke", true, false),
+            color("switch.thumb.on", true, true),
+            color("switch.thumb.off", true, true),
+            color("switch.track.off", true, false),
+            color("switch.track.stroke", true, true),
+            color("seekbar.fill", true, false),
+            color("seekbar.track", true, false),
+            dimen("shade.blur.radius", "dp", true, false),
+            integer("shade.blend.mode", true, false),
+            color("shade.blend.fill", true, false),
+            dimen("cc.blur.radius", "dp", true, false),
+            dimen("cc.blur.secondary", "dp", true, false),
+            dimen("cc.tile.row1", "dp", true, false),
+            dimen("cc.rows2", "dp", true, false),
+            dimen("cc.rows4", "dp", true, false),
+            dimen("cc.margin", "dp", true, false),
+            dimen("cc.tile.corner", "dp", true, true),
+            dimen("cc.card.height", "dp", true, false),
+            dimen("cc.card.title.size", "dp", true, false),
+            dimen("cc.card.subtitle.size", "dp", true, false),
+            dimen("cc.tile.icon.marginTop", "dp", true, false),
+            dimen("cc.tile.label.height", "dp", true, false),
+            dimen("cc.tile.label.size", "dp", true, false),
+            color("cc.tile.on", true, false),
+            color("cc.tile.off", true, false),
+            color("cc.entry.external", true, false),
+            color("cc.tile.restricted", true, false),
+            color("cc.icon.on", true, false),
+            color("cc.slider.icon.on", true, false),
+            color("cc.icon.off", true, false),
+            color("cc.slider.icon", true, false),
+            color("cc.entry.text", true, false),
+            color("cc.text.disabled", true, false),
+            color("cc.header.text", true, false),
+            color("cc.header.date", true, false),
+            color("cc.content.restricted", true, false),
+            dimen("card.radius.joint", "dp", false, true),
+            dimen("card.gap", "dp", false, true),
+            dimen("rowstate.radius", "dp", false, true),
+            dimen("rowstate.inset.x", "dp", false, true),
+            dimen("rowstate.inset.y", "dp", false, true),
+            color("rowstate.pressed", false, true),
+            color("rowstate.selected", false, true),
+            dimen("search.radius", "dp", false, true),
+            dimen("search.stroke.width", "dp", false, true),
+            color("search.stroke", false, true),
+            color("switch.glyph.on", false, true),
+            color("switch.glyph.off", false, true),
+            integer("switch.disabled.alpha", false, true),
+            dimen("switch.track.stroke.width", "dp", false, true),
+            integer("dialog.button.disabled.alpha", false, true),
+            integer("dialog.button.ripple.alpha", false, true),
+            dimen("header.size", "sp", false, true),
+            integer("header.weight", false, true),
+            dimen("title.size", "sp", false, true),
+            dimen("title.collapsed.size", "sp", false, true),
+            integer("title.weight", false, true),
+            dimen("details.size", "dp", false, true),
+            dimen("icon.circle.size", "dp", false, true),
+            dimen("icon.glyph.size", "dp", false, true),
+            color("icon.page.circle", false, true),
+            color("icon.page.glyph", false, true),
+            dimen("cc.tile.width", "dp", false, true),
+            dimen("cc.tile.height", "dp", false, true),
+            dimen("cc.glyph.size", "dp", false, true),
+            dimen("cc.glyph.padStart", "dp", false, true),
+            dimen("cc.label.gap", "dp", false, true),
+            dimen("cc.label.padEnd", "dp", false, true),
+            dimen("cc.cell.width", "dp", false, true),
+            dimen("cc.media.width", "dp", false, true),
+            dimen("cc.label.top.fallback", "dp", false, true),
+            integer("panel.backdrop.alpha", false, true),
+            integer("panel.backdrop.blend", false, true),
+            color("panel.backdrop.surface", false, true)
+    ));
+
+    private final List<Slot> slots;
+    private final Map<String, Slot> byName = new LinkedHashMap<>();
+
+    public SlotList(List<Slot> slots) {
+        this.slots = List.copyOf(slots);
+        for (Slot s : slots) {
+            if (byName.put(s.name(), s) != null) {
+                throw new IllegalArgumentException("duplicate slot " + s.name());
+            }
+        }
+    }
+
+    public List<Slot> all() {
+        return slots;
+    }
+
+    /** The slot with this name, or null. */
+    public Slot find(String name) {
+        return byName.get(name);
+    }
+}

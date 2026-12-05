@@ -138,6 +138,15 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             : R.string.hypertweaks_guard_summary_armed);
     }
 
+    private void updateLookOthersRow(Preference row) {
+        if (!isAdded()) return;
+        java.util.List<String> others = LookOtherModulesState.others();
+        row.setVisible(!others.isEmpty());
+        if (!others.isEmpty()) {
+            row.setSummary(getString(R.string.hypertweaks_look_others_summary, String.join(", ", others)));
+        }
+    }
+
     private void updateLookGuardRow(Preference row) {
         if (!isAdded()) return;
         row.setSummary(LookGuardState.isTripped()
@@ -211,6 +220,15 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         });
         screen.addPreference(lookGuard);
         LookGuardState.refreshAsync(() -> updateLookGuardRow(lookGuard));
+
+        // Other modules scoped to a process the look themes can change the same screens; shown only when Vector lists one.
+        Preference lookOthers = new Preference(context);
+        lookOthers.setKey("hypertweaks_status_look_others");
+        lookOthers.setPersistent(false);
+        lookOthers.setVisible(false);
+        lookOthers.setTitle(R.string.hypertweaks_look_others_title);
+        screen.addPreference(lookOthers);
+        LookOtherModulesState.refreshAsync(context.getPackageName(), () -> updateLookOthersRow(lookOthers));
 
         Preference gestureGuard = new Preference(context);
         gestureGuard.setKey("hypertweaks_status_gestures_guard");

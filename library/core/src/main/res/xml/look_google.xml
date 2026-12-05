@@ -84,6 +84,13 @@
             android:key="prefs_key_look_item_headers"
             android:title="@string/look_google_headers_title"
             android:summary="@string/look_google_headers_desc"/>
+        <fan.preference.DropDownPreference
+            android:defaultValue="material3e"
+            android:key="prefs_key_look_pack"
+            android:title="@string/look_google_pack_title"
+            android:summary="@string/look_google_pack_desc"
+            app:entries="@array/look_pack_entries"
+            app:entryValues="@array/look_pack_values" />
         <SwitchPreference
             android:defaultValue="false"
             android:key="prefs_key_look_item_cc"

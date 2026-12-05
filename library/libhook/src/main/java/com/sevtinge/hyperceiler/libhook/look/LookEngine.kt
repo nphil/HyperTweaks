@@ -17,8 +17,12 @@ import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.look.LookGuard
 import com.sevtinge.hyperceiler.features.look.LookRollback
 import com.sevtinge.hyperceiler.features.look.LookSwitches
+import com.sevtinge.hyperceiler.features.look.PackRegistry
+import com.sevtinge.hyperceiler.features.look.PackValues
 import com.sevtinge.hyperceiler.features.look.StyleTable
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.pack.material3e.Material3ePack
+import com.sevtinge.hyperceiler.libhook.look.painter.PainterSet
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.io.File
@@ -59,6 +63,15 @@ object LookEngine {
     private var reported = false
     private var installedOnce = false
     private val main = Handler(Looper.getMainLooper())
+
+    /** The design packs this build carries (LOOK section 11): the id the user chose, mapped to the painters built from the bundle's values. */
+    private val packs = PackRegistry<PainterSet>().add(Material3ePack.ID, Material3ePack::create)
+
+    @Volatile
+    private var chosen: PainterSet? = null
+
+    /** The painters of the pack this process applies; set before the session is, so every item that starts after the first attach has them. */
+    internal fun painters(): PainterSet = chosen ?: throw IllegalStateException("no design pack")
 
     /** What a rollback must undo besides the loaders (font, Control Center switch) and the switch that turns the item hooks into no-ops. */
     private val rollback = LookRollback()
@@ -121,6 +134,8 @@ object LookEngine {
                 HookStatus.look("state", "off")
                 return
             }
+            // Literal key: the hook-key index is built from this call. The pack the user chose; a bundle made for another one is stale.
+            val packId = PrefsBridge.getString("look_pack", LookSwitches.DEFAULT_PACK)
             HookStatus.ruleEvent(RULE_ID, "INITIALIZING")
             HookStatus.ruleEvent(RULE_ID, "INITIALIZED")
             if (CrashWatch.isTripped(PropUtils.getProp(CrashWatch.TRIP_PROPERTY, ""), pkg)) {
@@ -144,6 +159,11 @@ object LookEngine {
                 if (r.loader != null) bundles += Bundle(t.table(), r.prepared, r.loader, r.decision)
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
+            val bundlePack = bundles[0].prepared.pack
+            if (bundlePack == null) return skip(LookGate.REASON_NO_PACK)
+            if (bundlePack != packId) return skip(LookGate.REASON_NO_RECORD)
+            chosen = packs.create(packId, PackValues.of(bundles[0].prepared.painterValues)) ?: return skip(if (packs.has(packId)) LookGate.REASON_PACK else LookGate.REASON_NO_PACK)
+            HookStatus.look("pack", packId)
             tGate = SystemClock.elapsedRealtimeNanos()
             active = Session(bundles, StyleTable.LAYER_TYPE in layers)
             HookStatus.look("state", "waiting")
@@ -485,7 +505,7 @@ object LookEngine {
                 HookStatus.look("density", r.displayMetrics.density.toString())
                 HookStatus.look("font_scale", r.configuration.fontScale.toString())
                 // The font follows the resources (S1 canaries passed) and never takes them down with it.
-                if (a.font) LookFont.start(HookStatus.moduleApk(), main)
+                if (a.font) LookFont.start(HookStatus.moduleApk(), main, painters().font)
                 startItems()
             }
             // HYPERTWEAKS: the status rows (one formatted string per changed value, a dozen to a hundred per Resources object) are only a

@@ -1111,6 +1111,23 @@
    "note": "One style for every list header: accent colour, 14 sp, no capital letters."
   },
   {
+   "id": "look_pack",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_pack"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "verified",
+   "note": "Which design pack the Google look uses: its colours, sizes, icons and font.",
+   "title": "Design pack"
+  },
+  {
    "id": "look_item_cc",
    "section": "look",
    "target": "com.android.systemui",

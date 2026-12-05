@@ -2,12 +2,6 @@ package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.Context
 import android.content.res.TypedArray
-import android.graphics.Canvas
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PixelFormat
-import android.graphics.drawable.Drawable
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
@@ -73,98 +67,20 @@ internal object LookControls {
     private fun swap(helper: Any?, context: Context) {
         if (helper == null) return
         val res = context.resources
-        val night = (res.configuration.uiMode and 0x30) == 0x20
-        val density = res.displayMetrics.density
-        val on = Handle(
-            true, density,
-            res.getColor(if (night) android.R.color.system_on_primary_dark else android.R.color.system_on_primary_light, null),
-            res.getColor(if (night) android.R.color.system_primary_dark else android.R.color.system_primary_light, null),
-        )
-        val offHandle = Handle(
-            false, density,
-            res.getColor(if (night) android.R.color.system_outline_dark else android.R.color.system_outline_light, null),
-            res.getColor(if (night) android.R.color.system_surface_container_highest_dark else android.R.color.system_surface_container_highest_light, null),
-        )
+        val p = LookEngine.painters().switches
+        val on = p.handle(res, true)
+        val offHandle = p.handle(res, false)
         sliderOn?.set(helper, on)
         sliderOff?.set(helper, offHandle)
-        // The off track gets the Material 3 outline (2 dp, Outline colour); it fades out as the track turns on.
+        // The off track gets the pack's outline (the reference: 2 dp, Outline colour); it fades out as the track turns on.
         val bar = barOff?.get(helper)
         if (bar != null && smooth!!.isInstance(bar)) {
-            strokeWidth!!.invoke(bar, Math.round(2f * density))
-            strokeColor!!.invoke(bar, res.getColor(if (night) android.R.color.system_outline_dark else android.R.color.system_outline_light, null))
+            strokeWidth!!.invoke(bar, p.trackStrokeWidthPx(res))
+            strokeColor!!.invoke(bar, p.trackStrokeColor(res))
         }
         if (!reported) {
             reported = true
             HookStatus.look("switch", "applied")
         }
-    }
-
-    /** A circle the size of its bounds with a check (on) or an X (off) 16/24 of its size, strokes 2/24 of it. */
-    private class Handle(private val checked: Boolean, density: Float, circle: Int, glyph: Int) : Drawable() {
-        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = circle }
-        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = glyph
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-        private val path = Path()
-        private val side = 24f * density
-        private var enabled = true
-
-        override fun isStateful(): Boolean = true
-
-        override fun onStateChange(state: IntArray): Boolean {
-            val now = state.contains(android.R.attr.state_enabled)
-            if (now == enabled) return false
-            enabled = now
-            invalidateSelf()
-            return true
-        }
-
-        override fun getIntrinsicWidth(): Int = Math.round(side)
-        override fun getIntrinsicHeight(): Int = Math.round(side)
-
-        override fun draw(canvas: Canvas) {
-            val b = bounds
-            if (b.isEmpty) return
-            val w = b.width().toFloat()
-            val h = b.height().toFloat()
-            val r = Math.min(w, h) / 2f
-            val cx = b.exactCenterX()
-            val cy = b.exactCenterY()
-            // A disabled switch is drawn at 38 % (the Material rule), as Xiaomi's disabled states are.
-            val a = if (enabled) 255 else 97
-            fill.alpha = a
-            stroke.alpha = a
-            canvas.drawCircle(cx, cy, r, fill)
-            // The glyph lives in a 24 x 24 box scaled to the handle.
-            val k = r * 2f / 24f
-            val x0 = cx - 12f * k
-            val y0 = cy - 12f * k
-            stroke.strokeWidth = 2f * k
-            path.reset()
-            if (checked) {
-                path.moveTo(x0 + 7.2f * k, y0 + 12.4f * k)
-                path.lineTo(x0 + 10.4f * k, y0 + 15.6f * k)
-                path.lineTo(x0 + 16.8f * k, y0 + 8.6f * k)
-            } else {
-                path.moveTo(x0 + 8.4f * k, y0 + 8.4f * k)
-                path.lineTo(x0 + 15.6f * k, y0 + 15.6f * k)
-                path.moveTo(x0 + 15.6f * k, y0 + 8.4f * k)
-                path.lineTo(x0 + 8.4f * k, y0 + 15.6f * k)
-            }
-            canvas.drawPath(path, stroke)
-        }
-
-        override fun setAlpha(alpha: Int) {}
-
-        override fun setColorFilter(cf: ColorFilter?) {
-            fill.colorFilter = cf
-            stroke.colorFilter = cf
-        }
-
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 }

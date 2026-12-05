@@ -10,20 +10,19 @@ import android.os.SystemClock
 import android.util.ArrayMap
 import com.sevtinge.hyperceiler.features.look.FontNames
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.FontSpec
 import java.nio.channels.FileChannel
 
 /**
  * HYPERTWEAKS: the Google font (LOOK section 7), built on a worker thread at start and installed once per process on the main thread.
  *
- * Google Sans Flex ships uncompressed in the module APK and is mapped straight from it (no copy, no read on the main thread beyond
+ * The font of the pack (material3e: Google Sans Flex, see its [FontSpec]) ships uncompressed in the module APK and is mapped straight from it (no copy, no read on the main thread beyond
  * the page faults of the glyphs that are drawn). One family holds nine weights of the one variable file, with the system family as
  * fallback so Chinese and other scripts still use MiSans. The names Xiaomi's apps ask for (`sans-serif*`, `miui*`, `mipro*`,
  * `misans*`) are pointed at the weight their name says, in a copy of the system name map that replaces the old map in one step; the
  * static default typefaces and the native default follow. Any failure puts every old value back.
  */
 internal object LookFont {
-    private const val ASSET = "hypertweaks/look/fonts/GoogleSansFlex.ttf"
-    private val WEIGHTS = intArrayOf(100, 200, 300, 400, 500, 600, 700, 800, 900)
 
     private class Prepared(
         val oldMap: Map<String, Typeface>,
@@ -43,7 +42,7 @@ internal object LookFont {
      * Builds the typefaces on a worker thread and installs them on `main` when they are ready, so the font leaves the start path (the
      * typefaces are only needed when text is first drawn). Reports "pending" now and "applied" or the reason from the main thread.
      */
-    fun start(modulePath: String?, main: Handler) {
+    fun start(modulePath: String?, main: Handler, spec: FontSpec) {
         if (modulePath == null) {
             HookStatus.look("font", "skipped:no-module")
             return
@@ -52,7 +51,7 @@ internal object LookFont {
         Thread({
             val t0 = SystemClock.elapsedRealtimeNanos()
             val prepared = try {
-                prepare(modulePath)
+                prepare(modulePath, spec)
             } catch (t: Throwable) {
                 HookStatus.look("font", "failed:" + t.javaClass.simpleName)
                 return@Thread
@@ -62,15 +61,15 @@ internal object LookFont {
         }, "look-font").start()
     }
 
-    private fun prepare(modulePath: String): Prepared {
-        val buffer = mapFont(modulePath)
-        val fonts = WEIGHTS.map { w ->
+    private fun prepare(modulePath: String, spec: FontSpec): Prepared {
+        val buffer = mapFont(modulePath, spec.asset)
+        val fonts = spec.weights.map { w ->
             Font.Builder(buffer).setWeight(w).setSlant(FontStyle.FONT_SLANT_UPRIGHT).setFontVariationSettings("'wght' $w").build()
         }
         val family = FontFamily.Builder(fonts[0]).also { b -> fonts.drop(1).forEach { b.addFont(it) } }.build()
         val base = Typeface.CustomFallbackBuilder(family).setSystemFallback("sans-serif")
             .setStyle(FontStyle(400, FontStyle.FONT_SLANT_UPRIGHT)).build()
-        val byWeight = WEIGHTS.associateWith { Typeface.create(base, it, false) }
+        val byWeight = spec.weights.associateWith { Typeface.create(base, it, false) }
         val mapField = Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
         val defaultsField = Typeface::class.java.getDeclaredField("sDefaults").apply { isAccessible = true }
         val setDefault = Typeface::class.java.getDeclaredMethod("setDefault", Typeface::class.java).apply { isAccessible = true }
@@ -148,11 +147,11 @@ internal object LookFont {
     }
 
     /** The font file inside the module APK as a read-only mapping (the asset is stored uncompressed). */
-    private fun mapFont(modulePath: String): java.nio.ByteBuffer {
+    private fun mapFont(modulePath: String, asset: String): java.nio.ByteBuffer {
         val am = AssetManager::class.java.getDeclaredConstructor().newInstance()
         val cookie = AssetManager::class.java.getMethod("addAssetPath", String::class.java).invoke(am, modulePath) as Int
         check(cookie != 0) { "module apk not readable" }
-        val fd = am.openFd(ASSET)
+        val fd = am.openFd(asset)
         try {
             return fd.createInputStream().use { it.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length) }
         } finally {

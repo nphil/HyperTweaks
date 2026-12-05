@@ -1,11 +1,10 @@
 package com.sevtinge.hyperceiler.libhook.look
 
-import android.graphics.Typeface
-import android.util.TypedValue
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.TitlePainter
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.lang.reflect.Field
 
@@ -21,18 +20,17 @@ internal object LookTitle {
     private const val EXPAND = "miuix.appcompat.internal.app.widget.actionbar.ExpandTitle"
     private const val COLLAPSE = "miuix.appcompat.internal.app.widget.actionbar.CollapseTitle"
     private const val BAR = "miuix.appcompat.internal.app.widget.ActionBarView"
-    private const val SIZE_SP = 36f
-    private const val WEIGHT = 500
-    private const val COLLAPSED_SP = 22f
 
     @Volatile
     private var off = false
     private var view: Field? = null
     private var collapsedView: Field? = null
     private var reported = false
+    private lateinit var painter: TitlePainter
 
     fun install(cl: ClassLoader): Boolean {
         HookRegistrar.require("TITLE_CREATED")
+        painter = LookEngine.painters().title
         val expand = Class.forName(EXPAND, false, cl)
         view = expand.getDeclaredField("mExpandTitleView").apply { isAccessible = true }
         val init = expand.getDeclaredMethod("init")
@@ -40,7 +38,7 @@ internal object LookTitle {
             after { param ->
                 if (!off && LookEngine.live()) {
                     try {
-                        style(view?.get(param.thisObject) as? TextView ?: return@after, SIZE_SP)
+                        style(view?.get(param.thisObject) as? TextView ?: return@after, false)
                     } catch (t: Throwable) {
                         off = true
                         XposedLog.e(TAG, "title style failed", t)
@@ -56,7 +54,7 @@ internal object LookTitle {
             after { param ->
                 if (!off && LookEngine.live()) {
                     try {
-                        style(collapsedView?.get(param.thisObject) as? TextView ?: return@after, COLLAPSED_SP)
+                        style(collapsedView?.get(param.thisObject) as? TextView ?: return@after, true)
                     } catch (t: Throwable) {
                         off = true
                         XposedLog.e(TAG, "collapsed title style failed", t)
@@ -87,9 +85,8 @@ internal object LookTitle {
         return true
     }
 
-    private fun style(tv: TextView, sp: Float) {
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
-        tv.typeface = Typeface.create(tv.typeface, WEIGHT, false)
+    private fun style(tv: TextView, collapsed: Boolean) {
+        painter.style(tv, collapsed)
         if (!reported) {
             reported = true
             HookStatus.look("title", "applied")

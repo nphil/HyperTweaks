@@ -1,8 +1,6 @@
 package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -10,6 +8,7 @@ import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.DialogButtonPainter
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 
 /**
@@ -24,7 +23,6 @@ import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 internal object LookDialogButtons {
     private const val TAG = "HyperTweaks.Look"
     private const val PANEL = "miuix.appcompat.internal.widget.DialogButtonPanel"
-    private const val CORNER_DP = 20f
 
     @Volatile
     private var off = false
@@ -52,11 +50,11 @@ internal object LookDialogButtons {
 
     private fun patch(panel: LinearLayout) {
         val res = panel.resources
-        val night = (res.configuration.uiMode and 0x30) == 0x20
-        val primary = res.getColor(if (night) android.R.color.system_primary_dark else android.R.color.system_primary_light, null)
-        val onSurface = res.getColor(if (night) android.R.color.system_on_surface_dark else android.R.color.system_on_surface_light, null)
+        val p = LookEngine.painters().dialogButtons
+        val primary = p.accent(res)
+        val onSurface = p.content(res)
         val density = res.displayMetrics.density
-        val colors = textColors(primary, onSurface)
+        val colors = textColors(p, primary, onSurface)
         val vertical = panel.orientation == LinearLayout.VERTICAL
         panel.gravity = if (vertical) Gravity.END else Gravity.END or Gravity.CENTER_VERTICAL
         for (i in 0 until panel.childCount) {
@@ -71,7 +69,7 @@ internal object LookDialogButtons {
                 val applied = b.getTag(TAG_KEY) as? Applied
                 if (applied == null || applied.primary != primary || applied.density != density) {
                     b.setTag(TAG_KEY, Applied(primary, density))
-                    b.background = ripple(density, primary)
+                    b.background = p.ripple(density, primary)
                 }
             }
         }
@@ -92,27 +90,14 @@ internal object LookDialogButtons {
     private var listOnSurface = 0
     private var list: ColorStateList? = null
 
-    /** Primary when enabled, the palette's on-surface at 38 % when disabled (Material's disabled content alpha). */
-    private fun textColors(primary: Int, onSurface: Int): ColorStateList {
+    /** The pack's list for the palette: the engine keeps one, shared by every button (buttons compare it by identity). */
+    private fun textColors(p: DialogButtonPainter, primary: Int, onSurface: Int): ColorStateList {
         val have = list
         if (have != null && listPrimary == primary && listOnSurface == onSurface) return have
-        val made = ColorStateList(
-            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-            intArrayOf((onSurface and 0xffffff) or (DISABLED_ALPHA shl 24), primary)
-        )
+        val made = p.textColors(primary, onSurface)
         listPrimary = primary
         listOnSurface = onSurface
         list = made
         return made
-    }
-
-    private const val DISABLED_ALPHA = 0x61
-
-    private fun ripple(density: Float, color: Int): RippleDrawable {
-        val mask = GradientDrawable().apply {
-            setColor(0xff000000.toInt())
-            cornerRadius = CORNER_DP * density
-        }
-        return RippleDrawable(ColorStateList.valueOf((color and 0xffffff) or 0x1f000000), null, mask)
     }
 }

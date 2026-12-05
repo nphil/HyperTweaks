@@ -1,12 +1,11 @@
 package com.sevtinge.hyperceiler.libhook.look
 
-import android.graphics.Outline
-import android.graphics.Path
 import android.view.View
-import android.view.ViewOutlineProvider
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.PackOutline
+import com.sevtinge.hyperceiler.libhook.look.painter.RowPainter
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.lang.reflect.Field
 
@@ -34,9 +33,6 @@ internal object LookCards {
     private const val PVH = "androidx.preference.PreferenceViewHolder"
     private const val FRAME = "miuix.preference.PreferenceFragment\$FrameDecoration"
     private const val CARD_DECORATION = "miuix.recyclerview.card.CardItemDecoration"
-    private const val OUTER_DP = 20f
-    private const val JOINT_DP = 4f
-    private const val GAP_DP = 2f
     private const val TAG_BOUND = 0x4854_0010
     private const val TAG_HEADER = 0x4854_0011
     private const val CATEGORY = "androidx.preference.PreferenceCategory"
@@ -48,11 +44,13 @@ internal object LookCards {
     // Main thread only.
     private var colorKey = -1
     private var color = 0
-    private val providers = arrayOfNulls<CardOutline>(5)
+    private val providers = arrayOfNulls<PackOutline>(5)
+    private lateinit var rows: RowPainter
     private var providerDensity = 0f
     private var reported = false
 
     fun install(cl: ClassLoader): Boolean {
+        rows = LookEngine.painters().rows
         HookRegistrar.require("LIST_CARD_FILL")
         HookRegistrar.require("ROW_OUTLINE")
         HookRegistrar.require("CARD_ROWS")
@@ -139,7 +137,7 @@ internal object LookCards {
         val key = (if (night) 1 else 0) or (res.displayMetrics.densityDpi shl 1)
         if (key != colorKey) {
             colorKey = key
-            color = res.getColor(if (night) android.R.color.system_surface_bright_dark else android.R.color.system_surface_bright_light, null)
+            color = rows.fillColor(res)
             HookStatus.look("rows_fill", "#%06x".format(color and 0xffffff))
         }
         val density = res.displayMetrics.density
@@ -147,7 +145,7 @@ internal object LookCards {
             providerDensity = density
             providers.fill(null)
         }
-        val provider = providers[type] ?: CardOutline(type, density).also { providers[type] = it }
+        val provider = providers[type] ?: rows.outline(type, density).also { providers[type] = it }
         RowBg.of(v).setFill(color)
         if (v.outlineProvider !== provider) v.outlineProvider = provider
         if (!v.clipToOutline) v.clipToOutline = true
@@ -160,37 +158,9 @@ internal object LookCards {
     private fun undress(v: View) {
         val bg = v.background
         if (bg is RowBg && bg.fill != 0) bg.setFill(0)
-        if (v.outlineProvider is CardOutline) {
+        if (v.outlineProvider is PackOutline) {
             v.outlineProvider = null
             v.clipToOutline = false
-        }
-    }
-
-    /** One per row type and density: ends 20 dp, joints 4 dp, and 1 dp off each joint side so two rows are 2 dp apart. */
-    private class CardOutline(private val type: Int, density: Float) : ViewOutlineProvider() {
-        private val outer = OUTER_DP * density
-        private val joint = JOINT_DP * density
-        private val half = GAP_DP * density / 2f
-        private val path = Path()
-        private val radii = FloatArray(8)
-
-        override fun getOutline(view: View, outline: Outline) {
-            val w = view.width
-            val h = view.height
-            if (w <= 0 || h <= 0) {
-                outline.setEmpty()
-                return
-            }
-            val top = if (type == 1 || type == 2) outer else joint
-            val bottom = if (type == 1 || type == 4) outer else joint
-            radii[0] = top; radii[1] = top; radii[2] = top; radii[3] = top
-            radii[4] = bottom; radii[5] = bottom; radii[6] = bottom; radii[7] = bottom
-            path.reset()
-            path.addRoundRect(
-                0f, if (type == 3 || type == 4) half else 0f, w.toFloat(), h - if (type == 2 || type == 3) half else 0f,
-                radii, Path.Direction.CW,
-            )
-            outline.setPath(path)
         }
     }
 }

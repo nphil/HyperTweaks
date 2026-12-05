@@ -32,4 +32,12 @@
     <string name="look_google_headers_desc">Every list header is drawn in the accent colour, without capital letters. Needs the Settings look on.</string>
     <string name="look_google_cc_item_title">Palette Control Center, no glass</string>
     <string name="look_google_cc_item_desc">Tiles, sliders and cards of the Control Center become plain palette colours instead of glass. Needs the Control Center look on. The system UI restarts to apply this.</string>
+    <string name="look_google_pack_title">Design pack</string>
+    <string name="look_google_pack_desc">The set of colours, sizes, icons and font the Google look draws with. Settings and the system UI restart to apply a change.</string>
+    <string-array name="look_pack_entries">
+        <item>Material 3 Expressive</item>
+    </string-array>
+    <string-array name="look_pack_values">
+        <item>material3e</item>
+    </string-array>
 </resources>

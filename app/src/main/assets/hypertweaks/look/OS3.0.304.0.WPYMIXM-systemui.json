@@ -94,176 +94,177 @@
    "id": "0x7f071470",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "25dp",
+   "slot": "shade.blur.radius",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "100dp"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "shade_blur_max_radius",
    "id": "0x7f071819",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "25dp",
+   "slot": "shade.blur.radius",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "100dp"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_shade_mode_1",
    "id": "0x7f0c010a",
    "type": "integer",
    "layer": "colors",
-   "ours": "3",
+   "slot": "shade.blend.mode",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "107"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_shade_mode_2",
    "id": "0x7f0c010b",
    "type": "integer",
    "layer": "colors",
-   "ours": "3",
+   "slot": "shade.blend.mode",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "106"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_headsUp_mode_1",
    "id": "0x7f0c0106",
    "type": "integer",
    "layer": "colors",
-   "ours": "3",
+   "slot": "shade.blend.mode",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "107"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_headsUp_mode_2",
    "id": "0x7f0c0107",
    "type": "integer",
    "layer": "colors",
-   "ours": "3",
+   "slot": "shade.blend.mode",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "106"
     }
-   ],
-   "surface": "shade"
+   ]
   },
   {
    "name": "miuix_appcompat_dialog_bg_corner_radius",
    "id": "0x7f071057",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "28dp",
+   "slot": "dialog.radius",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f0712ce"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_appcompat_button_height",
    "id": "0x7f07103a",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "40dp",
+   "slot": "dialog.button.height",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "50dp"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_appcompat_button_bg_corner_radius",
    "id": "0x7f071037",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "20dp",
+   "slot": "dialog.button.radius",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f0712d0"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_font_size_title4",
    "id": "0x7f0711fe",
    "type": "dimen",
    "layer": "type",
-   "ours": "24sp",
+   "slot": "text.dialog.title",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "18sp"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_font_size_body1",
    "id": "0x7f0711f0",
    "type": "dimen",
    "layer": "type",
-   "ours": "14sp",
+   "slot": "text.dialog.body",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "16sp"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_appcompat_dialog_panel_horizontal_padding",
    "id": "0x7f071095",
    "type": "dimen",
    "layer": "shapes",
-   "ours": "24dp",
+   "slot": "dialog.padding",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "36dp"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "notification_element_blend_shade_color_1",
    "id": "0x7f060afc",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_light",
-   "ref_id": "0x01060070",
+   "slot": "shade.blend.fill",
+   "mode": "both",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -273,18 +274,16 @@
      "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff737373"
     }
-   ],
-   "ref_night": "system_surface_container_dark",
-   "ref_night_id": "0x0106009b",
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_shade_color_2",
    "id": "0x7f060afd",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_light",
-   "ref_id": "0x01060070",
+   "slot": "shade.blend.fill",
+   "mode": "both",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -294,18 +293,16 @@
      "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff128f00"
     }
-   ],
-   "ref_night": "system_surface_container_dark",
-   "ref_night_id": "0x0106009b",
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_headsUp_color_1",
    "id": "0x7f060af8",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_light",
-   "ref_id": "0x01060070",
+   "slot": "shade.blend.fill",
+   "mode": "both",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -315,18 +312,16 @@
      "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff777777"
     }
-   ],
-   "ref_night": "system_surface_container_dark",
-   "ref_night_id": "0x0106009b",
-   "surface": "shade"
+   ]
   },
   {
    "name": "notification_element_blend_headsUp_color_2",
    "id": "0x7f060af9",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_light",
-   "ref_id": "0x01060070",
+   "slot": "shade.blend.fill",
+   "mode": "both",
+   "surface": "shade",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
@@ -336,160 +331,157 @@
      "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff1a7300"
     }
-   ],
-   "ref_night": "system_surface_container_dark",
-   "ref_night_id": "0x0106009b",
-   "surface": "shade"
+   ]
   },
   {
    "name": "miuix_appcompat_dialog_default_bg_color_light",
    "id": "0x7f06064a",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_high_light",
-   "ref_id": "0x01060071",
+   "slot": "dialog.fill",
+   "mode": "light",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f060a0b"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_appcompat_dialog_default_bg_color_dark",
    "id": "0x7f060649",
    "type": "color",
    "layer": "colors",
-   "ref": "system_surface_container_high_dark",
-   "ref_id": "0x0106009c",
+   "slot": "dialog.fill",
+   "mode": "dark",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f060a0a"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_default_color_primary_light",
    "id": "0x7f0609fa",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_light",
-   "ref_id": "0x01060060",
+   "slot": "accent",
+   "mode": "light",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f06084f"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_default_color_primary_dark",
    "id": "0x7f0609f9",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_dark",
-   "ref_id": "0x0106008b",
+   "slot": "accent",
+   "mode": "dark",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "@0x7f060841"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_light_primary_default",
    "id": "0x7f060852",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_light",
-   "ref_id": "0x01060060",
+   "slot": "accent",
+   "mode": "light",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff3482ff"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_light_primary_hover",
    "id": "0x7f060854",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_light",
-   "ref_id": "0x01060060",
+   "slot": "accent",
+   "mode": "light",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff317af0"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_light_primary_pressed",
    "id": "0x7f060855",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_light",
-   "ref_id": "0x01060060",
+   "slot": "accent",
+   "mode": "light",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff3078eb"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_dark_primary_default",
    "id": "0x7f060844",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_dark",
-   "ref_id": "0x0106008b",
+   "slot": "accent",
+   "mode": "dark",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff277af7"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_dark_primary_hover",
    "id": "0x7f060846",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_dark",
-   "ref_id": "0x0106008b",
+   "slot": "accent",
+   "mode": "dark",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff3482f7"
     }
-   ],
-   "surface": "dialogs"
+   ]
   },
   {
    "name": "miuix_color_blue_dark_primary_pressed",
    "id": "0x7f060847",
    "type": "color",
    "layer": "colors",
-   "ref": "system_primary_dark",
-   "ref_id": "0x0106008b",
+   "slot": "accent",
+   "mode": "dark",
+   "surface": "dialogs",
    "configs": [
     {
      "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
      "stock": "#ff3885f8"
     }
-   ],
-   "surface": "dialogs"
+   ]
   }
  ],
  "missing": [],

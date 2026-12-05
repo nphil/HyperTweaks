@@ -16,6 +16,10 @@ public final class StyleTable {
     public static final String LAYER_COLORS = "colors";
     public static final String LAYER_SHAPES = "shapes";
     public static final String LAYER_TYPE = "type";
+    /** How a name-map colour takes its slot: light role only, dark role only, or light for the entry and dark for its night variant. */
+    public static final String MODE_LIGHT = "light";
+    public static final String MODE_DARK = "dark";
+    public static final String MODE_BOTH = "both";
 
     public String table_id;
     public String os_build;
@@ -46,7 +50,11 @@ public final class StyleTable {
         public String stock;
     }
 
-    /** One changed resource. Dimensions use {@code ours}; colours use {@code ref}/{@code ref_night} (framework colour names). */
+    /**
+     * One changed resource. A per-build name map carries only the resource ({@code name}, {@code id}, {@code type}, {@code layer},
+     * {@code configs}) and the {@code slot} it takes its value from ({@code mode} too, for colours); {@link TableComposer} then fills
+     * {@code ours} for dimensions and {@code ref}/{@code ref_night} (framework colour names) for colours from a design pack.
+     */
     public static final class Entry {
         public String name;
         public String id;
@@ -54,6 +62,10 @@ public final class StyleTable {
         public String layer;
         /** The surface this value belongs to (dialogs, shade, cc, volume ...); null means the table's own surface. */
         public String surface;
+        /** The slot of the engine's {@link SlotList} this resource takes its value from. */
+        public String slot;
+        /** For colours: {@link #MODE_LIGHT}, {@link #MODE_DARK} or {@link #MODE_BOTH}. */
+        public String mode;
         public String ours;
         public String ref;
         public String ref_id;

@@ -28,6 +28,9 @@ public final class LookSwitches {
     public static final String ITEM_HEADERS = "look_item_headers";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
+    /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
+    public static final String PACK = "look_pack";
+    public static final String DEFAULT_PACK = "material3e";
 
     public static final String SETTINGS = "com.android.settings";
     public static final String SYSTEMUI = "com.android.systemui";

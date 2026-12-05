@@ -1,0 +1,248 @@
+{
+ "id": "material3e",
+ "name": "Material 3 Expressive",
+ "reference": "Android 17 Settings and SystemUI as measured in HyperTweaks-m3e-facts.md; values in HyperTweaks-LOOK.md section 8.",
+ "slots": {
+  "row.minHeight": "72dp",
+  "row.padding.vertical": "16dp",
+  "text.row.title": "16sp",
+  "card.radius.outer": "20dp",
+  "page.margin": "16dp",
+  "control.radius": "20dp",
+  "dialog.radius": "28dp",
+  "dialog.button.height": "40dp",
+  "dialog.button.radius": "20dp",
+  "text.dialog.title": "24sp",
+  "text.dialog.body": "14sp",
+  "dialog.padding": "24dp",
+  "switch.track.width": "52dp",
+  "switch.thumb.size": "24dp",
+  "page.title.padding": "24dp",
+  "surface.page": {
+   "light": "system_surface_container_light",
+   "dark": "system_surface_container_dark"
+  },
+  "card.fill": {
+   "light": "system_surface_bright_light",
+   "dark": "system_surface_bright_dark"
+  },
+  "text.primary": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "text.secondary": {
+   "light": "system_on_surface_variant_light",
+   "dark": "system_on_surface_variant_dark"
+  },
+  "text.hint": {
+   "light": "system_outline_light",
+   "dark": "system_outline_dark"
+  },
+  "accent": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "search.fill": {
+   "light": "system_surface_container_lowest_light",
+   "dark": "system_surface_container_lowest_dark"
+  },
+  "divider": {
+   "light": "system_outline_variant_light",
+   "dark": "system_outline_variant_dark"
+  },
+  "dialog.fill": {
+   "light": "system_surface_container_high_light",
+   "dark": "system_surface_container_high_dark"
+  },
+  "connect.fill": {
+   "light": "system_primary_container_light",
+   "dark": "system_primary_container_dark"
+  },
+  "connect.content": {
+   "light": "system_on_primary_container_light",
+   "dark": "system_on_primary_container_dark"
+  },
+  "theme.light.stroke": {
+   "light": "system_primary_light",
+   "dark": "system_on_surface_dark"
+  },
+  "theme.dark.stroke": {
+   "light": "system_on_surface_light",
+   "dark": "system_primary_dark"
+  },
+  "switch.thumb.on": {
+   "light": "system_on_primary_light",
+   "dark": "system_on_primary_dark"
+  },
+  "switch.thumb.off": {
+   "light": "system_outline_light",
+   "dark": "system_outline_dark"
+  },
+  "switch.track.off": {
+   "light": "system_surface_container_highest_light",
+   "dark": "system_surface_container_highest_dark"
+  },
+  "switch.track.stroke": {
+   "light": "system_outline_light",
+   "dark": "system_outline_dark"
+  },
+  "seekbar.fill": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "seekbar.track": {
+   "light": "system_secondary_container_light",
+   "dark": "system_secondary_container_dark"
+  },
+  "shade.blur.radius": "25dp",
+  "shade.blend.mode": "3",
+  "shade.blend.fill": {
+   "light": "system_surface_container_light",
+   "dark": "system_surface_container_dark"
+  },
+  "cc.blur.radius": "36.4dp",
+  "cc.blur.secondary": "24.6dp",
+  "cc.tile.row1": "85.68dp",
+  "cc.rows2": "162.79dp",
+  "cc.rows4": "616.9dp",
+  "cc.margin": "4.28dp",
+  "cc.tile.corner": "25.7dp",
+  "cc.card.height": "77.11dp",
+  "cc.card.title.size": "15dp",
+  "cc.card.subtitle.size": "12.85dp",
+  "cc.tile.icon.marginTop": "4.28dp",
+  "cc.tile.label.height": "0dp",
+  "cc.tile.label.size": "12.85dp",
+  "cc.tile.on": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "cc.tile.off": {
+   "light": "system_surface_container_high_light",
+   "dark": "system_surface_container_high_dark"
+  },
+  "cc.entry.external": {
+   "light": "system_surface_container_high_dark",
+   "dark": "system_surface_container_high_dark"
+  },
+  "cc.tile.restricted": {
+   "light": "system_surface_container_light",
+   "dark": "system_surface_container_dark"
+  },
+  "cc.icon.on": {
+   "light": "system_on_primary_light",
+   "dark": "system_on_primary_dark"
+  },
+  "cc.slider.icon.on": {
+   "light": "system_on_primary_light",
+   "dark": "system_on_primary_dark"
+  },
+  "cc.icon.off": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "cc.slider.icon": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "cc.entry.text": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "cc.text.disabled": {
+   "light": "system_on_surface_dark",
+   "dark": "system_on_surface_dark"
+  },
+  "cc.header.text": {
+   "light": "system_on_surface_dark",
+   "dark": "system_on_surface_dark"
+  },
+  "cc.header.date": {
+   "light": "system_on_surface_variant_dark",
+   "dark": "system_on_surface_variant_dark"
+  },
+  "cc.content.restricted": {
+   "light": "system_on_surface_variant_light",
+   "dark": "system_on_surface_variant_dark"
+  },
+  "card.radius.joint": "4dp",
+  "card.gap": "2dp",
+  "rowstate.radius": "28dp",
+  "rowstate.inset.x": "8dp",
+  "rowstate.inset.y": "4dp",
+  "rowstate.pressed": {
+   "light": "system_surface_container_high_light",
+   "dark": "system_surface_container_high_dark"
+  },
+  "rowstate.selected": {
+   "light": "system_surface_container_light",
+   "dark": "system_surface_container_dark"
+  },
+  "search.radius": "40dp",
+  "search.stroke.width": "1dp",
+  "search.stroke": {
+   "light": "system_outline_variant_light",
+   "dark": "system_outline_variant_dark"
+  },
+  "switch.glyph.on": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "switch.glyph.off": {
+   "light": "system_surface_container_highest_light",
+   "dark": "system_surface_container_highest_dark"
+  },
+  "switch.disabled.alpha": "97",
+  "switch.track.stroke.width": "2dp",
+  "dialog.button.disabled.alpha": "97",
+  "dialog.button.ripple.alpha": "31",
+  "header.size": "14sp",
+  "header.weight": "500",
+  "title.size": "36sp",
+  "title.collapsed.size": "22sp",
+  "title.weight": "500",
+  "details.size": "24dp",
+  "icon.circle.size": "40dp",
+  "icon.glyph.size": "24dp",
+  "icon.page.circle": {
+   "light": "system_primary_container_light",
+   "dark": "system_primary_container_dark"
+  },
+  "icon.page.glyph": {
+   "light": "system_on_primary_container_light",
+   "dark": "system_on_primary_container_dark"
+  },
+  "cc.tile.width": "136dp",
+  "cc.tile.height": "72dp",
+  "cc.glyph.size": "24dp",
+  "cc.glyph.padStart": "16dp",
+  "cc.label.gap": "8dp",
+  "cc.label.padEnd": "8dp",
+  "cc.cell.width": "144dp",
+  "cc.media.width": "280dp",
+  "cc.label.top.fallback": "4dp",
+  "panel.backdrop.alpha": "242",
+  "panel.backdrop.blend": "3",
+  "panel.backdrop.surface": {
+   "light": "system_surface_dark",
+   "dark": "system_surface_dark"
+  }
+ },
+ "expect": {
+  "row": "@row.minHeight",
+  "radius": "@card.radius.outer",
+  "sp": "@text.row.title",
+  "dialog_button": "@dialog.button.height",
+  "dialog_pad": "@dialog.padding",
+  "dialog_radius": "@dialog.radius",
+  "margin_delta": 4.0,
+  "family": "flex",
+  "cc.blur.collapsed": "@cc.blur.radius",
+  "cc.blur.secondary": "@cc.blur.secondary",
+  "cc.corner": "@cc.tile.corner",
+  "cc.tile.width": "@cc.tile.width",
+  "cc.tile.height": "@cc.tile.height",
+  "cc.glyph.centre.x": 28.0,
+  "cc.glyph.centre.y": 36.0
+ }
+}

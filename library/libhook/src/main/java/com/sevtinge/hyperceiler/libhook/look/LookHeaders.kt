@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.HeaderPainter
 import java.lang.reflect.Method
 
 /**
@@ -21,8 +22,6 @@ internal object LookHeaders {
     private const val TAG = "HyperTweaks.Look"
     private const val CATEGORY = "androidx.preference.PreferenceCategory"
     private const val GROUP_ADAPTER = "androidx.preference.PreferenceGroupAdapter"
-    private const val SIZE_SP = 14f
-    private const val WEIGHT = 500
 
     @Volatile
     private var off = false
@@ -31,10 +30,12 @@ internal object LookHeaders {
     private var base: Typeface? = null
     private var derived: Typeface? = null
     private var reported = false
+    private lateinit var painter: HeaderPainter
     private var colorKey = -1
     private var color = 0
 
     fun install(cl: ClassLoader): Boolean {
+        painter = LookEngine.painters().headers
         category = Class.forName(CATEGORY, false, cl)
         getItem = Class.forName(GROUP_ADAPTER, false, cl).getMethod("getItem", Int::class.javaPrimitiveType)
         if (!LookBind.after(cl) { view, adapter, position ->
@@ -61,18 +62,18 @@ internal object LookHeaders {
         val key = (if (night) 1 else 0) or (res.displayMetrics.densityDpi shl 1)
         if (key != colorKey) {
             colorKey = key
-            color = res.getColor(if (night) android.R.color.system_primary_dark else android.R.color.system_primary_light, null)
+            color = painter.color(res)
         }
         if (tv.isAllCaps) tv.isAllCaps = false
         if (tv.currentTextColor != color) tv.setTextColor(color)
-        val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, SIZE_SP, res.displayMetrics)
-        if (Math.abs(tv.textSize - size) > 0.5f) tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, SIZE_SP)
+        val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, painter.sizeSp, res.displayMetrics)
+        if (Math.abs(tv.textSize - size) > 0.5f) tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, painter.sizeSp)
         if (tv.letterSpacing != 0f) tv.letterSpacing = 0f
         val now = tv.typeface
         if (now !== derived) {
             if (now !== base) {
                 base = now
-                derived = Typeface.create(now, WEIGHT, false)
+                derived = Typeface.create(now, painter.weight, false)
             }
             tv.typeface = derived
         }

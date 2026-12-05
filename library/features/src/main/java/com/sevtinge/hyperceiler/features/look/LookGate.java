@@ -30,6 +30,8 @@ public final class LookGate {
     public static final String REASON_NO_RECORD = "skipped:no-record";
     public static final String REASON_FINGERPRINT = "skipped:fingerprint";
     public static final String REASON_CANARY = "skipped:canary";
+    public static final String REASON_NO_PACK = "skipped:no-pack";
+    public static final String REASON_PACK = "skipped:pack";
 
     /** What a file looked like when its digest was checked. */
     public record Stat(String path, long size, long mtime) {
@@ -62,6 +64,10 @@ public final class LookGate {
         public List<Check> checks = new ArrayList<>();
         public byte[] arsc;
         public String arscId;
+        /** The design pack the table was composed from (null: a record from before packs, which the engine does not apply). */
+        public String pack;
+        /** The painter slot values of that pack, as {@link PackValues#toMap()}. */
+        public java.util.Map<String, String> painterValues = new java.util.LinkedHashMap<>();
     }
 
     /**
@@ -83,6 +89,15 @@ public final class LookGate {
      */
     public static String prepare(StyleTable table, Set<String> layers, Set<String> surfaces, Function<String, Path> files,
                                  Collection<String> installed, long updateTime) throws IOException {
+        return prepare(table, layers, surfaces, files, installed, updateTime, null, null);
+    }
+
+    /**
+     * As above, recording the design pack the table was composed from and the pack's painter values, which the hooked process hands to
+     * the pack's painters ({@code null}: no pack recorded; the engine then applies nothing).
+     */
+    public static String prepare(StyleTable table, Set<String> layers, Set<String> surfaces, Function<String, Path> files,
+                                 Collection<String> installed, long updateTime, String pack, PackValues painterValues) throws IOException {
         Set<String> want = new TreeSet<>();
         for (StyleTable.Apk apk : table.apks) {
             want.add(apk.path);
@@ -159,6 +174,14 @@ public final class LookGate {
         crc.update(arsc);
         root.addProperty("arscId", Long.toHexString(crc.getValue()) + "-" + arsc.length);
         root.addProperty("arsc", Base64.getEncoder().encodeToString(arsc));
+        if (pack != null) {
+            root.addProperty("pack", pack);
+            JsonObject pv = new JsonObject();
+            if (painterValues != null) {
+                painterValues.toMap().forEach(pv::addProperty);
+            }
+            root.add("pv", pv);
+        }
         return root.toString();
     }
 
@@ -206,6 +229,14 @@ public final class LookGate {
             }
             p.arscId = root.getString("arscId");
             p.arsc = Base64.getDecoder().decode(root.getString("arsc"));
+            p.pack = root.has("pack") ? root.getString("pack") : null;
+            org.json.JSONObject pv = root.optJSONObject("pv");
+            if (pv != null) {
+                for (java.util.Iterator<String> it = pv.keys(); it.hasNext(); ) {
+                    String k = it.next();
+                    p.painterValues.put(k, pv.getString(k));
+                }
+            }
             return p;
         } catch (org.json.JSONException | IllegalArgumentException damaged) {
             return null;

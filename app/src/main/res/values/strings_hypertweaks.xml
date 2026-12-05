@@ -28,6 +28,8 @@
     <string name="hypertweaks_look_guard_title">Google look protection</string>
     <string name="hypertweaks_look_guard_summary_armed">On. Nothing is wrong.</string>
     <string name="hypertweaks_look_guard_summary_tripped">Triggered: Settings crashed twice with the Google look on, so the look is off. Tap to turn it back on; Settings restarts to apply it.</string>
+    <string name="hypertweaks_look_others_title">Other modules in the same apps</string>
+    <string name="hypertweaks_look_others_summary">%1$s also change Settings or the system UI. They can draw over the Google look or undo parts of it; if something looks wrong, switch them off for these apps first.</string>
     <string name="hypertweaks_gestures_guard_title">Gesture protection</string>
     <string name="hypertweaks_gestures_guard_summary_armed">On. Nothing is wrong.</string>
     <string name="hypertweaks_gestures_guard_summary_tripped">Triggered: the home screen crashed twice with a gesture switch on, so every gesture is off there. Tap to turn them back on; they load the next time the home screen restarts.</string>

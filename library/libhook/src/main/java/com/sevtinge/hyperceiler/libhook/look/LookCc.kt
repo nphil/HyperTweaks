@@ -8,6 +8,9 @@ import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.libhook.look.painter.BackdropPainter
+import com.sevtinge.hyperceiler.libhook.look.painter.SliderPainter
+import com.sevtinge.hyperceiler.libhook.look.painter.TilePainter
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.lang.reflect.Field
 import java.util.Collections
@@ -33,7 +36,6 @@ internal object LookCc {
     private val done: MutableSet<ClassLoader> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     private const val TILE_ICON = "miui.systemui.controlcenter.qs.tileview.QSTileItemIconView"
-    private const val ACTIVE_CORNER_DP = 25.7f
 
     /** The shapes layer is on: active tiles get the 24 dp corner. */
     private var shapes = false
@@ -41,9 +43,16 @@ internal object LookCc {
     /** The plugin's own 24 dp card corner: its dp is not the system's (Xiaomi lays the Control Center out at 0.93 of it), so the tile corner is read from it. */
     private var cornerId = 0
     private var pluginRes: android.content.res.Resources? = null
+    private lateinit var tiles: TilePainter
+    private lateinit var slider: SliderPainter
+    private lateinit var backdrop: BackdropPainter
 
     fun install(host: ClassLoader, shapesOn: Boolean): Boolean {
         shapes = shapesOn
+        val painters = LookEngine.painters()
+        tiles = painters.tiles
+        slider = painters.slider
+        backdrop = painters.backdrop
         HookRegistrar.require("PLUGIN_LOADED")
         val factory = Class.forName(FACTORY, false, host)
         val create = factory.declaredMethods.filter { it.name == "createPluginContext" && it.parameterCount == 0 }
@@ -68,10 +77,6 @@ internal object LookCc {
 
     private const val BLEND = "com.miui.systemui.shade.blur.ShadeBlendBlurController\$BlendBackground"
 
-    /** Our backdrop: the palette's dark surface at 95 % (alpha F2), mode 3 (a plain colour laid over the blur, as the cards use). */
-    private const val BACKDROP_ALPHA = 0xF2
-    private const val BLEND_PLAIN = 3
-
     /**
      * HYPERTWEAKS: the panel backdrop. Xiaomi blends a 32 % grey into the blurred windows behind the shade, so a pale window behind
      * the panel dropped the white tile labels and the date to 1.8 to 3:1. After the blend colours are read (once at creation and on a
@@ -93,7 +98,7 @@ internal object LookCc {
             colors.isAccessible = true
             view.isAccessible = true
             apply.isAccessible = true
-            val surface = android.content.res.Resources.getSystem().getIdentifier("system_surface_dark", "color", "android")
+            val surface = backdrop.surface
             if (surface == 0) {
                 HookStatus.look("cc_backdrop", "skipped:colour")
                 return
@@ -104,8 +109,7 @@ internal object LookCc {
                     if (!off && LookEngine.live()) {
                         try {
                             // The view's own Resources carry the palette overlay; Resources.getSystem() does not.
-                            val c = (view.get(param.thisObject) as View).resources.getColor(surface, null)
-                            colors.set(param.thisObject, intArrayOf((BACKDROP_ALPHA shl 24) or (c and 0xFFFFFF), BLEND_PLAIN))
+                            colors.set(param.thisObject, backdrop.blend((view.get(param.thisObject) as View).resources))
                             apply.invoke(param.thisObject)
                             HookStatus.look("cc_backdrop", "applied")
                         } catch (t: Throwable) {
@@ -132,7 +136,7 @@ internal object LookCc {
         }
         pluginRes = ctx.resources
         cornerId = ctx.resources.getIdentifier("control_center_universal_corner_radius", "dimen", ctx.packageName)
-        if (cornerId != 0) HookStatus.look("cc_density", (ctx.resources.getDimensionPixelSize(cornerId) / ACTIVE_CORNER_DP).toString())
+        if (cornerId != 0) HookStatus.look("cc_density", (ctx.resources.getDimensionPixelSize(cornerId) / tiles.activeCornerDp).toString())
         val utils = try {
             Class.forName(UTILS, false, loader)
         } catch (e: ClassNotFoundException) {
@@ -200,15 +204,7 @@ internal object LookCc {
 
     private const val TILE_VIEW = "miui.systemui.controlcenter.qs.tileview.QSTileItemView"
     private const val MEDIA_HOLDER = "miui.systemui.controlcenter.panel.main.media.MediaPlayerController\$MediaPlayerViewHolder"
-    private const val TILE_W_DP = 136f
-    private const val TILE_H_DP = 72f
-    private const val GLYPH_DP = 24f
-    private const val PAD_START_DP = 16f
-    private const val GAP_DP = 8f
-    private const val PAD_END_DP = 8f
-    private const val CELL_W_DP = 144f
     private const val PROBE_PX = 64
-    private const val MEDIA_W_DP = 280f
     private const val SLIDER_HOLDER = "miui.systemui.controlcenter.panel.main.recyclerview.ToggleSliderViewHolder"
 
     private var stateInt: Field? = null
@@ -236,9 +232,9 @@ internal object LookCc {
     }
 
     /**
-     * B12b, the Pixel grid: cells 144 x 80 dp, tiles 136 x 72 dp with the label inside. The plugin table gives the cell sizes (T1); here the
-     * tile's icon view gets its 136 x 72 size and its glyph moves up (a layer inset, 24 dp glyph), the label moves to the bottom of the
-     * tile and takes the glyph's colour for the tile's state, and the media card takes the width of its two cells. Each runs at creation, on a
+     * B12b, the Pixel grid (material3e: cells 144 x 80 dp, tiles 136 x 72 dp with the label inside). The plugin table gives the cell sizes (T1); here the
+     * tile's icon view gets the pack's tile size and its glyph moves (a layer inset), the label is placed by the pack and takes the glyph's
+     * colour for the tile's state, and the media card takes the width of its two cells. Each runs at creation, on a
      * configuration change or a tile state change, never per frame.
      */
     private fun hookGeometry(loader: ClassLoader) {
@@ -269,8 +265,8 @@ internal object LookCc {
                     val iv = iconF.get(v) as android.widget.ImageView
                     val d = sd()
                     val lp = iv.layoutParams ?: return@guard
-                    lp.width = Math.round(TILE_W_DP * d)
-                    lp.height = Math.round(TILE_H_DP * d)
+                    lp.width = Math.round(tiles.widthDp * d)
+                    lp.height = Math.round(tiles.heightDp * d)
                     iv.layoutParams = lp
                     v.gravity = android.view.Gravity.CENTER_HORIZONTAL
                 }
@@ -291,7 +287,7 @@ internal object LookCc {
                         val g = layers.numberOfLayers - 1
                         fitGlyph(layers, g, d)
                         (layers.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.let {
-                            it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else TILE_H_DP * d / 2
+                            it.cornerRadius = if (active) pluginRes!!.getDimensionPixelSize(cornerId).toFloat() else tiles.inactiveCornerPx(d)
                             iv.invalidateOutline()
                         }
                     }
@@ -315,7 +311,7 @@ internal object LookCc {
                     val rid = pluginRes?.getIdentifier("control_center_universal_1_row_size", "dimen", LookSwitches.PLUGIN) ?: 0
                     if (rid == 0) return@guard
                     val w = pluginRes!!.getDimensionPixelSize(rid)
-                    val m = Math.max(0, Math.round((CELL_W_DP * sd() - w) / 2f))
+                    val m = slider.margin(sd(), w)
                     if (lp.width != w || lp.leftMargin != m || lp.rightMargin != m) {
                         lp.width = w
                         lp.leftMargin = m
@@ -337,23 +333,10 @@ internal object LookCc {
             val item = view as android.widget.FrameLayout
             val label = labelOf(item) ?: return@guard
             val d = sd()
-            val lp = label.layoutParams as android.widget.FrameLayout.LayoutParams
-            // Pixel: the glyph at the start of the pill, the label beside it, both centred on the pill's height. The label's box is the
-            // pill (same top as the icon frame, 72 dp high), left of it the pad and the glyph, right of it the end pad.
             val res = pluginRes
             val topId = res?.getIdentifier("qs_tile_item_icon_margin_top", "dimen", LookSwitches.PLUGIN) ?: 0
-            val top = if (res != null && topId != 0) res.getDimensionPixelSize(topId) else Math.round(4f * d)
-            val edge = (CELL_W_DP - TILE_W_DP) / 2
-            lp.gravity = android.view.Gravity.LEFT or android.view.Gravity.TOP
-            lp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT
-            lp.height = Math.round(TILE_H_DP * d)
-            lp.setMargins(Math.round((edge + PAD_START_DP + GLYPH_DP + GAP_DP) * d), top, Math.round((edge + PAD_END_DP) * d), 0)
-            label.layoutParams = lp
-            label.gravity = android.view.Gravity.LEFT or android.view.Gravity.CENTER_VERTICAL
-            label.maxLines = 2
-            label.ellipsize = android.text.TextUtils.TruncateAt.END
-            label.hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
-            if (item.indexOfChild(label) != item.childCount - 1) label.bringToFront()
+            val top = if (res != null && topId != 0) res.getDimensionPixelSize(topId) else tiles.labelTopFallbackPx(d)
+            tiles.layoutLabel(item, label, d, top)
         }
     }
 
@@ -404,40 +387,11 @@ internal object LookCc {
         return floatArrayOf(l.toFloat() / PROBE_PX, t.toFloat() / PROBE_PX, (r + 1).toFloat() / PROBE_PX, (b + 1).toFloat() / PROBE_PX)
     }
 
-    /**
-     * One glyph size for every tile (Pixel: 24 dp), at the start of the pill, centred on its height. The tile's own glyph layer has a size
-     * that depends on the picture type (a vector 34, a bitmap 30, an animated glyph the whole tile, each with its own padding), so the
-     * layer is sized from the glyph's measured content: the longest side of what is drawn becomes 24 dp and its centre goes to the slot.
-     */
+    /** One glyph size for every tile, set by the pack from the glyph's measured content (see [TilePainter.fitGlyph]). */
     private fun fitGlyph(layers: android.graphics.drawable.LayerDrawable, g: Int, d: Float) {
         val glyph = layers.getDrawable(g)
         if (fitted[layers] === glyph) return
-        val box = contentBox(glyph)
-        val side = GLYPH_DP * d
-        var size = side
-        var cx = 0.5f
-        var cy = 0.5f
-        if (box != null) {
-            val m = Math.max(box[2] - box[0], box[3] - box[1])
-            if (m >= 0.2f) {
-                size = side / m
-                cx = (box[0] + box[2]) / 2
-                cy = (box[1] + box[3]) / 2
-            }
-        }
-        val slotX = (PAD_START_DP + GLYPH_DP / 2) * d
-        val slotY = TILE_H_DP * d / 2
-        val px = Math.round(size)
-        layers.setLayerGravity(g, android.view.Gravity.LEFT or android.view.Gravity.TOP)
-        layers.setLayerSize(g, px, px)
-        layers.setLayerInset(g, Math.round(slotX - cx * size), Math.round(slotY - cy * size), 0, 0)
-        // ImageView gives a new drawable its bounds inside setImageDrawable, before this runs on a tile that already has a frame (every tile
-        // updated after its first layout), and a layer drawable lays its layers out only when its bounds change: change them and back
-        val b = layers.copyBounds()
-        if (!b.isEmpty) {
-            layers.setBounds(0, 0, 0, 0)
-            layers.setBounds(b)
-        }
+        tiles.fitGlyph(layers, g, d, contentBox(glyph))
         fitted[layers] = glyph
     }
 
@@ -446,7 +400,7 @@ internal object LookCc {
         guard("media") {
             val root = holder.javaClass.getField("itemView").get(holder) as View
             val lp = root.layoutParams ?: return@guard
-            lp.width = Math.round(MEDIA_W_DP * sd())
+            lp.width = Math.round(tiles.mediaWidthDp * sd())
             root.layoutParams = lp
         }
     }
