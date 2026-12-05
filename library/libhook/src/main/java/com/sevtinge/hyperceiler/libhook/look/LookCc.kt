@@ -309,11 +309,15 @@ internal object LookCc {
         sliderSize.createHook {
             after { param ->
                 if (!off && LookEngine.live()) guard("slider") {
-                    // the slider keeps the stock shape (1 x 2 rows, what updateSize just set); only its cell is wider than stock, so it is centred
+                    // the slider keeps the stock shape (the plugin's 1 x 2 rows); only its cell is wider than stock, so it is centred in it
                     val root = param.thisObject.javaClass.getField("itemView").get(param.thisObject) as View
                     val lp = root.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return@guard
-                    val m = Math.max(0, Math.round((CELL_W_DP * sd() - lp.width) / 2f))
-                    if (lp.leftMargin != m || lp.rightMargin != m) {
+                    val rid = pluginRes?.getIdentifier("control_center_universal_1_row_size", "dimen", LookSwitches.PLUGIN) ?: 0
+                    if (rid == 0) return@guard
+                    val w = pluginRes!!.getDimensionPixelSize(rid)
+                    val m = Math.max(0, Math.round((CELL_W_DP * sd() - w) / 2f))
+                    if (lp.width != w || lp.leftMargin != m || lp.rightMargin != m) {
+                        lp.width = w
                         lp.leftMargin = m
                         lp.rightMargin = m
                         root.layoutParams = lp
