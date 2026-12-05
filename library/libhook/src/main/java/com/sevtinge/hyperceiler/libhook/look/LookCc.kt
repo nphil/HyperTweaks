@@ -209,7 +209,6 @@ internal object LookCc {
     private const val CELL_W_DP = 144f
     private const val PROBE_PX = 64
     private const val MEDIA_W_DP = 280f
-    private const val SLIDER_DP = 136f
     private const val SLIDER_HOLDER = "miui.systemui.controlcenter.panel.main.recyclerview.ToggleSliderViewHolder"
 
     private var stateInt: Field? = null
@@ -310,13 +309,15 @@ internal object LookCc {
         sliderSize.createHook {
             after { param ->
                 if (!off && LookEngine.live()) guard("slider") {
+                    // the slider keeps the stock shape (1 x 2 rows, what updateSize just set); only its cell is wider than stock, so it is centred
                     val root = param.thisObject.javaClass.getField("itemView").get(param.thisObject) as View
-                    val d = sd()
-                    val id = pluginRes?.getIdentifier("slider", "id", LookSwitches.PLUGIN) ?: 0
-                    val slider = (if (id != 0) root.findViewById<View>(id) else null) ?: return@guard
-                    val w = Math.round(SLIDER_DP * d)
-                    root.layoutParams?.let { it.width = w; root.layoutParams = it }
-                    slider.layoutParams?.let { it.height = w; slider.layoutParams = it }
+                    val lp = root.layoutParams as? android.view.ViewGroup.MarginLayoutParams ?: return@guard
+                    val m = Math.max(0, Math.round((CELL_W_DP * sd() - lp.width) / 2f))
+                    if (lp.leftMargin != m || lp.rightMargin != m) {
+                        lp.leftMargin = m
+                        lp.rightMargin = m
+                        root.layoutParams = lp
+                    }
                 }
             }
         }
