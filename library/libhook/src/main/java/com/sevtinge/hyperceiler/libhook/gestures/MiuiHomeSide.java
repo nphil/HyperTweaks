@@ -736,10 +736,6 @@ final class MiuiHomeSide implements IconSync.Host {
         hook(overviewObserver.getDeclaredMethod("updateOverviewTargets")).intercept(chain -> {
             homeChangedAt = SystemClock.uptimeMillis();
             homeCacheAt = 0;
-            if (desktopLeftOut && !proxyMode()) { // MiuiHome is the home again and wants its desktop back
-                log(Log.INFO, TAG, "MiuiHome is the default home again: restarting it to load its desktop");
-                android.os.Process.killProcess(android.os.Process.myPid());
-            }
             Application app = currentApplication();
             if (app != null) IconSync.listen(app);
             watchGestureSetting();
@@ -876,7 +872,7 @@ final class MiuiHomeSide implements IconSync.Host {
      * and app list are left out, so they take up no memory. Should MiuiHome become the home again, it
      * starts afresh and loads them.
      */
-    private void hookLightDesktop() {
+    private void hookLightDesktop() throws Throwable {
         int hooked = 0;
         for (String name : new String[]{"com.miui.home.launcher.Launcher", "com.miui.home.launcher.BaseLauncher"}) {
             Class<?> c = safeCls(name);
@@ -895,6 +891,17 @@ final class MiuiHomeSide implements IconSync.Host {
             }
         }
         if (hooked == 0) log(Log.INFO, TAG, "this build fills its desktop some other way; it stays in memory");
+        // The way back is this group's own: with MiuiHome the home again, the desktop left out above has to be
+        // loaded, and only a fresh start of the process does that. (It needs the default-home group, which
+        // this one requires, for the observer.)
+        hook(overviewObserver.getDeclaredMethod("updateOverviewTargets")).intercept(chain -> {
+            homeCacheAt = 0;
+            if (desktopLeftOut && !proxyMode()) {
+                log(Log.INFO, TAG, "MiuiHome is the default home again: restarting it to load its desktop");
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+            return chain.proceed();
+        });
     }
 
     /**
