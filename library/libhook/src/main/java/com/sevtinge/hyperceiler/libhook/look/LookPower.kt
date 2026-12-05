@@ -36,8 +36,9 @@ internal object LookPower {
         val visible: Field = keyguard.getDeclaredField("mGlobalActionsVisible")
         val update: Method = keyguard.getDeclaredMethod("updateStates")
         val get: Method = provider.type.getMethod("get")
-        val manager = actions.declaredClasses.firstOrNull { it.simpleName == "GlobalActionsManager" }
-        val display: Method = actions.getMethod("showGlobalActions", manager ?: return false)
+        // The nested manager interface is not looked up by name: the build strips the nesting records, so declaredClasses is empty.
+        val display: Method = actions.methods.firstOrNull { it.name == "showGlobalActions" && it.parameterCount == 1 } ?: return false
+        if (!display.parameterTypes[0].isAssignableFrom(component)) return false
         if (kg.type != keyguard || visible.type != java.lang.Boolean.TYPE) return false
         provider.isAccessible = true
         kg.isAccessible = true
