@@ -2,6 +2,8 @@ package com.sevtinge.hyperceiler.libhook.look
 
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge
+import com.sevtinge.hyperceiler.features.gestures.GestureGroups
+import com.sevtinge.hyperceiler.features.gestures.GestureGuard
 import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.LookSwitches
 import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils
@@ -12,11 +14,16 @@ import com.sevtinge.hyperceiler.libhook.base.BaseHook
 import java.io.File
 import java.util.concurrent.Executors
 
-/** HYPERTWEAKS: crash guard S2 line (b), fed from CrashMonitor's AppErrors hook inside system_server. Never throws. */
+/**
+ * HYPERTWEAKS: crash guard S2 line (b), fed from CrashMonitor's AppErrors hook inside system_server. Never throws. Besides the look it
+ * guards the home-screen gestures, with their own crash list and trip property: MiuiHome or the default launcher crashing twice
+ * within ten minutes with a gesture switch on trips that package, and the process then installs no gesture group.
+ */
 object LookCrashWatch {
     private const val TAG = "HyperTweaks.LookCrashWatch"
     private val WATCHED_TAGS = setOf("data_app_anr", "data_app_native_crash", "system_app_anr", "system_app_native_crash", "SYSTEM_TOMBSTONE")
     private val watch by lazy { CrashWatch(File("/data/system/hypertweaks").toPath()) }
+    private val gestureWatch by lazy { GestureGuard.watcher(File("/data/system/hypertweaks").toPath()) }
     private val worker by lazy {
         Executors.newSingleThreadExecutor { r -> Thread(r, "HyperTweaks-LookCrashWatch").apply { isDaemon = true } }
     }
@@ -33,6 +40,10 @@ object LookCrashWatch {
         return LookSwitches.activeLayers(pkg) { it in on }.isNotEmpty()
     }
 
+    private fun gesturesActive(pkg: String): Boolean {
+        val side = GestureGroups.sideOf(pkg) ?: return false
+        return GestureGroups.all().any { it.side() == side && PrefsBridge.getBoolean(it.key()) }
+    }
     /** The drop box hook is in place: only entries added from now on are read. */
     @JvmStatic
     fun hookInstalled() {
@@ -82,6 +93,11 @@ object LookCrashWatch {
     }
 
     private fun onReport(pkg: String, incident: String?, timeMillis: Long) {
+        lookReport(pkg, incident, timeMillis)
+        gestureReport(pkg, incident, timeMillis)
+    }
+
+    private fun lookReport(pkg: String, incident: String?, timeMillis: Long) {
         try {
             if (!LookSwitches.hasSurface(pkg)) return
             // Nothing happens unless a look layer is active for this app: no file, no property, no log line.
@@ -94,6 +110,20 @@ object LookCrashWatch {
             }
         } catch (t: Throwable) {
             XposedLog.e(TAG, "crash watch failed", t)
+        }
+    }
+
+    private fun gestureReport(pkg: String, incident: String?, timeMillis: Long) {
+        try {
+            // Nothing happens unless a gesture switch is on for this app: no file, no property, no log line.
+            if (!gesturesActive(pkg)) return
+            if (gestureWatch.onReport(pkg, incident, timeMillis, true)) {
+                val now = PropUtils.getProp(GestureGuard.TRIP_PROPERTY, "")
+                SystemProperties.set(GestureGuard.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
+                XposedLog.e(TAG, "gestures tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
+            }
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "gesture crash watch failed", t)
         }
     }
 }

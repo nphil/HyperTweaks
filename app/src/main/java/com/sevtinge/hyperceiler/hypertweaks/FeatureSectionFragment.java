@@ -145,6 +145,13 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
             : R.string.hypertweaks_look_guard_summary_armed);
     }
 
+    private void updateGestureGuardRow(Preference row) {
+        if (!isAdded()) return;
+        row.setSummary(GestureGuardState.isTripped()
+            ? R.string.hypertweaks_gestures_guard_summary_tripped
+            : R.string.hypertweaks_gestures_guard_summary_armed);
+    }
+
     private void buildStatus(PreferenceScreen screen, Context context) {
         FeatureRuntime runtime = FeatureRuntime.get(context);
 
@@ -204,6 +211,25 @@ public class FeatureSectionFragment extends SettingsPreferenceFragment {
         });
         screen.addPreference(lookGuard);
         LookGuardState.refreshAsync(() -> updateLookGuardRow(lookGuard));
+
+        Preference gestureGuard = new Preference(context);
+        gestureGuard.setKey("hypertweaks_status_gestures_guard");
+        gestureGuard.setPersistent(false);
+        gestureGuard.setTitle(R.string.hypertweaks_gestures_guard_title);
+        gestureGuard.setSummary(R.string.hypertweaks_guard_summary_checking);
+        gestureGuard.setOnPreferenceClickListener(p -> {
+            if (GestureGuardState.isTripped()) {
+                GestureGuardState.rearmAsync(ok -> {
+                    updateGestureGuardRow(gestureGuard);
+                    if (!ok && isAdded()) {
+                        Toast.makeText(requireContext(), R.string.hypertweaks_guard_rearm_failed, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+            return true;
+        });
+        screen.addPreference(gestureGuard);
+        GestureGuardState.refreshAsync(() -> updateGestureGuardRow(gestureGuard));
 
         Preference safeMode = new Preference(context);
         safeMode.setKey("hypertweaks_status_safe_mode");

@@ -925,6 +925,7 @@ final class MiuiHomeSide implements IconSync.Host {
             TaskState.refreshHome(() -> {
                 if (desktopLeftOut && !proxyMode()) {
                     log(Log.INFO, TAG, "MiuiHome is the default home again: restarting it to load its desktop");
+                    GestureEntry.deliberateExit(); // a restart asked for on purpose is no crash
                     android.os.Process.killProcess(android.os.Process.myPid());
                 }
             });

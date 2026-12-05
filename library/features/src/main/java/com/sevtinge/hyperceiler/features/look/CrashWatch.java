@@ -37,7 +37,12 @@ public final class CrashWatch {
     private final List<String[]> reports = new ArrayList<>();
 
     public CrashWatch(Path dir) {
-        this.file = dir.resolve(FILE);
+        this(dir, FILE);
+    }
+
+    /** The same watcher keeping its own list in another file, for another feature (the gestures). */
+    public CrashWatch(Path dir, String fileName) {
+        this.file = dir.resolve(fileName);
         try {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String[] p = line.split(" ");

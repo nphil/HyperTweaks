@@ -26,9 +26,18 @@ public final class LookGuard {
     }
 
     private final Path dir;
+    private final String counterFile;
+    private final String trippedFile;
 
     public LookGuard(Path dir) {
+        this(dir, COUNTER_FILE, TRIPPED_FILE);
+    }
+
+    /** The same guard under other file names, for another feature that must not trip or clear this one's (the gestures). */
+    public LookGuard(Path dir, String counterFile, String trippedFile) {
         this.dir = dir;
+        this.counterFile = counterFile;
+        this.trippedFile = trippedFile;
     }
 
     public Outcome onStart() throws IOException {
@@ -37,36 +46,40 @@ public final class LookGuard {
         }
         int before = readCounter();
         if (before >= MAX_UNCLEARED) {
-            write(TRIPPED_FILE, "uncleared=" + before + "\n");
+            write(trippedFile, "uncleared=" + before + "\n");
             return Outcome.TRIPPED;
         }
-        write(COUNTER_FILE, Integer.toString(before + 1));
+        write(counterFile, Integer.toString(before + 1));
         return Outcome.APPLY;
     }
 
     /** Called by the main-thread task: this start survived. */
     public void clear() throws IOException {
-        Files.deleteIfExists(dir.resolve(COUNTER_FILE));
+        Files.deleteIfExists(dir.resolve(counterFile));
     }
 
     public boolean isTripped() {
-        return Files.exists(dir.resolve(TRIPPED_FILE));
+        return Files.exists(dir.resolve(trippedFile));
     }
 
     /** Marker written by the other line (the system_server crash watcher) is shared through a system property; see {@link CrashWatch}. */
     public void rearm() throws IOException {
-        Files.deleteIfExists(dir.resolve(TRIPPED_FILE));
-        Files.deleteIfExists(dir.resolve(COUNTER_FILE));
+        Files.deleteIfExists(dir.resolve(trippedFile));
+        Files.deleteIfExists(dir.resolve(counterFile));
     }
 
     /** Root shell command that re-arms a process's folder (the app cannot write into another app's data). */
     public static String rearmShellCommand(String filesDir) {
-        return "rm -f " + filesDir + "/" + TRIPPED_FILE + " " + filesDir + "/" + COUNTER_FILE;
+        return rearmShellCommand(filesDir, COUNTER_FILE, TRIPPED_FILE);
+    }
+
+    public static String rearmShellCommand(String filesDir, String counterFile, String trippedFile) {
+        return "rm -f " + filesDir + "/" + trippedFile + " " + filesDir + "/" + counterFile;
     }
 
     private int readCounter() {
         try {
-            return Math.max(0, Integer.parseInt(Files.readString(dir.resolve(COUNTER_FILE), StandardCharsets.UTF_8).trim()));
+            return Math.max(0, Integer.parseInt(Files.readString(dir.resolve(counterFile), StandardCharsets.UTF_8).trim()));
         } catch (IOException | NumberFormatException missingOrDamaged) {
             return 0;
         }

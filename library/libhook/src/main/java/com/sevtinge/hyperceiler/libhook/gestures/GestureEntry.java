@@ -1,15 +1,22 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.sevtinge.hyperceiler.libhook.gestures;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups;
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups.Side;
+import com.sevtinge.hyperceiler.features.gestures.GestureGuard;
+import com.sevtinge.hyperceiler.features.look.CrashWatch;
+import com.sevtinge.hyperceiler.features.look.LookGuard;
 import com.sevtinge.hyperceiler.libhook.base.DataBase;
 import com.sevtinge.hyperceiler.libhook.base.HookStatus;
 import com.sevtinge.hyperceiler.libhook.base.ModuleMatcher;
+import com.sevtinge.hyperceiler.libhook.utils.api.PropUtils;
 
+import java.io.File;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,12 +48,13 @@ import io.github.libxposed.api.XposedModule;
 public final class GestureEntry {
     private static final String TAG = "HyperTweaks.Gestures";
     private static final AtomicBoolean INSTALLED = new AtomicBoolean();
+    private static volatile LookGuard guard;
 
     private GestureEntry() {
     }
 
     /** Never throws into the app. */
-    public static void install(XposedModule xposed, String processName, String pkg, ClassLoader loader) {
+    public static void install(XposedModule xposed, String processName, String pkg, File filesDir, ClassLoader loader) {
         try {
             Side side = GestureGroups.sideOf(pkg);
             if (side == null || !pkg.equals(processName)) return; // only the app's main process
@@ -59,6 +67,12 @@ public final class GestureEntry {
                 for (GestureGroups.Group g : GestureGroups.all()) if (g.side() == side) GestureReport.off(g.key());
                 return;
             }
+            String stopped = crashGuardStop(pkg, filesDir);
+            if (stopped != null) { // crash loop: no home screen or recents is worse than no gestures
+                Log.e(TAG, "gestures stay off in " + pkg + " (" + stopped + "): re-arm them in the HyperTweaks app");
+                for (GestureGroups.Group g : GestureGroups.all()) if (g.side() == side) GestureReport.skipped(g.key(), stopped);
+                return;
+            }
             if (side == Side.MIUI_HOME) {
                 MiuiHomeSide.install(xposed, pkg, loader, run);
             } else {
@@ -66,6 +80,41 @@ public final class GestureEntry {
             }
         } catch (Throwable t) {
             Log.e(TAG, "gestures not installed in " + pkg, t);
+        }
+    }
+
+    /**
+     * The crash guard (see {@link GestureGuard}): null when the groups may install, else why not. Counts this start in the
+     * process's own files folder; a main-thread task a minute from now, which only runs if the process stayed responsive that
+     * long, takes the count away. Two starts in a row that never got that far, or two crashes seen by system_server, stop all
+     * groups in this process until the user re-arms.
+     */
+    private static String crashGuardStop(String pkg, File filesDir) {
+        try {
+            if (CrashWatch.isTripped(PropUtils.getProp(GestureGuard.TRIP_PROPERTY, ""), pkg)) return "tripped:crash-watch";
+            if (filesDir == null) return null;
+            LookGuard g = GestureGuard.processGuard(filesDir.toPath());
+            if (g.onStart() == LookGuard.Outcome.TRIPPED) return "tripped:in-process";
+            guard = g;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                Thread t = new Thread(GestureEntry::deliberateExit, "HyperTweaksGesturesGuard"); // the file is not touched on the main thread
+                t.setDaemon(true);
+                t.start();
+            }, LookGuard.CLEAR_AFTER_MS);
+        } catch (Throwable t) {
+            Log.w(TAG, "crash guard unavailable in " + pkg + ": " + t);
+        }
+        return null;
+    }
+
+    /** This start is known good, or about to end on purpose (a restart this module asks for): it must not count as a crash. */
+    static void deliberateExit() {
+        LookGuard g = guard;
+        if (g == null) return;
+        try {
+            g.clear();
+        } catch (Throwable t) {
+            Log.w(TAG, "crash guard count not cleared", t);
         }
     }
 
