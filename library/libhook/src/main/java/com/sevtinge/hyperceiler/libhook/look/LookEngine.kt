@@ -223,7 +223,8 @@ object LookEngine {
      * restart is not a failure, and neither is a pid the system has no record of. Any error reading the record also counts as no
      * failure: the system_server line of the guard still sees crashes.
      */
-    private fun exitCountsAsFailure(pkg: String, pid: Int): Boolean = try {
+    @JvmStatic
+    fun exitCountsAsFailure(pkg: String, pid: Int): Boolean = try {
         val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
         val slice = am.javaClass.getMethod(
             "getHistoricalProcessExitReasons", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType

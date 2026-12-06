@@ -101,7 +101,7 @@ public final class GestureEntry {
             if (CrashWatch.isTripped(PropUtils.getProp(GestureGuard.TRIP_PROPERTY, ""), pkg)) return reported(pkg, "tripped:crash-watch");
             if (filesDir == null) return null;
             LookGuard g = GestureGuard.processGuard(filesDir.toPath());
-            if (g.onStart() == LookGuard.Outcome.TRIPPED) return reported(pkg, "tripped:in-process");
+            if (g.onStart(android.os.Process.myPid(), earlier -> com.sevtinge.hyperceiler.libhook.look.LookEngine.exitCountsAsFailure(pkg, earlier)) == LookGuard.Outcome.TRIPPED) return reported(pkg, "tripped:in-process");
             guard = g;
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 Thread t = new Thread(GestureEntry::deliberateExit, "HyperTweaksGesturesGuard"); // the file is not touched on the main thread
