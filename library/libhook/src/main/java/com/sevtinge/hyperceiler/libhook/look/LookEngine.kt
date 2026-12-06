@@ -327,10 +327,12 @@ object LookEngine {
     private fun filesOf(files: Map<String, ByteArray>): android.content.res.loader.AssetsProvider? {
         if (files.isEmpty()) return null
         return object : android.content.res.loader.AssetsProvider {
-            override fun loadAsset(path: String, accessMode: Int): java.io.InputStream? =
+            // Not in the public stub, but the interface of some builds also has it; without `override` it implements it when it exists.
+            @Suppress("unused")
+            fun loadAsset(path: String, accessMode: Int): java.io.InputStream? =
                 files[path]?.let { java.io.ByteArrayInputStream(it) }
 
-            override fun loadAssetFd(path: String): android.content.res.AssetFileDescriptor? {
+            override fun loadAssetFd(path: String, accessMode: Int): android.content.res.AssetFileDescriptor? {
                 val b = files[path] ?: return null
                 val pfd = ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
                     .invoke(null, b, "look-file") as ParcelFileDescriptor
