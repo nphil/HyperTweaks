@@ -30,6 +30,9 @@ public class HookKeyIndexTest {
         assertTrue(InfraKeys.isInfra("debug_mode_com.x"));
         assertFalse(InfraKeys.isInfra("system_framework_core_patch_downgr"));
         assertFalse(InfraKeys.isInfra("home_drawer_blur"));
+        assertTrue(InfraKeys.isInfra("system_notification_light_rules"));
+        assertTrue(InfraKeys.isInfra("prefs_key_system_notification_light_fx_low"));
+        assertFalse(InfraKeys.isInfra("system_notification_light_night"));
         assertEquals("a", FeatureRegistry.stripPrefix("prefs_key_a"));
     }
 }

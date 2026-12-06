@@ -15,6 +15,11 @@ public final class InfraKeys {
             || k.startsWith("framework_")
             || k.startsWith("debug_")
             || k.startsWith("development_")
-            || k.endsWith("_safe_mode_enable");
+            || k.endsWith("_safe_mode_enable")
+            // Notification light: effects, rules and the live-preview request are stored data the editor writes and the
+            // hook reads. They are not switches on the screen, so the registry must not reset them as unlisted.
+            || k.equals("system_notification_light_rules")
+            || k.equals("system_notification_light_preview")
+            || k.startsWith("system_notification_light_fx_");
     }
 }
