@@ -61,15 +61,15 @@ final class LightPrefs {
     }
 
     static boolean master() {
-        return bool(NL_MASTER, false);
+        return getBoolean(NL_MASTER, false);
     }
 
     static boolean showWhileScreenOn() {
-        return "always".equals(str(NL_WHEN, "screen_off"));
+        return "always".equals(getString(NL_WHEN, "screen_off"));
     }
 
     static synchronized LightRules rules() {
-        String stored = str(NL_RULES, "");
+        String stored = getString(NL_RULES, "");
         if (!stored.equals(lastRulesText)) {
             lastRulesText = stored;
             lastRules = LightRules.parse(stored);
@@ -81,30 +81,30 @@ final class LightPrefs {
         return new LightSettings(
             master(),
             showWhileScreenOn(),
-            bool(NL_IGNORE_DND, false),
-            bool(NL_CHARGING, false),
-            bool(NL_FULL, false),
-            bool(NL_LOW, false),
-            LedEffect.parse(str(NL_FX_CHARGING, ""), LightSettings.defaultCharging()),
-            LedEffect.parse(str(NL_FX_FULL, ""), LightSettings.defaultFull()),
-            LedEffect.parse(str(NL_FX_LOW, ""), LightSettings.defaultLow()),
-            num(NL_LOW_LEVEL, LightSettings.DEFAULT_LOW_LEVEL),
+            getBoolean(NL_IGNORE_DND, false),
+            getBoolean(NL_CHARGING, false),
+            getBoolean(NL_FULL, false),
+            getBoolean(NL_LOW, false),
+            LedEffect.parse(getString(NL_FX_CHARGING, ""), LightSettings.defaultCharging()),
+            LedEffect.parse(getString(NL_FX_FULL, ""), LightSettings.defaultFull()),
+            LedEffect.parse(getString(NL_FX_LOW, ""), LightSettings.defaultLow()),
+            getInt(NL_LOW_LEVEL, LightSettings.DEFAULT_LOW_LEVEL),
             rules(),
-            num(NL_BRIGHTNESS, 100),
-            bool(NL_NIGHT, false),
-            num(NL_NIGHT_START, LightSettings.DEFAULT_NIGHT_START),
-            num(NL_NIGHT_END, LightSettings.DEFAULT_NIGHT_END),
-            num(NL_NIGHT_PERCENT, LightSettings.DEFAULT_NIGHT_PERCENT),
-            bool(NL_AMBIENT, false));
+            getInt(NL_BRIGHTNESS, 100),
+            getBoolean(NL_NIGHT, false),
+            getInt(NL_NIGHT_START, LightSettings.DEFAULT_NIGHT_START),
+            getInt(NL_NIGHT_END, LightSettings.DEFAULT_NIGHT_END),
+            getInt(NL_NIGHT_PERCENT, LightSettings.DEFAULT_NIGHT_PERCENT),
+            getBoolean(NL_AMBIENT, false));
     }
 
     /** The preview request as stored; null when there is none. */
     static String preview() {
-        String v = str(NL_PREVIEW, "");
+        String v = getString(NL_PREVIEW, "");
         return v.isEmpty() ? null : v;
     }
 
-    private static boolean bool(String key, boolean def) {
+    private static boolean getBoolean(String key, boolean def) {
         Object v = live.get(key);
         if (v instanceof Boolean) {
             return (Boolean) v;
@@ -112,7 +112,7 @@ final class LightPrefs {
         return v == ABSENT ? def : PrefsBridge.getBoolean(key, def);
     }
 
-    private static String str(String key, String def) {
+    private static String getString(String key, String def) {
         Object v = live.get(key);
         if (v instanceof String) {
             return (String) v;
@@ -120,7 +120,7 @@ final class LightPrefs {
         return v == ABSENT ? def : PrefsBridge.getString(key, def);
     }
 
-    private static int num(String key, int def) {
+    private static int getInt(String key, int def) {
         Object v = live.get(key);
         if (v instanceof Integer) {
             return (Integer) v;
