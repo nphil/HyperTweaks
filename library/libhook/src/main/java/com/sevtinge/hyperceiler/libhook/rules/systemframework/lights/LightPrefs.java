@@ -1,11 +1,21 @@
 package com.sevtinge.hyperceiler.libhook.rules.systemframework.lights;
 
-import android.content.SharedPreferences;
+import android.content.Context;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.os.Handler;
+import android.util.Log;
 
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
+import com.sevtinge.hyperceiler.common.utils.prefs.PrefType;
+import com.sevtinge.hyperceiler.common.utils.prefs.PrefsChangeObserver.PrefToUri;
 import com.sevtinge.hyperceiler.features.notiflight.LedEffect;
 import com.sevtinge.hyperceiler.features.notiflight.LightRules;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 /** The Notification light page's settings, read live inside system_server. */
 final class LightPrefs {
@@ -29,7 +39,21 @@ final class LightPrefs {
     /** "&lt;wall clock ms&gt;|&lt;effect&gt;": shows that effect for a moment; an empty effect stops it. */
     static final String NL_PREVIEW = "system_notification_light_preview";
 
-    private static SharedPreferences.OnSharedPreferenceChangeListener listener;
+    private static final String TAG = "HyperTweaks";
+    private static final String PREFIX = "prefs_key_";
+    /** The setting was never written in the app: use the default. */
+    private static final Object ABSENT = new Object();
+
+    private static final String[] BOOLEANS = {NL_MASTER, NL_IGNORE_DND, NL_CHARGING, NL_FULL, NL_LOW, NL_NIGHT, NL_AMBIENT};
+    private static final String[] INTS = {NL_LOW_LEVEL, NL_BRIGHTNESS, NL_NIGHT_START, NL_NIGHT_END, NL_NIGHT_PERCENT};
+    private static final String[] STRINGS = {NL_WHEN, NL_FX_CHARGING, NL_FX_FULL, NL_FX_LOW, NL_RULES, NL_PREVIEW};
+
+    /**
+     * What the app's preference provider last said. The hook's own preference snapshot is taken when the process
+     * starts and does not follow changes inside system_server, so every value is read from here first.
+     */
+    private static volatile Map<String, Object> live = Collections.emptyMap();
+    private static ContentObserver observer;
     private static String lastRulesText;
     private static LightRules lastRules = LightRules.empty();
 
@@ -37,15 +61,15 @@ final class LightPrefs {
     }
 
     static boolean master() {
-        return PrefsBridge.getBoolean(NL_MASTER, false);
+        return bool(NL_MASTER, false);
     }
 
     static boolean showWhileScreenOn() {
-        return "always".equals(PrefsBridge.getString(NL_WHEN, "screen_off"));
+        return "always".equals(str(NL_WHEN, "screen_off"));
     }
 
     static synchronized LightRules rules() {
-        String stored = PrefsBridge.getString(NL_RULES, "");
+        String stored = str(NL_RULES, "");
         if (!stored.equals(lastRulesText)) {
             lastRulesText = stored;
             lastRules = LightRules.parse(stored);
@@ -57,32 +81,113 @@ final class LightPrefs {
         return new LightSettings(
             master(),
             showWhileScreenOn(),
-            PrefsBridge.getBoolean(NL_IGNORE_DND, false),
-            PrefsBridge.getBoolean(NL_CHARGING, false),
-            PrefsBridge.getBoolean(NL_FULL, false),
-            PrefsBridge.getBoolean(NL_LOW, false),
-            LedEffect.parse(PrefsBridge.getString(NL_FX_CHARGING, ""), LightSettings.defaultCharging()),
-            LedEffect.parse(PrefsBridge.getString(NL_FX_FULL, ""), LightSettings.defaultFull()),
-            LedEffect.parse(PrefsBridge.getString(NL_FX_LOW, ""), LightSettings.defaultLow()),
-            PrefsBridge.getInt(NL_LOW_LEVEL, LightSettings.DEFAULT_LOW_LEVEL),
+            bool(NL_IGNORE_DND, false),
+            bool(NL_CHARGING, false),
+            bool(NL_FULL, false),
+            bool(NL_LOW, false),
+            LedEffect.parse(str(NL_FX_CHARGING, ""), LightSettings.defaultCharging()),
+            LedEffect.parse(str(NL_FX_FULL, ""), LightSettings.defaultFull()),
+            LedEffect.parse(str(NL_FX_LOW, ""), LightSettings.defaultLow()),
+            num(NL_LOW_LEVEL, LightSettings.DEFAULT_LOW_LEVEL),
             rules(),
-            PrefsBridge.getInt(NL_BRIGHTNESS, 100),
-            PrefsBridge.getBoolean(NL_NIGHT, false),
-            PrefsBridge.getInt(NL_NIGHT_START, LightSettings.DEFAULT_NIGHT_START),
-            PrefsBridge.getInt(NL_NIGHT_END, LightSettings.DEFAULT_NIGHT_END),
-            PrefsBridge.getInt(NL_NIGHT_PERCENT, LightSettings.DEFAULT_NIGHT_PERCENT),
-            PrefsBridge.getBoolean(NL_AMBIENT, false));
+            num(NL_BRIGHTNESS, 100),
+            bool(NL_NIGHT, false),
+            num(NL_NIGHT_START, LightSettings.DEFAULT_NIGHT_START),
+            num(NL_NIGHT_END, LightSettings.DEFAULT_NIGHT_END),
+            num(NL_NIGHT_PERCENT, LightSettings.DEFAULT_NIGHT_PERCENT),
+            bool(NL_AMBIENT, false));
     }
 
     /** The preview request as stored; null when there is none. */
     static String preview() {
-        String v = PrefsBridge.getString(NL_PREVIEW, "");
+        String v = str(NL_PREVIEW, "");
         return v.isEmpty() ? null : v;
     }
 
-    /** Calls {@code onChange} (on the preferences' thread) whenever any setting changes. */
-    static synchronized void listen(Runnable onChange) {
-        listener = (prefs, key) -> onChange.run();
-        PrefsBridge.getSharedPreferences().registerOnSharedPreferenceChangeListener(listener);
+    private static boolean bool(String key, boolean def) {
+        Object v = live.get(key);
+        if (v instanceof Boolean) {
+            return (Boolean) v;
+        }
+        return v == ABSENT ? def : PrefsBridge.getBoolean(key, def);
+    }
+
+    private static String str(String key, String def) {
+        Object v = live.get(key);
+        if (v instanceof String) {
+            return (String) v;
+        }
+        return v == ABSENT ? def : PrefsBridge.getString(key, def);
+    }
+
+    private static int num(String key, int def) {
+        Object v = live.get(key);
+        if (v instanceof Integer) {
+            return (Integer) v;
+        }
+        return v == ABSENT ? def : PrefsBridge.getInt(key, def);
+    }
+
+    /** Asks the app's preference provider for every setting of the page. Slow (may start the app): never on a hook thread. */
+    static void reload(Context context) {
+        Map<String, Object> next = new HashMap<>();
+        for (String key : BOOLEANS) {
+            Object v = query(context, PrefType.Boolean, key);
+            if (v != null) {
+                next.put(key, v == ABSENT ? ABSENT : (Object) Boolean.valueOf(((Number) v).intValue() != 0));
+            }
+        }
+        for (String key : INTS) {
+            Object v = query(context, PrefType.Integer, key);
+            if (v != null) {
+                next.put(key, v == ABSENT ? ABSENT : (Object) Integer.valueOf(((Number) v).intValue()));
+            }
+        }
+        for (String key : STRINGS) {
+            Object v = query(context, PrefType.String, key);
+            if (v != null) {
+                next.put(key, v == ABSENT ? ABSENT : (Object) String.valueOf(v));
+            }
+        }
+        // a key the provider could not answer keeps what it had (or the snapshot value)
+        Map<String, Object> merged = new HashMap<>(live);
+        merged.putAll(next);
+        live = merged;
+    }
+
+    /** The value, ABSENT when never written, null when the provider could not answer. */
+    private static Object query(Context context, PrefType type, String key) {
+        try (Cursor c = context.getContentResolver().query(PrefToUri.anyPrefToUri(type, PREFIX + key), null, null, null, null)) {
+            if (c == null) {
+                return null;
+            }
+            if (!c.moveToFirst()) {
+                return ABSENT;
+            }
+            return type == PrefType.String ? c.getString(0) : (Object) c.getInt(0);
+        } catch (Throwable t) {
+            Log.w(TAG, "notification light: cannot read " + key + " from the app: " + t);
+            return null;
+        }
+    }
+
+    /**
+     * Calls {@code onChange} (on the engine's thread) whenever any setting changes: the app announces every write, and the
+     * values are read again from its provider first. The first read happens at once, so a stale boot snapshot is corrected.
+     */
+    static synchronized void listen(Context context, Handler handler, Runnable onChange) {
+        Runnable changed = () -> {
+            reload(context);
+            onChange.run();
+        };
+        observer = new ContentObserver(handler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                handler.removeCallbacks(changed);
+                handler.postDelayed(changed, 60);
+            }
+        };
+        context.getContentResolver().registerContentObserver(PrefToUri.anyPrefToUri(), true, observer);
+        handler.post(changed);
     }
 }

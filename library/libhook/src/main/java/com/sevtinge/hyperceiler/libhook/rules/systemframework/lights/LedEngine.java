@@ -219,7 +219,7 @@ final class LedEngine {
                         replan();
                     }
                 });
-            LightPrefs.listen(() -> handler.post(this::onPrefs));
+            LightPrefs.listen(context, handler, this::onPrefs);
             Log.i(TAG, "notification light: engine started");
             replan();
         } catch (Throwable t) {
