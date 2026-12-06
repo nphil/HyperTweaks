@@ -54,6 +54,7 @@ final class LightPrefs {
      */
     private static volatile Map<String, Object> live = Collections.emptyMap();
     private static ContentObserver observer;
+    private static Runnable changed;
     private static String lastRulesText;
     private static LightRules lastRules = LightRules.empty();
 
@@ -180,18 +181,35 @@ final class LightPrefs {
      * values are read again from its provider first. The first read happens at once, so a stale boot snapshot is corrected.
      */
     static synchronized void listen(Context context, Handler handler, Runnable onChange) {
-        Runnable changed = () -> {
+        Runnable reread = () -> {
             reload(context);
             onChange.run();
         };
+        changed = reread;
         observer = new ContentObserver(handler) {
             @Override
             public void onChange(boolean selfChange) {
-                handler.removeCallbacks(changed);
-                handler.postDelayed(changed, 60);
+                handler.removeCallbacks(reread);
+                handler.postDelayed(reread, 60);
             }
         };
         context.getContentResolver().registerContentObserver(PrefToUri.anyPrefToUri(), true, observer);
-        handler.post(changed);
+        handler.post(reread);
+    }
+
+    /** Undoes {@link #listen} (a failed engine start, before it is tried again): no observer and no pending read stay behind. */
+    static synchronized void stopListening(Context context, Handler handler) {
+        if (changed != null) {
+            handler.removeCallbacks(changed);
+            changed = null;
+        }
+        if (observer != null) {
+            try {
+                context.getContentResolver().unregisterContentObserver(observer);
+            } catch (Throwable t) {
+                Log.w(TAG, "notification light: cannot unregister the settings observer: " + t);
+            }
+            observer = null;
+        }
     }
 }

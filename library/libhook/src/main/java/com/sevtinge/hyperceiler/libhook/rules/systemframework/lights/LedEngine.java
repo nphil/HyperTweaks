@@ -17,6 +17,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 
 import android.util.Log;
+import com.sevtinge.hyperceiler.features.notiflight.EngineStart;
 import com.sevtinge.hyperceiler.features.notiflight.BatteryState;
 import com.sevtinge.hyperceiler.features.notiflight.Brightness;
 import com.sevtinge.hyperceiler.features.notiflight.LedAnimator;
@@ -26,7 +27,7 @@ import com.sevtinge.hyperceiler.features.notiflight.LightRequest;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
 import com.sevtinge.hyperceiler.features.notiflight.Plan;
 import com.sevtinge.hyperceiler.features.notiflight.PreviewRequest;
-import com.sevtinge.hyperceiler.features.notiflight.ServiceGate;
+import com.sevtinge.hyperceiler.libhook.base.HookStatus;
 import com.sevtinge.hyperceiler.features.notiflight.SysfsLedDriver;
 
 import java.io.IOException;
@@ -55,6 +56,9 @@ final class LedEngine {
 
     private PowerManager.WakeLock wake;
     private boolean started;
+    private BroadcastReceiver receiver;
+    private ContentObserver zenObserver;
+    private EngineStart startMachine;
     private LightRequest notification;
     private BatteryState battery;
     private LightSettings settings;
@@ -142,7 +146,34 @@ final class LedEngine {
                 }
             }
         };
-        handler.post(this::start);
+        startMachine = new EngineStart(new EngineStart.Env() {
+            @Override
+            public boolean bootCompleted() {
+                return LedEngine.bootCompleted();
+            }
+
+            @Override
+            public void start() throws Throwable {
+                startOnce();
+            }
+
+            @Override
+            public void undo() {
+                undoStart();
+            }
+
+            @Override
+            public void schedule(long delayMs) {
+                handler.postDelayed(startMachine::run, delayMs);
+            }
+
+            @Override
+            public void status(String text) {
+                Log.i(TAG, "notification light: engine " + text);
+                HookStatus.look("engine", text);
+            }
+        });
+        handler.post(startMachine::run);
     }
 
     /** The engine, started on first use; null while the system has no context yet. */
@@ -193,65 +224,73 @@ final class LedEngine {
         });
     }
 
-    private void start() {
-        try {
-            if (powerGate == null) {
-                powerGate = new ServiceGate<>(LedEngine::powerRegistered, this::lookupPower, 600);
-            }
-            PowerManager pm = powerGate.poll();
-            if (pm == null) {
-                // The power service is not registered yet while system_server is still starting. The Context must not be asked before
-                // it is: it would remember "not found" for good (ServiceGate).
-                if (!powerGate.exhausted()) {
-                    handler.postDelayed(this::start, 500);
-                } else {
-                    Log.w(TAG, "notification light: no power service, engine not started");
-                }
-                return;
-            }
-            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperTweaks:notification-light");
-            wake.setReferenceCounted(false);
-            sensors = context.getSystemService(SensorManager.class);
-            screenOn = pm.isInteractive();
-            lastPreview = LightPrefs.preview();
-            write(driver::reset);
-            ledTouched = true;
-
-            BroadcastReceiver receiver = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent intent) {
-                    onBroadcast(intent);
-                }
-            };
-            IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
-            screen.addAction(Intent.ACTION_SCREEN_OFF);
-            screen.addAction(Intent.ACTION_SHUTDOWN);
-            context.registerReceiver(receiver, screen, null, handler);
-            Intent sticky = context.registerReceiver(receiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED), null, handler);
-            if (sticky != null) {
-                onBroadcast(sticky);
-            }
-
-            dnd = readDnd();
-            context.getContentResolver().registerContentObserver(Settings.Global.getUriFor("zen_mode"), false,
-                new ContentObserver(handler) {
-                    @Override
-                    public void onChange(boolean selfChange) {
-                        dnd = readDnd();
-                        replan();
-                    }
-                });
-            LightPrefs.listen(context, handler, this::onPrefs);
-            started = true;
-            Log.i(TAG, "notification light: engine started");
-            replan();
-        } catch (Throwable t) {
-            Log.w(TAG, "notification light: engine start failed: " + t);
+    /** The engine's start, retried by {@link EngineStart} until it works; throws when any step fails. */
+    private void startOnce() throws Throwable {
+        PowerManager pm = lookupPower();
+        if (pm == null) {
+            throw new IllegalStateException("no PowerManager");
         }
+        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperTweaks:notification-light");
+        wake.setReferenceCounted(false);
+        sensors = context.getSystemService(SensorManager.class);
+        screenOn = pm.isInteractive();
+        lastPreview = LightPrefs.preview();
+        write(driver::reset);
+        ledTouched = true;
+
+        receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent intent) {
+                onBroadcast(intent);
+            }
+        };
+        IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        screen.addAction(Intent.ACTION_SCREEN_OFF);
+        screen.addAction(Intent.ACTION_SHUTDOWN);
+        screen.addAction(Intent.ACTION_USER_UNLOCKED);
+        context.registerReceiver(receiver, screen, null, handler);
+        Intent sticky = context.registerReceiver(receiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED), null, handler);
+        if (sticky != null) {
+            onBroadcast(sticky);
+        }
+
+        dnd = readDnd();
+        zenObserver = new ContentObserver(handler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                dnd = readDnd();
+                replan();
+            }
+        };
+        context.getContentResolver().registerContentObserver(Settings.Global.getUriFor("zen_mode"), false, zenObserver);
+        LightPrefs.listen(context, handler, this::onPrefs);
+        started = true;
+        Log.i(TAG, "notification light: engine started");
+        handler.post(this::replan);
     }
 
-    private ServiceGate<PowerManager> powerGate;
-    private int powerLookups;
+    /** Takes back what a failed start registered, so the next try cannot register anything twice. */
+    private void undoStart() {
+        started = false;
+        if (receiver != null) {
+            try {
+                context.unregisterReceiver(receiver);
+            } catch (Throwable ignored) {
+                // it was not registered after all
+            }
+            receiver = null;
+        }
+        if (zenObserver != null) {
+            try {
+                context.getContentResolver().unregisterContentObserver(zenObserver);
+            } catch (Throwable ignored) {
+                // same
+            }
+            zenObserver = null;
+        }
+        LightPrefs.stopListening(context, handler);
+        wake = null;
+    }
 
     /**
      * The shared system context may have been asked for the power service before it existed (by system_server itself) and then answers
@@ -266,18 +305,26 @@ final class LedEngine {
                 Log.w(TAG, "notification light: fresh context failed: " + t);
             }
         }
-        if (pm == null && (++powerLookups % 20) == 1) {
-            Log.w(TAG, "notification light: power service registered but PowerManager lookup returned null (try " + powerLookups + ")");
-        }
         return pm;
     }
 
-    /** True when the service manager has a binder for the power service (hidden API, read by reflection; assumed true if it cannot be read). */
-    private static boolean powerRegistered() {
+    private static volatile java.lang.reflect.Method propertyGet;
+    private static boolean propertyWarned;
+
+    /** sys.boot_completed is 1 (hidden API, read by reflection; counted as booted if it cannot be read, so the engine still starts). */
+    private static boolean bootCompleted() {
         try {
-            Class<?> sm = Class.forName("android.os.ServiceManager");
-            return sm.getMethod("checkService", String.class).invoke(null, Context.POWER_SERVICE) != null;
+            java.lang.reflect.Method m = propertyGet;
+            if (m == null) {
+                m = Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class);
+                propertyGet = m;
+            }
+            return "1".equals(m.invoke(null, "sys.boot_completed", "0"));
         } catch (Throwable t) {
+            if (!propertyWarned) {
+                propertyWarned = true;
+                Log.w(TAG, "notification light: cannot read sys.boot_completed: " + t);
+            }
             return true;
         }
     }
@@ -288,7 +335,12 @@ final class LedEngine {
 
     private void onBroadcast(Intent intent) {
         String action = intent.getAction();
-        if (Intent.ACTION_SCREEN_ON.equals(action)) {
+        if (Intent.ACTION_USER_UNLOCKED.equals(action)) {
+            // The app's settings provider only answers once the user has unlocked: read them again now.
+            LightPrefs.reload(context);
+            onPrefs();
+            return;
+        } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
             screenOn = true;
         } else if (Intent.ACTION_SCREEN_OFF.equals(action)) {
             screenOn = false;
