@@ -64,6 +64,10 @@ final class LightPrefs {
         return getBoolean(NL_MASTER, false);
     }
 
+    static boolean ignoreDnd() {
+        return getBoolean(NL_IGNORE_DND, false);
+    }
+
     static boolean showWhileScreenOn() {
         return "always".equals(getString(NL_WHEN, "screen_off"));
     }

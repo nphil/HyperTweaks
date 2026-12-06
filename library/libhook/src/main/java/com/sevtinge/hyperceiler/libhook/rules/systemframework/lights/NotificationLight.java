@@ -35,6 +35,7 @@ public class NotificationLight extends BaseHook {
     private static final int LIGHT_NOTIFICATION = 4;
     private static final int LIGHT_ATTENTION = 5;
 
+    private static final ThreadLocal<Boolean> IN_CAN_SHOW = new ThreadLocal<>();
     private static final ThreadLocal<Boolean> SCREEN_FLIPPED = new ThreadLocal<>();
 
     /** The effect chosen for the notification whose light Android is about to set (same thread, right after getLight). */
@@ -92,6 +93,38 @@ public class NotificationLight extends BaseHook {
         findAndHookMethod(LIGHT_IMPL, "setLightLocked", int.class, int.class, int.class, int.class, int.class, requests);
         findAndHookMethod(LIGHT_IMPL_HYPER, "setLightLocked", int.class, int.class, int.class, int.class, int.class, requests);
 
+        // The engine (and with it the preview listener) must exist before the first light request: start it now.
+        startEngineWhenReady();
+        // "Ignore Do Not Disturb": Android drops the light of an intercepted notification, so it is told it is not intercepted.
+        try {
+            hookAllMethods(ATTENTION, "canShowLightsLocked", new IMethodHook() {
+                @Override
+                public void before(HookParam param) {
+                    IN_CAN_SHOW.set(Boolean.TRUE);
+                }
+
+                @Override
+                public void after(HookParam param) {
+                    IN_CAN_SHOW.remove();
+                }
+            });
+            hookAllMethods(RECORD, "isIntercepted", new IMethodHook() {
+                @Override
+                public void after(HookParam param) {
+                    try {
+                        if (IN_CAN_SHOW.get() != null && Boolean.TRUE.equals(param.getResult())
+                            && LightPrefs.master() && LightPrefs.ignoreDnd()) {
+                            param.setResult(false);
+                        }
+                    } catch (Throwable t) {
+                        Log.w(TAG, "notification light: dnd hook failed: " + t);
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            Log.w(TAG, "notification light: cannot hook the Do Not Disturb check: " + t);
+        }
+
         // Each notification's effect: the rule for its contact, group or app, else the app's own request.
         findAndHookMethod(RECORD, "getLight", new IMethodHook() {
             @Override
@@ -129,6 +162,27 @@ public class NotificationLight extends BaseHook {
                 }
             }
         });
+    }
+
+    /** system_server has no system context while its services are still being created: try again until it has. */
+    private static void startEngineWhenReady() {
+        Thread t = new Thread(() -> {
+            for (int i = 0; i < 240; i++) {
+                try {
+                    if (LedEngine.get() != null) {
+                        return;
+                    }
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    return;
+                } catch (Throwable e) {
+                    Log.w(TAG, "notification light: engine start failed: " + e);
+                    return;
+                }
+            }
+        }, "HyperTweaks-led-start");
+        t.setDaemon(true);
+        t.start();
     }
 
     private static void recolor(HookParam param) throws Throwable {

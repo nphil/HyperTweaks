@@ -25,6 +25,7 @@ import com.sevtinge.hyperceiler.features.notiflight.LightPlanner;
 import com.sevtinge.hyperceiler.features.notiflight.LightRequest;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
 import com.sevtinge.hyperceiler.features.notiflight.Plan;
+import com.sevtinge.hyperceiler.features.notiflight.PreviewRequest;
 import com.sevtinge.hyperceiler.features.notiflight.SysfsLedDriver;
 
 import java.io.IOException;
@@ -41,10 +42,6 @@ final class LedEngine {
     private static final String TAG = "HyperTweaks";
     private static final int NOTIFICATION_LIGHT = 4;
     private static final int FLASH_NONE = 0;
-    /** A preview request older than this is a leftover and is ignored. */
-    private static final long PREVIEW_FRESH_MS = 5000;
-    private static final long PREVIEW_MAX_MS = 15000;
-    private static final long PREVIEW_FOREVER_MS = 10000;
     private static final long RESCALE_MS = 30_000;
     private static final float AMBIENT_SMOOTHING = 0.3f;
 
@@ -270,25 +267,15 @@ final class LedEngine {
         if (request == null || !LightPrefs.master()) {
             return;
         }
-        int bar = request.indexOf('|');
-        if (bar <= 0) {
+        PreviewRequest r = PreviewRequest.parse(request, System.currentTimeMillis());
+        if (r == null) {
             return;
         }
-        try {
-            long age = System.currentTimeMillis() - Long.parseLong(request.substring(0, bar));
-            LedEffect fx = LedEffect.parse(request.substring(bar + 1), null);
-            if (fx == null || age < 0 || age > PREVIEW_FRESH_MS) {
-                return;
-            }
-            long total = fx.totalMs();
-            long length = total >= 0 ? Math.min(PREVIEW_MAX_MS, total + 600) : PREVIEW_FOREVER_MS;
-            previewPlan = LightPlanner.preview(fx, IconColors.accent(context), IconColors.palette(context));
-            previewUntil = SystemClock.uptimeMillis() + length;
-            current = null; // a repeated preview starts from the beginning again
-            handler.postDelayed(endPreview, length);
-        } catch (NumberFormatException ignored) {
-            // not a preview request
-        }
+        previewPlan = LightPlanner.preview(r.effect, IconColors.accent(context), IconColors.palette(context));
+        previewUntil = SystemClock.uptimeMillis() + r.lengthMs;
+        current = null; // a repeated preview starts from the beginning again
+        handler.postDelayed(endPreview, r.lengthMs);
+        Log.i(TAG, "notification light: preview " + previewPlan + " for " + r.lengthMs + " ms");
     }
 
     private void replan() {
