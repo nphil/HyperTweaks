@@ -115,6 +115,12 @@ public class ArscWriterTest {
                     assertEquals(0x01, v[0]);
                     boolean night = ArscWriter.isNight(ArscWriter.hex(c.config)) && e.ref_night_id != null;
                     assertEquals(Long.parseLong((night ? e.ref_night_id : e.ref_id).substring(2), 16), v[1] & 0xFFFFFFFFL);
+                } else if (e.isFloat()) {
+                    assertEquals(0x04, v[0]);
+                    assertEquals(Float.floatToIntBits(Float.parseFloat(e.ours)), v[1]);
+                } else if ("integer".equals(e.type)) {
+                    assertEquals(0x10, v[0]);
+                    assertEquals(Integer.parseInt(e.ours), v[1]);
                 } else {
                     assertEquals(0x05, v[0]);
                     assertEquals(ArscWriter.dimension(e.ours), v[1]);
@@ -153,7 +159,7 @@ public class ArscWriterTest {
         assertEquals(moved.configs.size(), withShade - withoutShade);
         assertNull(ArscWriter.build(t, all, Set.of("cc")));
         // No surface list: everything, as before surfaces existed.
-        assertEquals(withShade, parse(ArscWriter.build(t, all)).values.size());
+        assertEquals(parse(ArscWriter.build(t, all, Set.of("settings", "shade", "panes"))).values.size(), parse(ArscWriter.build(t, all)).values.size());
     }
 
     @Test
