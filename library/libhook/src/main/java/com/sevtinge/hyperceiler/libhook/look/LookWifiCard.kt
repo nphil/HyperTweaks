@@ -105,27 +105,25 @@ internal object LookWifiCard {
             )))
             filterColor = color
         }
-        var node: View? = tv
-        var depth = 0
-        while (node != null && depth < 8) {
-            val g = node as? ViewGroup
-            if (g != null) {
-                var found = false
-                for (id in ids) {
-                    val iv = g.findViewById<View>(id) as? ImageView ?: continue
-                    found = true
-                    val want = if (connected) filter else null
+        // Each picture is looked up from the title upwards until its own level of the row is reached (the badge sits next to the title,
+        // the lock in the widget frame at the other end of the card).
+        val want = if (connected) filter else null
+        var hits = 0
+        for (id in ids) {
+            var node: View? = tv
+            var depth = 0
+            while (node != null && depth < 7) {    // up to the row root (title, l_title, l_apinfo, ., l_highlight, cardview, row): never another row
+                val iv = (node as? ViewGroup)?.findViewById<View>(id) as? ImageView
+                if (iv != null) {
                     if (iv.colorFilter !== want) iv.colorFilter = want
+                    hits++
+                    break
                 }
-                if (found) {
-                    if (connected) HookStatus.look("wifibadge", "calls=${++calls} connected color=${Integer.toHexString(color)} depth=$depth")
-                    return
-                }
+                node = node.parent as? View
+                depth++
             }
-            node = node.parent as? View
-            depth++
         }
-        HookStatus.look("wifibadge", "calls=${++calls} connected=$connected not found")
+        if (connected) HookStatus.look("wifibadge", "calls=${++calls} connected color=${Integer.toHexString(color)} pictures=$hits")
     }
 
     private inline fun guarded(block: () -> Unit) {
