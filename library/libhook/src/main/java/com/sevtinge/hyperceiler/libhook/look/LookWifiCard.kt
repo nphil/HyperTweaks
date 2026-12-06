@@ -23,8 +23,7 @@ import java.lang.reflect.Field
  * text colours reach their final values before the row is drawn. Runs on a state change of one row, never per frame; main thread.
  *
  * The row's two small pictures (the "2.4G/5G" band badge `wifi_band` and the lock `encryption`) are drawn by Xiaomi at 40 % alpha in a
- * colour made for its blue card, so on the lavender card they are nearly invisible. When the helper sets the row's widget for a state
- * (`updateWidgetDrawable`, once per state change) both get one colour filter in the connected title colour with the alpha lifted to full,
+ * colour made for its blue card, so on the lavender card they are nearly invisible. After the row's bind (`MiuiWifiEntryPreference.onBindViewHolder`, which sets the band drawable and the lock last) both get one colour filter in the connected title colour with the alpha lifted to full,
  * and the filter is removed again when the row is not connected (rows are recycled).
  */
 internal object LookWifiCard {
@@ -35,12 +34,15 @@ internal object LookWifiCard {
     )
     private val STARTS = arrayOf("startDisConnectedToConnectedAnim", "startConnectedToDisConnectedAnim")
 
+    private const val PREFERENCE = "com.android.settings.wifi.MiuiWifiEntryPreference"
     private const val STATE_CONNECTED = 1
     private val PICTURES = arrayOf("wifi_band", "encryption")
 
     @Volatile
     private var off = false
     private var title: Field? = null
+    private var helperField: Field? = null
+    private var itemView: Field? = null
     private var stateField: Field? = null
     private var pictureIds: IntArray? = null
     private var filterColor = 0
@@ -73,9 +75,15 @@ internal object LookWifiCard {
         }
         title = cls.getDeclaredField("mTitleView").apply { isAccessible = true }
         stateField = cls.getDeclaredField("mState").apply { isAccessible = true }
-        cls.getDeclaredMethod("updateWidgetDrawable", IntArray::class.java).createHook {
+        // The pictures are set at the very end of the row's bind (the band drawable and the lock are replaced there), so the tint is applied
+        // after it, once per bind of one row.
+        val pref = Class.forName(PREFERENCE, false, cl)
+        helperField = pref.getDeclaredField("mHelper").apply { isAccessible = true }
+        val holder = Class.forName("androidx.preference.PreferenceViewHolder", false, cl)
+        itemView = holder.getField("itemView")
+        pref.getDeclaredMethod("onBindViewHolder", holder).createHook {
             after { param ->
-                guarded { pictures(param.thisObject) }
+                guarded { pictures(helperField?.get(param.thisObject), itemView?.get(param.args[0]) as? View) }
             }
         }
         HookStatus.look("wificard", "waiting")
@@ -84,12 +92,9 @@ internal object LookWifiCard {
 
     private var calls = 0
 
-    private fun pictures(helper: Any?) {
+    private fun pictures(helper: Any?, row: View?) {
         val tv = title?.get(helper) as? TextView
-        if (tv == null) {
-            HookStatus.look("wifibadge", "calls=${++calls} title=null")
-            return
-        }
+        if (tv == null || row == null) return
         val ids = pictureIds ?: IntArray(PICTURES.size) { tv.resources.getIdentifier(PICTURES[it], "id", tv.context.packageName) }.also { pictureIds = it }
         // The helper's own state: 0 disconnected, 1 connected, 2 connecting (the argument of this call is not always the row's state).
         val connected = stateField?.getInt(helper) == STATE_CONNECTED
@@ -105,23 +110,12 @@ internal object LookWifiCard {
             )))
             filterColor = color
         }
-        // Each picture is looked up from the title upwards until its own level of the row is reached (the badge sits next to the title,
-        // the lock in the widget frame at the other end of the card).
         val want = if (connected) filter else null
         var hits = 0
         for (id in ids) {
-            var node: View? = tv
-            var depth = 0
-            while (node != null && depth < 7) {    // up to the row root (title, l_title, l_apinfo, ., l_highlight, cardview, row): never another row
-                val iv = (node as? ViewGroup)?.findViewById<View>(id) as? ImageView
-                if (iv != null) {
-                    if (iv.colorFilter !== want) iv.colorFilter = want
-                    hits++
-                    break
-                }
-                node = node.parent as? View
-                depth++
-            }
+            val iv = row.findViewById<View>(id) as? ImageView ?: continue
+            if (iv.colorFilter !== want) iv.colorFilter = want
+            hits++
         }
         if (connected) HookStatus.look("wifibadge", "calls=${++calls} connected color=${Integer.toHexString(color)} pictures=$hits")
     }
