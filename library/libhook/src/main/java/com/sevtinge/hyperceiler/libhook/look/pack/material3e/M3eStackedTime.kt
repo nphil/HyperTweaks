@@ -74,6 +74,18 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
         setMeasuredDimension(resolveSize(w, widthSpec), resolveSize(h, heightSpec))
     }
 
+    /**
+     * Xiaomi shrinks this view by [scaleY] (about 0.44) about its top and lowers it when notification cards are shown: the space kept
+     * above the digits for the date line then becomes a blank band the cards need. The space is therefore drawn in proportion to how far
+     * the view is from its full size (all of it at 1.0, none from [SHRUNK] down), so the digits sit under the date in both states and move
+     * with the animation. Drawing only: the view's box (and what it can clip) is the same.
+     */
+    override fun setScaleY(scaleY: Float) {
+        val was = getScaleY()
+        super.setScaleY(scaleY)
+        if (stacked && was != scaleY) invalidate()
+    }
+
     override fun onDraw(canvas: Canvas) {
         if (!stacked) {
             super.onDraw(canvas)
@@ -81,7 +93,8 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
         }
         val p = paint
         p.color = currentTextColor
-        val first = reserve + pad + digitAbove
+        val full = ((scaleY - SHRUNK) / (1f - SHRUNK)).coerceIn(0f, 1f)
+        val first = reserve * full + pad + digitAbove
         canvas.drawText(hour, (width - hourInk) / 2f - hourLeft, first, p)
         canvas.drawText(minute, (width - minuteInk) / 2f - minuteLeft, first + pitch, p)
     }
@@ -91,5 +104,6 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
     private companion object {
         const val DIGITS = "0123456789"
         const val PAD_EM = 0.06f
+        const val SHRUNK = 0.5f
     }
 }
