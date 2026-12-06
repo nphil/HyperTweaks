@@ -116,6 +116,12 @@ internal object LookWifiCard {
             val iv = row.findViewById<View>(id) as? ImageView ?: continue
             if (iv.colorFilter !== want) iv.colorFilter = want
             hits++
+            if (connected && id == ids[0]) {
+                val ivv = iv
+                ivv.postDelayed({
+                    HookStatus.look("wifibadge_late", "cf=${ivv.colorFilter != null} same=${ivv.colorFilter === want} d=${ivv.drawable?.javaClass?.simpleName} vis=${ivv.visibility} w=${ivv.width} alpha=${ivv.alpha} bg=${ivv.background} tint=${ivv.imageTintList}")
+                }, 2500)
+            }
         }
         if (connected) HookStatus.look("wifibadge", "calls=${++calls} connected color=${Integer.toHexString(color)} pictures=$hits")
     }
