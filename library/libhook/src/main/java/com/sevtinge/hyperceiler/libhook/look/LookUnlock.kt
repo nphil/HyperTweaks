@@ -3,6 +3,8 @@ package com.sevtinge.hyperceiler.libhook.look
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.Rect
+import android.view.View
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.ViewGroup
@@ -21,9 +23,11 @@ import java.util.WeakHashMap
  * HYPERTWEAKS: LOOK item 12 (lock screen), the parts of it that are text and keys: the PIN pad's digit keys and the bottom indication
  * line. VISUAL ONLY, and safe by construction:
  *  - UNLOCK_PIN_KEY runs after the constructor of `MiuiNumPadKey` (one digit key). It sets the key's background drawable and its digit
- *    text's typeface and colours. It never reads or sets the key's digit, its click listener, its touch handling, its layout, the
- *    password text view or any security callback; nothing in it can change which digits are entered or whether the device unlocks.
- *    Xiaomi's press animation still runs; its setters act only on Xiaomi's own drawable and do nothing on ours.
+ *    text's typeface and colours, and, from a layout listener, moves the digit and its letters by a draw-time translation so the digit sits
+ *    in the middle of the key. It never reads or sets the key's digit value, its click listener, its touch handling, its own layout
+ *    (the listener runs after it), the password text view or any security callback; nothing in it can change which digits are entered
+ *    or whether the device unlocks (the digit's text is read only to measure its ink). Xiaomi's press animation still runs; its setters
+ *    act only on Xiaomi's own drawable and do nothing on ours.
  *  - LOCK_INDICATION runs after the constructors of `KeyguardIndicationTextView` and sets the typeface only (text, lines, size stay
  *    Xiaomi's and the charging details').
  * Both hooks run once per view at creation, before its first draw. Any error switches the hooks to pass-through and puts the views'
@@ -40,8 +44,13 @@ internal object LookUnlock {
     private lateinit var lock: LockClockPainter
     private lateinit var digitField: Field
     private var reported = false
+    private var klondikeField: Field? = null
+    private var padRows = 0
+    private val ink = Rect()
 
-    private class KeyWas(val background: Drawable?, val face: Typeface?, val colors: ColorStateList?)
+    private class KeyWas(val background: Drawable?, val face: Typeface?, val colors: ColorStateList?) {
+        var centring: View.OnLayoutChangeListener? = null
+    }
 
     private val keys: MutableMap<ViewGroup, KeyWas> = Collections.synchronizedMap(WeakHashMap())
     private val lines: MutableMap<TextView, Typeface?> = Collections.synchronizedMap(WeakHashMap())
@@ -66,6 +75,11 @@ internal object LookUnlock {
             return true
         }
         digitField.isAccessible = true
+        klondikeField = try {
+            keyClass.getDeclaredField("mKlondikeText").takeIf { TextView::class.java.isAssignableFrom(it.type) }?.also { it.isAccessible = true }
+        } catch (e: NoSuchFieldException) {
+            null
+        }
         val ctor = keyClass.getDeclaredConstructor(Context::class.java, AttributeSet::class.java, Integer.TYPE, Integer.TYPE)
         HookRegistrar.require("UNLOCK_PIN_KEY")
         listOf(ctor).createHooks {
@@ -105,7 +119,19 @@ internal object LookUnlock {
         if (!LookEngine.tableApplied("systemui")) return
         val digit = digitField.get(k) as? TextView ?: return
         val res = k.resources
-        if (keys[k] == null) keys[k] = KeyWas(k.background, digit.typeface, digit.textColors)
+        if (keys[k] == null) {
+            val was = KeyWas(k.background, digit.typeface, digit.textColors)
+            keys[k] = was
+            val l = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                try {
+                    centre(k)
+                } catch (t: Throwable) {
+                    fail(t)
+                }
+            }
+            was.centring = l
+            k.addOnLayoutChangeListener(l)
+        }
         k.background = unlock.keyBackground(res)
         val held = unlock.digitColor(res, true)
         val idle = unlock.digitColor(res, false)
@@ -117,6 +143,36 @@ internal object LookUnlock {
             HookStatus.look("unlock_key", "#%08x".format(unlock.keyFill(res)))
             HookStatus.look("unlock_digit", "#%08x".format(idle))
             HookStatus.look("unlock_digit_held", "#%08x".format(held))
+        }
+    }
+
+    /**
+     * Puts the digit's ink in the middle of the key, both ways. Xiaomi lays out the digit and its letters as one block, so the digit sits
+     * high (more so on keys without letters) and its line box has font padding, which moves the glyphs off the line's middle again. Runs
+     * after the key's own layout (a layout listener, not a change to its layout) and only moves the digit and its letters by the same
+     * amount as a draw-time translation: nothing about hit testing, the digit or the key's size changes.
+     */
+    private fun centre(k: ViewGroup) {
+        if (off || !LookEngine.live()) return
+        val digit = digitField.get(k) as? TextView ?: return
+        val text = digit.text
+        val layout = digit.layout
+        if (k.width <= 0 || k.height <= 0 || digit.width <= 0 || text.isNullOrEmpty() || layout == null) return
+        val r = ink
+        digit.paint.getTextBounds(text.toString(), 0, text.length, r)
+        val inkX = digit.left + digit.compoundPaddingLeft + layout.getLineLeft(0) + (r.left + r.right) / 2f
+        val inkY = digit.top + digit.baseline + (r.top + r.bottom) / 2f
+        val dx = Math.round(k.width / 2f - inkX)
+        val dy = Math.round(k.height / 2f - inkY)
+        digit.translationX = dx.toFloat()
+        digit.translationY = dy.toFloat()
+        klondikeField?.let { (it.get(k) as? TextView)?.translationY = dy.toFloat() }
+        if (padRows < 10) {
+            padRows++
+            // read-back: where the ink is now against the key's middle (0 = centred, to the pixel), and the key's box
+            val offX = inkX + dx - k.width / 2f
+            val offY = inkY + dy - k.height / 2f
+            HookStatus.look("unlock_pad_%d".format(padRows), "key %dx%d moved %d,%d off %.1f,%.1f".format(k.width, k.height, dx, dy, offX, offY))
         }
     }
 
@@ -163,11 +219,15 @@ internal object LookUnlock {
         for ((k, was) in ks) {
             k.post {
                 k.background = was.background
+                was.centring?.let { k.removeOnLayoutChangeListener(it) }
                 val digit = digitField.get(k) as? TextView
                 if (digit != null) {
                     digit.typeface = was.face
                     was.colors?.let { digit.setTextColor(it) }
+                    digit.translationX = 0f
+                    digit.translationY = 0f
                 }
+                (klondikeField?.get(k) as? TextView)?.translationY = 0f
             }
         }
         val ls = synchronized(lines) { lines.entries.map { it.key to it.value } }

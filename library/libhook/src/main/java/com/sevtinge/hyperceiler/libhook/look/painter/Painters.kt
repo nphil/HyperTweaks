@@ -194,7 +194,7 @@ interface UnlockPainter {
     /** The key's resting fill (for the on-device check). */
     fun keyFill(res: Resources): Int
 
-    /** A new background for one key (round, going to a rounded square while held); it follows the palette when the key is recreated. */
+    /** A new background for one key (round, the same circle in the pressed colour while held); it follows the palette when the key is recreated. */
     fun keyBackground(res: Resources): android.graphics.drawable.Drawable
 }
 
