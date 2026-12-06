@@ -35,4 +35,25 @@ public final class LockClockText {
         }
         return new String[]{t.subSequence(i, j).toString(), t.subSequence(k, m).toString()};
     }
+
+    /**
+     * The owner's lock screen message from the lines of the signature Xiaomi's lock screen editor keeps (up to three): the non-blank lines,
+     * trimmed, in order, joined with a dot. Empty when there is nothing to show.
+     */
+    public static String message(CharSequence... lines) {
+        StringBuilder sb = new StringBuilder();
+        if (lines != null) {
+            for (CharSequence line : lines) {
+                String t = line == null ? "" : line.toString().trim();
+                if (t.isEmpty()) {
+                    continue;
+                }
+                if (sb.length() > 0) {
+                    sb.append(" \u00b7 ");
+                }
+                sb.append(t);
+            }
+        }
+        return sb.toString();
+    }
 }

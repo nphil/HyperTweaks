@@ -209,6 +209,10 @@
    "light": "system_accent2_600",
    "dark": "system_accent1_100"
   },
+  "lock.message.color": {
+   "light": "system_on_surface_variant_light",
+   "dark": "system_on_surface_variant_dark"
+  },
   "lock.clock.weight": "500",
   "lock.clock.width": "100",
   "lock.clock.round": "100",

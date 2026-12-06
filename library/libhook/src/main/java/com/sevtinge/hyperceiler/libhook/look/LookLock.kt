@@ -4,11 +4,14 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.ViewGroup
+import android.view.View
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
+import com.sevtinge.hyperceiler.features.look.LockClockText
 import com.sevtinge.hyperceiler.libhook.look.painter.LockClockPainter
+import com.sevtinge.hyperceiler.libhook.look.painter.LockTimeView
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
@@ -35,6 +38,7 @@ import java.util.WeakHashMap
 internal object LookLock {
     private const val TAG = "HyperTweaks.Look"
     private const val CLOCK = "com.miui.clock.padexclusive.a.PadExclusiveAClock"
+    private const val SIGNATURE = "com.miui.clock.padexclusive.a.PadExclusiveADateSignature"
     private const val INFO = "com.miui.clock.module.ClockStyleInfo"
 
     @Volatile
@@ -75,6 +79,16 @@ internal object LookLock {
     private var faceBase: Typeface? = null
     private var timeFace: Typeface? = null
     private var dateFace: Typeface? = null
+
+    /** The second clock view (the signature clock): its fields, the owner's text, and the views taken off the screen with their old visibility. */
+    private lateinit var signatureInfo: Field
+    private lateinit var signatureDate: Field
+    private lateinit var signatureArea: Field
+    private lateinit var signatureLines: Array<Field>
+
+    @Volatile
+    private var message = ""
+    private val hidden: MutableMap<View, Int> = Collections.synchronizedMap(WeakHashMap())
 
     fun install(host: ClassLoader, colors: Boolean): Boolean {
         // The clock is restyled as a whole (glass off, palette colours): without the colour layer it stays Xiaomi's.
@@ -139,9 +153,67 @@ internal object LookLock {
                 }
             }
         }
+        installSignature(host, info)
         if (!LookEngine.undoOnRollback { clear() }) return true
         HookStatus.look("lock", "waiting")
         return true
+    }
+
+    /**
+     * LOCK_SIGNATURE: Xiaomi's second clock view (the signature clock) draws the long date and the owner's signature at the bottom right.
+     * After it applies a style its two views are taken off the screen once and the owner's lines become the message the pack's own clock
+     * view draws under the date line. Anything not as expected leaves the view Xiaomi's (the lines then stay where Xiaomi draws them).
+     */
+    private fun installSignature(host: ClassLoader, info: Class<*>) {
+        try {
+            val cls = Class.forName(SIGNATURE, false, host)
+            val style = cls.getDeclaredMethod("setClockStyleInfo", info)
+            signatureInfo = cls.getDeclaredField("mClockInfo")
+            signatureDate = cls.getField("mDateView")
+            signatureArea = cls.getField("mSignatureTextContainer")
+            signatureLines = arrayOf(cls.getField("mSignatureLine1"), cls.getField("mSignatureLine2"), cls.getField("mSignatureLine3"))
+            if (!info.isAssignableFrom(signatureInfo.type) || !View::class.java.isAssignableFrom(signatureDate.type) ||
+                !View::class.java.isAssignableFrom(signatureArea.type) || signatureLines.any { !TextView::class.java.isAssignableFrom(it.type) }
+            ) {
+                HookStatus.look("lock_sig", "skipped:field")
+                return
+            }
+            signatureInfo.isAccessible = true
+            HookRegistrar.require("LOCK_SIGNATURE")
+            style.createHook {
+                after { param ->
+                    if (off || !LookEngine.live()) return@after
+                    try {
+                        signature(param.thisObject)
+                    } catch (t: Throwable) {
+                        fail(t)
+                    }
+                }
+            }
+        } catch (e: ReflectiveOperationException) {
+            HookStatus.look("lock_sig", "skipped:class")
+        }
+    }
+
+    private fun signature(clock: Any?) {
+        if (clock == null || !ready()) return
+        val info = signatureInfo.get(clock) ?: return
+        if (aod(info)) return
+        for (f in arrayOf(signatureDate, signatureArea)) {
+            val v = f.get(clock) as? View ?: continue
+            if (v.visibility == View.GONE) continue
+            hidden.putIfAbsent(v, v.visibility)
+            v.visibility = View.GONE
+        }
+        setMessage(LockClockText.message(*Array(3) { (signatureLines[it].get(clock) as? TextView)?.text }))
+        HookStatus.look("lock_sig", "applied")
+    }
+
+    /** The owner's message goes to every pack clock view (and to those made later). */
+    private fun setMessage(text: String) {
+        message = text
+        val views = synchronized(owns) { owns.keys.toList() }
+        for (v in views) (v as? LockTimeView)?.setMessage(text)
     }
 
     /** The class that declares [name], looked up through the superclasses. */
@@ -238,6 +310,7 @@ internal object LookLock {
         parent.addView(view, index, params)
         timeView.set(clock, view)
         owns[view] = Swap(cur, WeakReference(clock))
+        (view as? LockTimeView)?.setMessage(message)
         HookStatus.look("lock_own", "applied")
     }
 
@@ -295,6 +368,10 @@ internal object LookLock {
     private fun clear() {
         val swaps = synchronized(owns) { owns.entries.map { it.key to it.value } }
         owns.clear()
+        val gone = synchronized(hidden) { hidden.entries.map { it.key to it.value } }
+        hidden.clear()
+        message = ""
+        for ((view, visibility) in gone) view.post { view.visibility = visibility }
         for ((view, swap) in swaps) {
             val tint = synchronized(colors) { colors[view] }
             view.post {

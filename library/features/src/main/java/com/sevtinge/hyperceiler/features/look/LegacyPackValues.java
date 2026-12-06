@@ -68,6 +68,7 @@ final class LegacyPackValues {
             "volume.icon", "0x01060072|0x0106009d",
             "lock.clock.color", "0x0106004c|0x0106003a",
             "lock.date.color", "0x0106004c|0x0106003a",
+            "lock.message.color", "0x01060076|0x010600a1",
             "lock.clock.weight", "500",
             "lock.clock.width", "100",
             "lock.clock.round", "100",

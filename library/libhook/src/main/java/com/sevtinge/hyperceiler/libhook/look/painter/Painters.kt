@@ -166,9 +166,18 @@ interface LockClockPainter {
 
     /**
      * The pack's own time view for the lock screen: it draws the hour over the minute from the text Xiaomi sets, measures from the glyph
-     * bounds so nothing is cut, and leaves [date]'s line (the date text above the clock) free above its digits. Null keeps Xiaomi's view.
+     * bounds so nothing is cut, leaves [date]'s line (the date text above the clock in the notification state) free above its digits, and
+     * draws the date line and the owner's message under the digits (it then also implements [LockTimeView]). Null keeps Xiaomi's view.
      */
     fun timeView(context: android.content.Context, date: android.widget.TextView): android.widget.TextView?
+}
+
+/**
+ * What the pack's own lock screen clock view offers the engine besides being a text view: it draws a message line (the owner's text from
+ * the lock screen editor) under the date line. Empty clears it.
+ */
+interface LockTimeView {
+    fun setMessage(message: String)
 }
 
 /**

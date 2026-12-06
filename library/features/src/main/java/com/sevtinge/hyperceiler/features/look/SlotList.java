@@ -100,6 +100,7 @@ public final class SlotList {
             dimen("lock.date.size", "dp", true, false),
             color("lock.clock.color", false, true),
             color("lock.date.color", false, true),
+            color("lock.message.color", false, true),
             integer("lock.clock.weight", false, true),
             integer("lock.clock.width", false, true),
             integer("lock.clock.round", false, true),

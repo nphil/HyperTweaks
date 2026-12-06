@@ -70,6 +70,8 @@ public final class HookRegistrar {
         SPLIT_PANE,
         /** After the lock screen clock applies a style (PadExclusiveAClock.setClockStyleInfo, the call LOCK_CLOCK hooks), item 12: once per clock view, before Xiaomi's animation classes read the view; the clock's time text view is replaced by the pack's own text view (hour over minute, measured from the glyph bounds so nothing is cut). */
         LOCK_CLOCK_OWN,
+        /** After the lock screen's second clock view applies a style (PadExclusiveADateSignature.setClockStyleInfo), item 12: once per signature view, before its first draw; its long date and signature texts are taken off the screen (the owner's text is drawn by the pack's own clock view under the date line instead). Nothing is moved and no animation code is touched. */
+        LOCK_SIGNATURE,
         /** After the constructor of KeyguardIndicationTextView, item 12: once per indication line, before its first draw; only the pack's typeface goes on it (text, line count and size stay Xiaomi's and B5's). */
         LOCK_INDICATION,
         /** After the constructor of MiuiNumPadKey (the PIN pad's digit key), item 12: once per key view, before its first draw; the key's background drawable and the digit's typeface and colours become the pack's. Visual only: no input, layout or credential code is touched. */
