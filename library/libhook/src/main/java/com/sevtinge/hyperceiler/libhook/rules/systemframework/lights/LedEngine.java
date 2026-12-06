@@ -53,6 +53,8 @@ final class LedEngine {
     private final LedAnimator animator = new LedAnimator();
 
     private PowerManager.WakeLock wake;
+    private boolean started;
+    private int startTries;
     private LightRequest notification;
     private BatteryState battery;
     private LightSettings settings;
@@ -129,7 +131,17 @@ final class LedEngine {
         this.context = context;
         HandlerThread thread = new HandlerThread("HyperTweaks-led");
         thread.start();
-        handler = new Handler(thread.getLooper());
+        // Nothing that fails on this thread may take system_server down with it.
+        handler = new Handler(thread.getLooper()) {
+            @Override
+            public void dispatchMessage(android.os.Message msg) {
+                try {
+                    super.dispatchMessage(msg);
+                } catch (Throwable t) {
+                    Log.w(TAG, "notification light: engine step failed: " + t);
+                }
+            }
+        };
         handler.post(this::start);
     }
 
@@ -184,6 +196,15 @@ final class LedEngine {
     private void start() {
         try {
             PowerManager pm = context.getSystemService(PowerManager.class);
+            if (pm == null) {
+                // The power service is not registered yet while system_server is still starting.
+                if (++startTries < 600) {
+                    handler.postDelayed(this::start, 500);
+                } else {
+                    Log.w(TAG, "notification light: no power service, engine not started");
+                }
+                return;
+            }
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperTweaks:notification-light");
             wake.setReferenceCounted(false);
             sensors = context.getSystemService(SensorManager.class);
@@ -217,6 +238,7 @@ final class LedEngine {
                     }
                 });
             LightPrefs.listen(context, handler, this::onPrefs);
+            started = true;
             Log.i(TAG, "notification light: engine started");
             replan();
         } catch (Throwable t) {
@@ -279,7 +301,7 @@ final class LedEngine {
     }
 
     private void replan() {
-        if (shuttingDown) {
+        if (shuttingDown || !started) {
             return;
         }
         LightSettings s = LightPrefs.read();
