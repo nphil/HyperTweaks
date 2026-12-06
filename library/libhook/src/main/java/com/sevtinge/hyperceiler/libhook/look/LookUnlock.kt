@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
+import com.sevtinge.hyperceiler.features.look.KeyCentre
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import com.sevtinge.hyperceiler.libhook.look.painter.LockClockPainter
 import com.sevtinge.hyperceiler.libhook.look.painter.UnlockPainter
@@ -177,13 +178,15 @@ internal object LookUnlock {
         digit.paint.getTextBounds(text.toString(), 0, text.length, line)
         // ink box in the digit's own coordinates (baseline-relative bounds), then into the key's coordinates
         val box = inkBox
-        val left = digit.compoundPaddingLeft + layout.getLineLeft(0) + line.left
-        val top = digit.baseline + line.top.toFloat()
+        // where the text is drawn: the view translates by its padding minus its scroll (a single-line digit view scrolls to centre its text)
+        val left = digit.compoundPaddingLeft - digit.scrollX + layout.getLineLeft(0) + line.left
+        val top = digit.baseline - digit.scrollY + line.top.toFloat()
         box.set(Math.round(left), Math.round(top), Math.round(left + line.width()), Math.round(top + line.height()))
         if (box.isEmpty) return
         k.offsetDescendantRectToMyCoords(digit, box)
         val dx = Math.round(k.width / 2f - box.exactCenterX())
         val dy = Math.round(k.height / 2f - box.exactCenterY())
+        val plausible = KeyCentre.plausible(dx.toFloat(), dy.toFloat(), k.width, k.height)
         val x = digit.translationX + dx
         val y = digit.translationY + dy
         // the ink after the move must lie inside the key
@@ -192,7 +195,7 @@ internal object LookUnlock {
         val inside = afterL >= 0 && afterT >= 0 && afterL + box.width() <= k.width && afterT + box.height() <= k.height
         val seen = digit.visibility == View.VISIBLE && digit.alpha > 0f &&
             digit.currentTextColor != unlock.keyFill(k.resources)
-        if (inside && seen) {
+        if (inside && seen && plausible) {
             digit.translationX = x
             digit.translationY = y
             klondikeField?.let { (it.get(k) as? TextView)?.translationY = y }
@@ -201,8 +204,8 @@ internal object LookUnlock {
             padRows++
             // read-back: the key, the digit's box and text colour, the move and whether it was taken
             HookStatus.look("unlock_pad_%d".format(padRows),
-                "key %dx%d ink %d,%d-%d,%d move %d,%d %s colour #%08x fill #%08x visible %b".format(k.width, k.height,
-                    box.left, box.top, box.right, box.bottom, dx, dy, if (inside && seen) "taken" else "refused",
+                "key %dx%d ink %d,%d-%d,%d move %d,%d scroll %d,%d %s colour #%08x fill #%08x visible %b".format(k.width, k.height,
+                    box.left, box.top, box.right, box.bottom, dx, dy, digit.scrollX, digit.scrollY, if (inside && seen && plausible) "taken" else "refused",
                     digit.currentTextColor, unlock.keyFill(k.resources), seen))
         }
     }
