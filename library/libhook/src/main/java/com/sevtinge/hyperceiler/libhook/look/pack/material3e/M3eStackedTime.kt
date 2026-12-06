@@ -75,15 +75,21 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
     }
 
     /**
-     * Xiaomi shrinks this view by [scaleY] (about 0.44) about its top and lowers it when notification cards are shown: the space kept
-     * above the digits for the date line then becomes a blank band the cards need. The space is therefore drawn in proportion to how far
-     * the view is from its full size (all of it at 1.0, none from [SHRUNK] down), so the digits sit under the date in both states and move
-     * with the animation. Drawing only: the view's box (and what it can clip) is the same.
+     * Xiaomi shrinks this view by [scaleY] (about 0.44) about its top and lowers it by [translationY] when notification cards are shown.
+     * The digits are drawn where they clear the date line in both states: from the date's bottom edge plus a gap, in this view's own
+     * (unscaled) units, at least [pad] from the top and at most the room measured for it. Drawing only; the view's box, and so what it
+     * can clip, is the same. Scale and shift change per animation frame, so a change invalidates the view (two drawText calls).
      */
     override fun setScaleY(scaleY: Float) {
         val was = getScaleY()
         super.setScaleY(scaleY)
         if (stacked && was != scaleY) invalidate()
+    }
+
+    override fun setTranslationY(translationY: Float) {
+        val was = getTranslationY()
+        super.setTranslationY(translationY)
+        if (stacked && was != translationY) invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -93,8 +99,10 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
         }
         val p = paint
         p.color = currentTextColor
-        val full = ((scaleY - SHRUNK) / (1f - SHRUNK)).coerceIn(0f, 1f)
-        val first = reserve * full + pad + digitAbove
+        val s = if (scaleY > 0.05f) scaleY else 1f
+        val clear = date.run { bottom + translationY } + date.lineHeight * 0.25f
+        val offset = ((clear - (top + translationY)) / s).coerceIn(pad, reserve + pad)
+        val first = offset + digitAbove
         canvas.drawText(hour, (width - hourInk) / 2f - hourLeft, first, p)
         canvas.drawText(minute, (width - minuteInk) / 2f - minuteLeft, first + pitch, p)
     }
@@ -104,6 +112,5 @@ internal class M3eStackedTime(context: Context, private val date: TextView, priv
     private companion object {
         const val DIGITS = "0123456789"
         const val PAD_EM = 0.06f
-        const val SHRUNK = 0.5f
     }
 }
