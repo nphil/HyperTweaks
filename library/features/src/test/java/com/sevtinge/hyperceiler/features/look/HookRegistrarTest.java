@@ -14,7 +14,7 @@ public class HookRegistrarTest {
             HookRegistrar.Point.PLUGIN_LOADED, HookRegistrar.Point.CC_BLUR_STATE,
             HookRegistrar.Point.CC_TILE_BG, HookRegistrar.Point.CC_BACKDROP, HookRegistrar.Point.PAGE_INFLATED, HookRegistrar.Point.CARD_ROWS,
             HookRegistrar.Point.ROW_OUTLINE, HookRegistrar.Point.LIST_CARD_FILL, HookRegistrar.Point.ROW_BOUND, HookRegistrar.Point.SWITCH_CREATED, HookRegistrar.Point.TITLE_CREATED,
-            HookRegistrar.Point.TITLE_ALIGN, HookRegistrar.Point.CC_TILE_SIZE, HookRegistrar.Point.CC_TILE_ICON, HookRegistrar.Point.CC_TILE_LABEL, HookRegistrar.Point.CC_MEDIA_SIZE, HookRegistrar.Point.CC_SLIDER_SIZE, HookRegistrar.Point.POWER_ROUTE, HookRegistrar.Point.VOLUME_COLUMN, HookRegistrar.Point.LOCK_CLOCK, HookRegistrar.Point.MOTION_SPRING, HookRegistrar.Point.WIFI_CARD, HookRegistrar.Point.SPLIT_PANE), HookRegistrar.allowed());
+            HookRegistrar.Point.TITLE_ALIGN, HookRegistrar.Point.CC_TILE_SIZE, HookRegistrar.Point.CC_TILE_ICON, HookRegistrar.Point.CC_TILE_LABEL, HookRegistrar.Point.CC_MEDIA_SIZE, HookRegistrar.Point.CC_SLIDER_SIZE, HookRegistrar.Point.POWER_ROUTE, HookRegistrar.Point.VOLUME_COLUMN, HookRegistrar.Point.LOCK_CLOCK, HookRegistrar.Point.MOTION_SPRING, HookRegistrar.Point.WIFI_CARD, HookRegistrar.Point.SPLIT_PANE, HookRegistrar.Point.LOCK_CLOCK_OWN, HookRegistrar.Point.LOCK_INDICATION, HookRegistrar.Point.UNLOCK_PIN_KEY), HookRegistrar.allowed());
     }
 
     @Test

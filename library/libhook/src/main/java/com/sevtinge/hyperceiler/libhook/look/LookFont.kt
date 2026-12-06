@@ -147,6 +147,7 @@ internal object LookFont {
             HookStatus.look("font", "applied")
             // Text that was set up before the font arrived (the lock screen clock) takes it now.
             LookLock.onFontReady()
+            LookUnlock.onFontReady()
         } catch (t: Throwable) {
             restore?.invoke()
             HookStatus.look("font", "failed:" + t.javaClass.simpleName)

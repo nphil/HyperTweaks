@@ -2,6 +2,8 @@ package com.sevtinge.hyperceiler.libhook.look
 
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.util.TypedValue
+import android.view.ViewGroup
 import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
@@ -65,6 +67,11 @@ internal object LookLock {
     /** The clock styles whose effect was set to 0 and what it was. */
     private val styles = ArrayList<Pair<WeakReference<Any>, Int>>()
 
+    /** The clocks whose time view was replaced by the pack's own view (keyed by the own view): the view Xiaomi made, to put back. */
+    private class Swap(val original: TextView, val clock: WeakReference<Any>)
+
+    private val owns: MutableMap<TextView, Swap> = Collections.synchronizedMap(WeakHashMap())
+
     private var faceBase: Typeface? = null
     private var timeFace: Typeface? = null
     private var dateFace: Typeface? = null
@@ -103,6 +110,7 @@ internal object LookLock {
         displayType.isAccessible = true
         isAod.isAccessible = true
         HookRegistrar.require("LOCK_CLOCK")
+        HookRegistrar.require("LOCK_CLOCK_OWN")
         style.createHook {
             before { param ->
                 if (off || !LookEngine.live()) return@before
@@ -178,8 +186,10 @@ internal object LookLock {
         val info = clockInfo.get(clock) ?: return
         if (aod(info)) return
         clocks[clock] = true
-        val time = timeView.get(clock) as? TextView ?: return
+        if (timeView.get(clock) !is TextView) return
         val date = dateView.get(clock) as? TextView ?: return
+        if (withFont) own(clock, date)
+        val time = timeView.get(clock) as? TextView ?: return
         val res = time.resources
         if (withFont || seen[time] == null) font(time, date)
         val tc = painter.timeColor(res)
@@ -203,6 +213,32 @@ internal object LookLock {
             reported = true
             HookStatus.look("lock", "applied")
         }
+    }
+
+    /**
+     * LOCK_CLOCK_OWN: the pack's own time view takes the place of Xiaomi's (same id, index and layout params, same field), once per clock
+     * view and before Xiaomi's animation classes read it. No pack view (null) or no parent keeps Xiaomi's.
+     */
+    private fun own(clock: Any, date: TextView) {
+        val cur = timeView.get(clock) as? TextView ?: return
+        if (owns.containsKey(cur)) return
+        val parent = cur.parent as? ViewGroup ?: return
+        val view = painter.timeView(cur.context, date) ?: return
+        val index = parent.indexOfChild(cur)
+        val params = cur.layoutParams
+        view.id = cur.id
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, cur.textSize)
+        view.maxLines = 1
+        view.typeface = cur.typeface
+        view.setTextColor(cur.textColors)
+        view.contentDescription = cur.contentDescription
+        view.importantForAccessibility = cur.importantForAccessibility
+        view.text = cur.text
+        parent.removeViewAt(index)
+        parent.addView(view, index, params)
+        timeView.set(clock, view)
+        owns[view] = Swap(cur, WeakReference(clock))
+        HookStatus.look("lock_own", "applied")
     }
 
     /** False while the font is not installed yet (it is applied when it arrives). */
@@ -257,6 +293,24 @@ internal object LookLock {
 
     /** Rolled back: the styles get their effect back and the views their typefaces and text colours, whether or not the font ever loaded. */
     private fun clear() {
+        val swaps = synchronized(owns) { owns.entries.map { it.key to it.value } }
+        owns.clear()
+        for ((view, swap) in swaps) {
+            val tint = synchronized(colors) { colors[view] }
+            view.post {
+                val parent = view.parent as? ViewGroup ?: return@post
+                val clock = swap.clock.get()
+                val orig = swap.original
+                orig.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.textSize)
+                orig.text = view.text
+                orig.setTextColor(tint ?: view.textColors)
+                val index = parent.indexOfChild(view)
+                val params = view.layoutParams
+                parent.removeViewAt(index)
+                parent.addView(orig, index, params)
+                if (clock != null) runCatching { timeView.set(clock, orig) }
+            }
+        }
         synchronized(styles) {
             for ((ref, e) in styles) {
                 val info = ref.get() ?: continue

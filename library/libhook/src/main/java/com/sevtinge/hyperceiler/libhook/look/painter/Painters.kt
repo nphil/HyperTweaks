@@ -160,6 +160,33 @@ interface LockClockPainter {
 
     /** Weight of the clock font (a weight of the pack's family; the axes refine it). */
     val timeWeight: Int
+
+    /** Weight of the bottom indication line's font. */
+    val indicationWeight: Int
+
+    /**
+     * The pack's own time view for the lock screen: it draws the hour over the minute from the text Xiaomi sets, measures from the glyph
+     * bounds so nothing is cut, and leaves [date]'s line (the date text above the clock) free above its digits. Null keeps Xiaomi's view.
+     */
+    fun timeView(context: android.content.Context, date: android.widget.TextView): android.widget.TextView?
+}
+
+/**
+ * The PIN pad of the unlock screen (visual only): the round digit key's background, and the digit's weight and colours. Sizes are table
+ * values. Nothing here knows what a key does.
+ */
+interface UnlockPainter {
+    /** Weight of the digit font. */
+    val digitWeight: Int
+
+    /** The digit's colour: [pressed] while its key is held. */
+    fun digitColor(res: Resources, pressed: Boolean): Int
+
+    /** The key's resting fill (for the on-device check). */
+    fun keyFill(res: Resources): Int
+
+    /** A new background for one key (round, going to a rounded square while held); it follows the palette when the key is recreated. */
+    fun keyBackground(res: Resources): android.graphics.drawable.Drawable
 }
 
 /** One spring in the units Xiaomi's animation kit takes (damping ratio, response in seconds) and in the units of the design tokens (damping ratio, stiffness). */
@@ -212,6 +239,7 @@ class PainterSet(
     lockOf: () -> LockClockPainter,
     motionOf: () -> MotionPainter,
     paneOf: () -> PanePainter,
+    unlockOf: () -> UnlockPainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -229,4 +257,5 @@ class PainterSet(
     val lock: LockClockPainter by lazy(lockOf)
     val motion: MotionPainter by lazy(motionOf)
     val pane: PanePainter by lazy(paneOf)
+    val unlock: UnlockPainter by lazy(unlockOf)
 }

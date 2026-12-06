@@ -199,7 +199,7 @@
    "light": "system_on_surface_light",
    "dark": "system_on_surface_dark"
   },
-  "lock.clock.size": "126dp",
+  "lock.clock.size": "100dp",
   "lock.date.size": "13.4dp",
   "lock.clock.color": {
    "light": "system_accent2_600",
@@ -213,6 +213,28 @@
   "lock.clock.width": "100",
   "lock.clock.round": "100",
   "lock.date.weight": "500",
+  "lock.clock.notif.size": "44dp",
+  "lock.clock.gap": "10",
+  "lock.shortcut.size": "48dp",
+  "lock.indication.margin": "32dp",
+  "unlock.pin.digit.size": "32dp",
+  "unlock.pin.key.fill": {
+   "light": "system_surface_container_high_light",
+   "dark": "system_surface_container_high_dark"
+  },
+  "unlock.pin.key.pressed": {
+   "light": "system_primary_light",
+   "dark": "system_primary_dark"
+  },
+  "unlock.pin.digit.color": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "unlock.pin.digit.pressed": {
+   "light": "system_on_primary_light",
+   "dark": "system_on_primary_dark"
+  },
+  "unlock.pin.digit.weight": "500",
   "motion.spatial.fast.damping": "600",
   "motion.spatial.fast.stiffness": "800",
   "motion.spatial.default.damping": "800",

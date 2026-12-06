@@ -1,6 +1,8 @@
 package com.sevtinge.hyperceiler.libhook.look.pack.material3e
 
+import android.content.Context
 import android.content.res.Resources
+import android.widget.TextView
 import com.sevtinge.hyperceiler.features.look.PackValues
 import com.sevtinge.hyperceiler.libhook.look.painter.LockClockPainter
 import com.sevtinge.hyperceiler.libhook.look.painter.isNight
@@ -18,6 +20,11 @@ internal class M3eLock(v: PackValues) : LockClockPainter {
     override val dateWeight: Int = v.intValue("lock.date.weight")
     override val timeAxes: String =
         "'wght' ${v.intValue("lock.clock.weight")}, 'wdth' ${v.intValue("lock.clock.width")}, 'ROND' ${v.intValue("lock.clock.round")}"
+
+    private val gap = v.intValue("lock.clock.gap")
+    override val indicationWeight: Int = v.intValue("lock.date.weight")
+
+    override fun timeView(context: Context, date: TextView): TextView = M3eStackedTime(context, date, gap)
 
     override fun timeColor(res: Resources): Int = res.getColor(timeId[if (res.isNight()) 1 else 0], null)
 

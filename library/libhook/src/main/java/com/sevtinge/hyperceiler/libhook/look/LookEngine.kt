@@ -488,6 +488,7 @@ object LookEngine {
         if ("lock" in items) {
             try {
                 if (!LookLock.install(cl, itemColors)) HookStatus.look("lock", "skipped:hooks")
+                if (!LookUnlock.install(cl, itemColors)) HookStatus.look("unlock", "skipped:hooks")
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "lock screen install failed", t)
                 HookStatus.look("lock", "failed:" + t.javaClass.simpleName)

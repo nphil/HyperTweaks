@@ -67,7 +67,13 @@ public final class HookRegistrar {
         /** Before the Wi-Fi row helper's bind and after it starts its disconnected-to-connected animators (MiuiWifiConnectPreferenceHelper.onBindViewHolder and startDisConnectedToConnectedAnim), item 1: once per Wi-Fi page open; the four animators are ended at once so the connected card has its final colours on its first frame. */
         WIFI_CARD,
         /** After the Settings home activity builds its split-pane content (MiuiSettings.createPhoneMainFragment), item 13: once per activity creation before its first draw, never per frame; the window background becomes the pack's left backdrop and Xiaomi's 1 px divider drawable is taken off. */
-        SPLIT_PANE
+        SPLIT_PANE,
+        /** After the lock screen clock applies a style (PadExclusiveAClock.setClockStyleInfo, the call LOCK_CLOCK hooks), item 12: once per clock view, before Xiaomi's animation classes read the view; the clock's time text view is replaced by the pack's own text view (hour over minute, measured from the glyph bounds so nothing is cut). */
+        LOCK_CLOCK_OWN,
+        /** After the constructor of KeyguardIndicationTextView, item 12: once per indication line, before its first draw; only the pack's typeface goes on it (text, line count and size stay Xiaomi's and B5's). */
+        LOCK_INDICATION,
+        /** After the constructor of MiuiNumPadKey (the PIN pad's digit key), item 12: once per key view, before its first draw; the key's background drawable and the digit's typeface and colours become the pack's. Visual only: no input, layout or credential code is touched. */
+        UNLOCK_PIN_KEY
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);
