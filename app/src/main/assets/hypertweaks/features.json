@@ -880,7 +880,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.lights.NotificationLight"
    ],
-   "status": "untested",
+   "status": "verified",
    "title": "Notification light",
    "note": "Lights the LED next to the front camera for notifications, charging and a low battery. Design each effect (blink, breathe, fades, cross-fades, rainbow, strobe), colours, speed and brightness, with a live preview, and give single apps, contacts and group chats their own. Needs a restart after switching on."
   },
