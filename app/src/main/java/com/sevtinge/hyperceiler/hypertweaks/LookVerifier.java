@@ -15,6 +15,7 @@ import com.sevtinge.hyperceiler.features.look.LookGate;
 import com.sevtinge.hyperceiler.features.look.LookRecordSet;
 import com.sevtinge.hyperceiler.features.look.LookSwitches;
 import com.sevtinge.hyperceiler.features.look.PackValues;
+import com.sevtinge.hyperceiler.features.look.PulldownStrength;
 import com.sevtinge.hyperceiler.features.look.SlotList;
 import com.sevtinge.hyperceiler.features.look.StyleTable;
 import com.sevtinge.hyperceiler.features.look.TableComposer;
@@ -49,7 +50,7 @@ import java.util.concurrent.Executors;
 public final class LookVerifier {
     private static final String TAG = "HyperTweaks.LookVerify";
     /** The apps that show the look; each has one or more tables (SystemUI: itself and the plugin APK it hosts). */
-    private static final List<String> HOSTS = List.of(LookSwitches.SETTINGS, LookSwitches.SYSTEMUI);
+    private static final List<String> HOSTS = List.of(LookSwitches.SETTINGS, LookSwitches.SYSTEMUI, LookSwitches.HOME, LookSwitches.SECURITY, LookSwitches.CHOOSER);
     private static final ExecutorService POOL = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "hypertweaks-look-verify");
         t.setDaemon(true);
@@ -233,7 +234,11 @@ public final class LookVerifier {
         String packText = asset(context, "hypertweaks/look/packs/" + packId + "/pack.json");
         String frameworkText = asset(context, "hypertweaks/look/" + os + "-framework.json");
         java.util.zip.CRC32 revision = new java.util.zip.CRC32();
-        for (String part : List.of(packId, packText, frameworkText)) {
+        // B12g: the pull-down sliders change the pack's numbers; the checksum carries them so a change of a slider is a new record.
+        boolean pulldown = PrefsBridge.getBoolean(LookSwitches.ITEM_PULLDOWN) && (surfaces.contains("shade") || surfaces.contains("cc"));
+        int blur = pulldown ? PulldownStrength.clamp(PrefsBridge.getInt(LookSwitches.PULLDOWN_BLUR, PulldownStrength.DEFAULT)) : PulldownStrength.DEFAULT;
+        int tint = pulldown ? PulldownStrength.clamp(PrefsBridge.getInt(LookSwitches.PULLDOWN_TINT, PulldownStrength.DEFAULT)) : PulldownStrength.DEFAULT;
+        for (String part : List.of(packId, packText, frameworkText, "pulldown:" + blur + ":" + tint)) {
             revision.update(part.getBytes(StandardCharsets.UTF_8));
         }
         List<String> mapTexts = new ArrayList<>();
@@ -249,6 +254,9 @@ public final class LookVerifier {
         if (!problems.isEmpty()) {
             Log.w(TAG, "pack " + packId + " does not fit this build, nothing is applied: " + problems);
             return "";
+        }
+        if (pulldown) {
+            PulldownStrength.apply(pack, blur, tint);
         }
         PackValues painterValues = PackValues.deliver(pack, SlotList.ENGINE, framework);
         Map<String, String> bundles = new LinkedHashMap<>();

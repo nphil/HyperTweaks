@@ -217,6 +217,30 @@ interface PanePainter {
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
+/** B12h: the launcher's recents. The engine hands over the views it found; the pack sizes the icon, styles the title and dresses the clear-all pill. */
+interface RecentsPainter {
+    /** A task card header just inflated: [icon] (may be null) and [title] (may be null). */
+    fun header(icon: View?, title: TextView?)
+
+    /** The tablet clear-all pill (a vertical-or-horizontal LinearLayout holding an icon and a text). */
+    fun clearAll(pill: LinearLayout)
+}
+
+/** B12j: the pack's battery glyph. One drawable per status bar battery view; the engine feeds it the state and the tint. */
+abstract class BatteryGlyph : Drawable() {
+    /** [tint] is the status bar's current icon colour; a change redraws. */
+    abstract fun set(level: Int, charging: Boolean, powerSave: Boolean, low: Boolean, tint: Int)
+}
+
+interface BatteryPainter {
+    fun glyph(res: Resources): BatteryGlyph
+}
+
+/** B12k: the share sheet. [content] is the chooser's content view inside the bottom sheet. */
+interface SharePainter {
+    fun sheet(content: View)
+}
+
 /**
  * Everything the engine asks of a pack. A painter is built the first time an item asks for it, so a process pays only for the painters
  * its layers and items use (Settings never builds the Control Center's, SystemUI never builds the list's) and the start path parses no
@@ -240,6 +264,9 @@ class PainterSet(
     motionOf: () -> MotionPainter,
     paneOf: () -> PanePainter,
     unlockOf: () -> UnlockPainter,
+    recentsOf: () -> RecentsPainter,
+    batteryOf: () -> BatteryPainter,
+    shareOf: () -> SharePainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -258,4 +285,7 @@ class PainterSet(
     val motion: MotionPainter by lazy(motionOf)
     val pane: PanePainter by lazy(paneOf)
     val unlock: UnlockPainter by lazy(unlockOf)
+    val recents: RecentsPainter by lazy(recentsOf)
+    val battery: BatteryPainter by lazy(batteryOf)
+    val share: SharePainter by lazy(shareOf)
 }

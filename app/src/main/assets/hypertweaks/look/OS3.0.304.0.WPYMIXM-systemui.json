@@ -719,6 +719,411 @@
      "stock": "31dp"
     }
    ]
+  },
+  {
+   "name": "stat_sys_signal_0",
+   "id": "0x7f081bfe",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.0",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_0_darkmode",
+   "id": "0x7f081bff",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.0",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_0_tint",
+   "id": "0x7f081c03",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.0",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_1",
+   "id": "0x7f081c04",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.1",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_1_darkmode",
+   "id": "0x7f081c05",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.1",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_1_tint",
+   "id": "0x7f081c09",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.1",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_2",
+   "id": "0x7f081c0a",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.2",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_2_darkmode",
+   "id": "0x7f081c0b",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.2",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_2_tint",
+   "id": "0x7f081c0f",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.2",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_3",
+   "id": "0x7f081c10",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.3",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_3_darkmode",
+   "id": "0x7f081c11",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.3",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_3_tint",
+   "id": "0x7f081c15",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.3",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_4",
+   "id": "0x7f081c16",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.4",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_4_darkmode",
+   "id": "0x7f081c17",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.4",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_signal_4_tint",
+   "id": "0x7f081c1b",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "signal.4",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_0",
+   "id": "0x7f081c9e",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.0",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_0_darkmode",
+   "id": "0x7f081c9f",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.0",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_0_tint",
+   "id": "0x7f081ca0",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.0",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_1",
+   "id": "0x7f081ca1",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.1",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_1_darkmode",
+   "id": "0x7f081ca2",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.1",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_1_tint",
+   "id": "0x7f081ca3",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.1",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_2",
+   "id": "0x7f081ca4",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.2",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_2_darkmode",
+   "id": "0x7f081ca5",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.2",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_2_tint",
+   "id": "0x7f081ca6",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.2",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_3",
+   "id": "0x7f081ca7",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.3",
+   "fill": "@0x7f0601fa",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_3_darkmode",
+   "id": "0x7f081ca8",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.3",
+   "fill": "@0x7f0600ef",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
+  },
+  {
+   "name": "stat_sys_wifi_signal_3_tint",
+   "id": "0x7f081ca9",
+   "type": "drawable",
+   "layer": "shapes",
+   "surface": "statusicons",
+   "vector": "wifi.3",
+   "fill": "#ff000000",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "file"
+    }
+   ]
   }
  ],
  "missing": [],

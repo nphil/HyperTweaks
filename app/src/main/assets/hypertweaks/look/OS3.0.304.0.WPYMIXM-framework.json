@@ -3,10 +3,14 @@
  "colors": {
   "system_accent1_100": "0x0106003a",
   "system_accent2_600": "0x0106004c",
+  "system_error_dark": "0x010600a3",
+  "system_error_light": "0x01060078",
   "system_on_primary_container_dark": "0x0106008a",
   "system_on_primary_container_light": "0x0106005f",
   "system_on_primary_dark": "0x0106008c",
   "system_on_primary_light": "0x01060061",
+  "system_on_secondary_container_dark": "0x0106008e",
+  "system_on_secondary_container_light": "0x01060063",
   "system_on_surface_dark": "0x01060098",
   "system_on_surface_light": "0x0106006d",
   "system_on_surface_variant_dark": "0x010600a1",
@@ -36,6 +40,8 @@
   "system_surface_dark": "0x01060097",
   "system_surface_dim_dark": "0x0106009f",
   "system_surface_dim_light": "0x01060074",
-  "system_surface_light": "0x0106006c"
+  "system_surface_light": "0x0106006c",
+  "system_tertiary_dark": "0x01060093",
+  "system_tertiary_light": "0x01060068"
  }
 }

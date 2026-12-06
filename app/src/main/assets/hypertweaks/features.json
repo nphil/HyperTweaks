@@ -1524,6 +1524,105 @@
    ],
    "status": "verified",
    "note": "Your launcher keeps the wallpaper at the stock home level."
+  },
+  {
+   "id": "look_item_recents",
+   "section": "look",
+   "target": "com.miui.home",
+   "keys": [
+    "look_item_recents"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Recents cards, header, icon, clear-all button and backdrop in the Pixel look (28 dp card corners, pill clear-all button, 48 dp app icon). Needs the master switch and a layer on. The launcher process restarts to apply it."
+  },
+  {
+   "id": "look_item_security",
+   "section": "look",
+   "target": "com.miui.securitycenter",
+   "keys": [
+    "look_item_security"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Security Center pages in the Pixel look: list cards, switches, titles, headers and dialog buttons like Settings. Needs the master switch and a layer on. Takes effect when Security Center next starts."
+  },
+  {
+   "id": "look_item_battery",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_battery"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Status bar battery drawn as the Pixel battery (rounded body, level fill, charge bolt, power-saver plus). Needs the master switch and a layer on. Takes effect after SystemUI restarts."
+  },
+  {
+   "id": "look_item_statusicons",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_statusicons"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Status bar Wi-Fi and mobile signal icons in the Pixel shapes, as vector icons served through the style table. Needs the master switch and a layer on. Takes effect after SystemUI restarts."
+  },
+  {
+   "id": "look_item_share",
+   "section": "look",
+   "target": "com.android.intentresolver",
+   "keys": [
+    "look_item_share"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Share sheet in the Pixel look: sheet shape and fill, action buttons and app icon masks. Needs the master switch and a layer on. Takes effect the next time the share sheet opens."
+  },
+  {
+   "id": "look_item_pulldown",
+   "title": "Pull-down transparency",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_pulldown",
+    "look_pulldown_blur",
+    "look_pulldown_tint"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Two sliders for the pull-down shade and Control Center: how strongly the background blurs and how strongly it is tinted. 50 is the Pixel value. Takes effect after SystemUI restarts."
   }
  ]
 }

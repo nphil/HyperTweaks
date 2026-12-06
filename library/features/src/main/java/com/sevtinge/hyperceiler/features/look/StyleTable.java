@@ -74,6 +74,16 @@ public final class StyleTable {
         public String ref_night;
         public String ref_night_id;
         public List<Config> configs;
+        /** A file-backed entry (a vector drawable the pack draws): the key of the pack's {@code vectors} and the fill of this resource. */
+        public String vector;
+        public String fill;
+        /** Set by the composer: the path the table points to and the binary XML behind it. */
+        public String file;
+        public transient byte[] xml;
+
+        public boolean isVector() {
+            return vector != null;
+        }
 
         public int idValue() {
             return (int) Long.parseLong(id.substring(2), 16);

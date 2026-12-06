@@ -70,6 +70,9 @@ public final class LookGate {
         public java.util.Map<String, String> painterValues = new java.util.LinkedHashMap<>();
         /** The revision of what the table was composed from (pack file, framework colours, name maps); every table of a set carries the same. */
         public String gen;
+        /** The files the table's file-backed entries point at (path to bytes), and the resource ids to read back to prove they load. */
+        public java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+        public List<String> fileIds = new ArrayList<>();
     }
 
     /**
@@ -158,7 +161,14 @@ public final class LookGate {
         }
         root.add("canaries", can);
         JsonArray chk = new JsonArray();
+        JsonObject fileBytes = new JsonObject();
+        JsonArray fileIds = new JsonArray();
         for (StyleTable.Entry e : ArscWriter.chosen(table, layers, surfaces)) {
+            if (e.isVector()) {
+                fileBytes.addProperty(e.file, Base64.getEncoder().encodeToString(e.xml));
+                fileIds.add(e.id);
+                continue;
+            }
             JsonObject o = new JsonObject();
             o.addProperty("n", e.name);
             o.addProperty("i", e.id);
@@ -181,6 +191,10 @@ public final class LookGate {
             chk.add(o);
         }
         root.add("checks", chk);
+        if (fileBytes.size() > 0) {
+            root.add("files", fileBytes);
+            root.add("fileIds", fileIds);
+        }
         java.util.zip.CRC32 crc = new java.util.zip.CRC32();
         crc.update(arsc);
         root.addProperty("arscId", Long.toHexString(crc.getValue()) + "-" + arsc.length);
@@ -255,6 +269,17 @@ public final class LookGate {
             p.arsc = root.has("arscr")
                 ? ArscPack.decode(Base64.getDecoder().decode(root.getString("arscr")), root.getInt("arscn"))
                 : Base64.getDecoder().decode(root.getString("arsc"));
+            org.json.JSONObject fo = root.optJSONObject("files");
+            if (fo != null) {
+                for (java.util.Iterator<String> it = fo.keys(); it.hasNext(); ) {
+                    String k = it.next();
+                    p.files.put(k, Base64.getDecoder().decode(fo.getString(k)));
+                }
+            }
+            a = root.optJSONArray("fileIds");
+            for (int i = 0; a != null && i < a.length(); i++) {
+                p.fileIds.add(a.getString(i));
+            }
             p.pack = root.has("pack") ? root.getString("pack") : null;
             p.gen = root.has("gen") ? root.getString("gen") : null;
             org.json.JSONObject pv = root.optJSONObject("pv");

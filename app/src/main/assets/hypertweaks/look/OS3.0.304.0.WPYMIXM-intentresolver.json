@@ -1,0 +1,264 @@
+{
+ "table_id": "OS3.0.304.0.WPYMIXM-intentresolver",
+ "os_build": "OS3.0.304.0.WPYMIXM",
+ "package": "com.android.intentresolver",
+ "surface": "share",
+ "version_code": null,
+ "apks": [
+  {
+   "path": "/system_ext/priv-app/MiIntentResolver/MiIntentResolver.apk",
+   "size": 10646712,
+   "sha256": "f3ca0afcb548cae4cd1aff478b76b874db51080f327d64e00f149d4d0368d546"
+  }
+ ],
+ "canaries": [
+  {
+   "name": "miuix_theme_radius_common",
+   "id": "0x7f0703d8",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_radius_demi_big",
+   "id": "0x7f0703d9",
+   "value": "24dp"
+  },
+  {
+   "name": "miuix_theme_radius_medium",
+   "id": "0x7f0703da",
+   "value": "20dp"
+  },
+  {
+   "name": "miuix_theme_radius_small",
+   "id": "0x7f0703dc",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_radius_tiny",
+   "id": "0x7f0703dd",
+   "value": "8dp"
+  },
+  {
+   "name": "miuix_theme_padding_horizontal_common",
+   "id": "0x7f0703d4",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_content_padding_horizontal_common",
+   "id": "0x7f0703c0",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_content_total_padding_horizontal",
+   "id": "0x7f0703c4",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_horizontal",
+   "id": "0x7f0703cc",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_vertical",
+   "id": "0x7f0703cd",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_font_size_body2",
+   "id": "0x7f070369",
+   "value": "14sp"
+  },
+  {
+   "name": "miuix_font_size_subtitle",
+   "id": "0x7f070370",
+   "value": "14sp"
+  },
+  {
+   "name": "miuix_appcompat_action_bar_default_height",
+   "id": "0x7f0700f4",
+   "value": "56dp"
+  },
+  {
+   "name": "miuix_appcompat_dialog_max_width",
+   "id": "0x7f0701e7",
+   "value": "368dp"
+  },
+  {
+   "name": "miuix_font_size_title1",
+   "id": "0x7f070373",
+   "value": "32sp"
+  }
+ ],
+ "entries": [
+  {
+   "name": "miuix_bottom_sheet_radius",
+   "id": "0x7f070361",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "share.sheet.radius",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "@0x7f0703d6"
+    }
+   ]
+  },
+  {
+   "name": "miuix_theme_radius_big",
+   "id": "0x7f0703d6",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "share.sheet.radius",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "36dp"
+    }
+   ]
+  },
+  {
+   "name": "miuix_bottom_sheet_floating_width",
+   "id": "0x7f07035a",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "share.sheet.width",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "546dp"
+    }
+   ]
+  },
+  {
+   "name": "bottom_sheet_max_width",
+   "id": "0x7f070056",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "share.sheet.width",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "548dp"
+    }
+   ]
+  },
+  {
+   "name": "bottom_sheet_background",
+   "id": "0x7f060026",
+   "type": "color",
+   "layer": "colors",
+   "slot": "share.sheet.fill",
+   "mode": "both",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff242424"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#fff7f7f7"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000032000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff242424"
+    }
+   ]
+  },
+  {
+   "name": "chooser_action_background_color",
+   "id": "0x7f060038",
+   "type": "color",
+   "layer": "colors",
+   "slot": "share.action.fill",
+   "mode": "both",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#0f000000"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#24ffffff"
+    }
+   ]
+  }
+ ],
+ "missing": [],
+ "layout": {
+  "pkg_name": "com.android.intentresolver",
+  "pkg_id": 127,
+  "types": {
+   "1": {
+    "name": "anim",
+    "entries": 94
+   },
+   "2": {
+    "name": "animator",
+    "entries": 6
+   },
+   "3": {
+    "name": "array",
+    "entries": 23
+   },
+   "4": {
+    "name": "attr",
+    "entries": 1376
+   },
+   "5": {
+    "name": "bool",
+    "entries": 16
+   },
+   "6": {
+    "name": "color",
+    "entries": 1427
+   },
+   "7": {
+    "name": "dimen",
+    "entries": 1052
+   },
+   "8": {
+    "name": "drawable",
+    "entries": 1100
+   },
+   "9": {
+    "name": "fraction",
+    "entries": 4
+   },
+   "10": {
+    "name": "id",
+    "entries": 730
+   },
+   "11": {
+    "name": "integer",
+    "entries": 45
+   },
+   "12": {
+    "name": "interpolator",
+    "entries": 13
+   },
+   "13": {
+    "name": "layout",
+    "entries": 234
+   },
+   "14": {
+    "name": "plurals",
+    "entries": 23
+   },
+   "15": {
+    "name": "raw",
+    "entries": 3
+   },
+   "16": {
+    "name": "string",
+    "entries": 672
+   },
+   "17": {
+    "name": "style",
+    "entries": 919
+   }
+  }
+ }
+}

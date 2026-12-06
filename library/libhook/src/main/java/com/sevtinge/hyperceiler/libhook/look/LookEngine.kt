@@ -130,6 +130,15 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_lock")) on += LookSwitches.ITEM_LOCK
             if (PrefsBridge.getBoolean("look_item_motion")) on += LookSwitches.ITEM_MOTION
             if (PrefsBridge.getBoolean("look_item_panes")) on += LookSwitches.ITEM_PANES
+            if (PrefsBridge.getBoolean("look_item_recents")) on += LookSwitches.ITEM_RECENTS
+            if (PrefsBridge.getBoolean("look_item_security")) on += LookSwitches.ITEM_SECURITY
+            if (PrefsBridge.getBoolean("look_item_battery")) on += LookSwitches.ITEM_BATTERY
+            if (PrefsBridge.getBoolean("look_item_statusicons")) on += LookSwitches.ITEM_STATUSICONS
+            if (PrefsBridge.getBoolean("look_item_share")) on += LookSwitches.ITEM_SHARE
+            // The pull-down sliders are composed into the bundle by the app; the engine only reports what the process was told.
+            if (PrefsBridge.getBoolean("look_item_pulldown")) {
+                HookStatus.look("pulldown", "blur=" + PrefsBridge.getInt("look_pulldown_blur", 50) + ",tint=" + PrefsBridge.getInt("look_pulldown_tint", 50))
+            }
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -309,9 +318,25 @@ object LookEngine {
         val loader = ResourcesLoader()
         (ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
             .invoke(null, prepared.arsc, "look-${t.table()}") as ParcelFileDescriptor).use {
-            loader.addProvider(ResourcesProvider.loadFromTable(it, null))
+            loader.addProvider(ResourcesProvider.loadFromTable(it, filesOf(prepared.files)))
         }
         return loader
+    }
+
+    /** Serves the bytes of a table's file-backed entries (B12j vectors) by path; null when the table has none. */
+    private fun filesOf(files: Map<String, ByteArray>): android.content.res.loader.AssetsProvider? {
+        if (files.isEmpty()) return null
+        return object : android.content.res.loader.AssetsProvider {
+            override fun loadAsset(path: String, accessMode: Int): java.io.InputStream? =
+                files[path]?.let { java.io.ByteArrayInputStream(it) }
+
+            override fun loadAssetFd(path: String): android.content.res.AssetFileDescriptor? {
+                val b = files[path] ?: return null
+                val pfd = ParcelFileDescriptor::class.java.getMethod("fromData", ByteArray::class.java, String::class.java)
+                    .invoke(null, b, "look-file") as ParcelFileDescriptor
+                return android.content.res.AssetFileDescriptor(pfd, 0, b.size.toLong())
+            }
+        }
     }
 
     /** Size and time of a file as it is now, for the gate; null when it is not there. */
@@ -510,6 +535,34 @@ object LookEngine {
                 HookStatus.look("panes", "failed:" + t.javaClass.simpleName)
             }
         }
+        if ("statusicons" in items) {
+            // File-backed glyphs of the SystemUI table: the bundle's read-back already inflated them (S7), so here is nothing to hook.
+            HookStatus.look("statusicons", "applied")
+        }
+        if ("recents" in items) {
+            try {
+                if (!LookRecents.install(cl)) HookStatus.look("recents", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "recents install failed", t)
+                HookStatus.look("recents", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("battery" in items) {
+            try {
+                if (!LookBattery.install(cl)) HookStatus.look("battery", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "battery icon install failed", t)
+                HookStatus.look("battery", "failed:" + t.javaClass.simpleName)
+            }
+        }
+        if ("share" in items) {
+            try {
+                if (!LookShare.install(cl)) HookStatus.look("share", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "share sheet install failed", t)
+                HookStatus.look("share", "failed:" + t.javaClass.simpleName)
+            }
+        }
         if ("volume" in items) {
             try {
                 if (!LookVolume.install(cl)) HookStatus.look("volume", "skipped:hooks")
@@ -661,6 +714,10 @@ object LookEngine {
         "motion" to listOf("motion", "motion_settings", "motion_shade", "motion_cc", "motion_press", "motion_settings_left", "motion_shade_left", "motion_cc_left"),
         "panes" to listOf("panes"),
         "volume" to listOf("volume"),
+        "recents" to listOf("recents", "recents_clear"),
+        "battery" to listOf("battery"),
+        "share" to listOf("share"),
+        "statusicons" to listOf("statusicons"),
     )
     private var itemsStarted = false
 
@@ -688,6 +745,12 @@ object LookEngine {
                 }
                 return c.name()
             }
+        }
+        // File-backed entries: the first and the last must inflate (a table whose XML the framework rejects is rolled back whole).
+        val ids = a.prepared.fileIds
+        for (fid in listOfNotNull(ids.firstOrNull(), ids.lastOrNull()).distinct()) {
+            val ok = try { r.getDrawable(java.lang.Long.decode(fid).toInt(), null) != null } catch (_: Throwable) { false }
+            if (!ok) return "file:$fid"
         }
         return null
     }

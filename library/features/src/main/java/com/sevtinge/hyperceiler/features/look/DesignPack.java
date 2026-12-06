@@ -26,6 +26,8 @@ public final class DesignPack {
     public String name;
     public String reference;
     public Map<String, JsonElement> slots = new LinkedHashMap<>();
+    /** The pack's vector drawables (B12j): the geometry of glyphs a style table serves as files; the name map says which resources take them. */
+    public Map<String, VectorXml.Spec> vectors = new LinkedHashMap<>();
     /** What the checks expect: a number or text as is, or {@code "@slot"} for a slot's value. */
     public Map<String, JsonElement> expect = new LinkedHashMap<>();
 

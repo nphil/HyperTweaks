@@ -30,6 +30,16 @@ public final class LookSwitches {
     public static final String ITEM_LOCK = "look_item_lock";
     public static final String ITEM_MOTION = "look_item_motion";
     public static final String ITEM_PANES = "look_item_panes";
+    /** Items that are a surface of their own in a host that has no other (recents, Security Center pages, share sheet) or of SystemUI (status bar). */
+    public static final String ITEM_RECENTS = "look_item_recents";
+    public static final String ITEM_SECURITY = "look_item_security";
+    public static final String ITEM_BATTERY = "look_item_battery";
+    public static final String ITEM_STATUSICONS = "look_item_statusicons";
+    public static final String ITEM_SHARE = "look_item_share";
+    /** Pull-down strength sliders (B12g): the switch applies the two values below to the shade and the Control Center. 0 to 100; 50 = the pack's own value. */
+    public static final String ITEM_PULLDOWN = "look_item_pulldown";
+    public static final String PULLDOWN_BLUR = "look_pulldown_blur";
+    public static final String PULLDOWN_TINT = "look_pulldown_tint";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
     /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
@@ -41,11 +51,16 @@ public final class LookSwitches {
     /** The Control Center and volume panel plugin that runs inside the SystemUI process, and its table. */
     public static final String PLUGIN = "miui.systemui.plugin";
     public static final String PLUGIN_TABLE = "plugin";
+    /** The launcher (recents), Security Center and the share sheet (Xiaomi's chooser) are hosts of their own, each with its own table. */
+    public static final String HOME = "com.miui.home";
+    public static final String SECURITY = "com.miui.securitycenter";
+    public static final String CHOOSER = "com.android.intentresolver";
 
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
-        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION, ITEM_PANES);
+        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION, ITEM_PANES,
+        ITEM_RECENTS, ITEM_SECURITY, ITEM_BATTERY, ITEM_STATUSICONS, ITEM_SHARE, ITEM_PULLDOWN);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -68,7 +83,17 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg)) {
             return List.<String[]>of(new String[]{SURFACE_DIALOGS, "dialogs"}, new String[]{SURFACE_SHADE, "shade"},
-                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"}, new String[]{ITEM_POWER, "power"}, new String[]{ITEM_LOCK, "lock"});
+                new String[]{SURFACE_CC, "cc"}, new String[]{SURFACE_VOLUME, "volume"}, new String[]{ITEM_POWER, "power"}, new String[]{ITEM_LOCK, "lock"},
+                new String[]{ITEM_BATTERY, "battery"}, new String[]{ITEM_STATUSICONS, "statusicons"});
+        }
+        if (HOME.equals(pkg)) {
+            return List.<String[]>of(new String[]{ITEM_RECENTS, "recents"});
+        }
+        if (SECURITY.equals(pkg)) {
+            return List.<String[]>of(new String[]{ITEM_SECURITY, "security"});
+        }
+        if (CHOOSER.equals(pkg)) {
+            return List.<String[]>of(new String[]{ITEM_SHARE, "share"});
         }
         return List.of();
     }
@@ -88,6 +113,15 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg)) {
             return List.of(new Target("systemui", SYSTEMUI), new Target(PLUGIN_TABLE, PLUGIN));
+        }
+        if (HOME.equals(pkg)) {
+            return List.of(new Target("home", HOME));
+        }
+        if (SECURITY.equals(pkg)) {
+            return List.of(new Target("securitycenter", SECURITY));
+        }
+        if (CHOOSER.equals(pkg)) {
+            return List.of(new Target("intentresolver", CHOOSER));
         }
         return List.of();
     }
@@ -194,7 +228,22 @@ public final class LookSwitches {
         if (SETTINGS.equals(pkg) && activeSurfaces(pkg, on).contains("panes")) {
             items.add("panes");
         }
-        if (on.test(ITEM_MOTION)) {
+        if (SECURITY.equals(pkg) && activeSurfaces(pkg, on).contains("security")) {
+            items.addAll(List.of("rows", "controls", "title", "headers", "dialogbuttons"));
+        }
+        if (HOME.equals(pkg) && activeSurfaces(pkg, on).contains("recents")) {
+            items.add("recents");
+        }
+        if (CHOOSER.equals(pkg) && activeSurfaces(pkg, on).contains("share")) {
+            items.add("share");
+        }
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("battery")) {
+            items.add("battery");
+        }
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("statusicons")) {
+            items.add("statusicons");
+        }
+        if ((SETTINGS.equals(pkg) || SYSTEMUI.equals(pkg)) && on.test(ITEM_MOTION)) {
             items.add("motion");
         }
         return items;

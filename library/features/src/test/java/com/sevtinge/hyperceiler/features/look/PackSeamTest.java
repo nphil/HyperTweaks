@@ -46,7 +46,8 @@ public class PackSeamTest {
     }
 
     private static List<StyleTable> allMaps() throws Exception {
-        return List.of(TestTables.nameMap("settings"), TestTables.nameMap("systemui"), TestTables.nameMap("plugin"));
+        return List.of(TestTables.nameMap("settings"), TestTables.nameMap("systemui"), TestTables.nameMap("plugin"),
+            TestTables.nameMap("home"), TestTables.nameMap("securitycenter"), TestTables.nameMap("intentresolver"));
     }
 
     @Test

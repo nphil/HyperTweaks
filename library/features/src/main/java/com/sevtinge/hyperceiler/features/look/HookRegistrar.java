@@ -73,7 +73,15 @@ public final class HookRegistrar {
         /** After the constructor of KeyguardIndicationTextView, item 12: once per indication line, before its first draw; only the pack's typeface goes on it (text, line count and size stay Xiaomi's and B5's). */
         LOCK_INDICATION,
         /** After the constructor of MiuiNumPadKey (the PIN pad's digit key), item 12: once per key view, before its first draw; the key's background drawable and the digit's typeface and colours become the pack's. Visual only: no input, layout or credential code is touched. */
-        UNLOCK_PIN_KEY
+        UNLOCK_PIN_KEY,
+        /** After TaskViewHeader.onFinishInflate (launcher recents), B12h: once per task card header view; the icon size and the title's colour and size become the pack's. Nothing is moved and no scroll or gesture code is touched. */
+        RECENTS_HEADER,
+        /** After RecentsDecorations.findAndSetupViews (launcher recents), B12h: once per recents window; the tablet clear-all pill gets the pack's background, height and text colour. Its click listener is not touched. */
+        RECENTS_CLEAR,
+        /** After MiuiBatteryMeterIconView.onFinishInflate, onDarkChangeInternal, onBatteryLevelChanged and onChargeStateChanged (status bar), B12j: at creation and at a level, charge or tint change only; the image becomes the pack's battery drawable. onDraw is never hooked. */
+        BATTERY_ICON,
+        /** After ChooserActivityStubImpl.configureBottomSheet (share sheet process), B12k: once per sheet; the sheet's background and top corner radius become the pack's. */
+        SHARE_SHEET
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

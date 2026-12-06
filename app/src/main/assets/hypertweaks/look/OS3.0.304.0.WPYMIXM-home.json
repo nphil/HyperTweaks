@@ -1,0 +1,291 @@
+{
+ "table_id": "OS3.0.304.0.WPYMIXM-home",
+ "os_build": "OS3.0.304.0.WPYMIXM",
+ "package": "com.miui.home",
+ "surface": "recents",
+ "version_code": 450001182,
+ "apks": [
+  {
+   "path": "/data/app/~~os0kqDvD_yYzyeu5HlS_vg==/com.miui.home-odpEijan8TChIb7NwqP20g==/base.apk",
+   "size": 23167962,
+   "sha256": "d460fae3ff91032140461a996736c15b3192c54645eb94d67950bad004243a41"
+  }
+ ],
+ "canaries": [
+  {
+   "name": "miuix_theme_radius_common",
+   "id": "0x7f0705b1",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_radius_big",
+   "id": "0x7f0705af",
+   "value": "36dp"
+  },
+  {
+   "name": "miuix_theme_radius_demi_big",
+   "id": "0x7f0705b2",
+   "value": "24dp"
+  },
+  {
+   "name": "miuix_theme_radius_medium",
+   "id": "0x7f0705b3",
+   "value": "20dp"
+  },
+  {
+   "name": "miuix_theme_radius_small",
+   "id": "0x7f0705b5",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_radius_tiny",
+   "id": "0x7f0705b6",
+   "value": "8dp"
+  },
+  {
+   "name": "miuix_theme_padding_horizontal_common",
+   "id": "0x7f0705ad",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_content_padding_horizontal_common",
+   "id": "0x7f070599",
+   "value": "16dp"
+  },
+  {
+   "name": "miuix_theme_content_total_padding_horizontal",
+   "id": "0x7f07059d",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_horizontal",
+   "id": "0x7f0705a5",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_theme_item_spacing_vertical",
+   "id": "0x7f0705a6",
+   "value": "12dp"
+  },
+  {
+   "name": "miuix_preference_icon_width",
+   "id": "0x7f07052b",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_preference_icon_height",
+   "id": "0x7f070527",
+   "value": "28dp"
+  },
+  {
+   "name": "miuix_preference_category_height",
+   "id": "0x7f07050a",
+   "value": "32dp"
+  },
+  {
+   "name": "miuix_font_size_body2",
+   "id": "0x7f0704c9",
+   "value": "14sp"
+  }
+ ],
+ "entries": [
+  {
+   "name": "recents_task_view_rounded_corners_radius_for_pad",
+   "id": "0x7f070666",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "recents.card.radius",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "20dp"
+    }
+   ]
+  },
+  {
+   "name": "recents_task_view_header_height",
+   "id": "0x7f070663",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "recents.header.height",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "42.67dp"
+    }
+   ]
+  },
+  {
+   "name": "recents_task_view_header_title_text_size",
+   "id": "0x7f070665",
+   "type": "dimen",
+   "layer": "type",
+   "slot": "recents.header.title.size",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "14sp"
+    }
+   ]
+  },
+  {
+   "name": "recents_clear_all_tasks_height",
+   "id": "0x7f070648",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "recents.clear.height",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "44dp"
+    }
+   ]
+  },
+  {
+   "name": "recents_clear_all_tasks_text_size",
+   "id": "0x7f07064c",
+   "type": "dimen",
+   "layer": "type",
+   "slot": "recents.clear.text.size",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "14sp"
+    }
+   ]
+  },
+  {
+   "name": "recent_task_bg_color",
+   "id": "0x7f0606ec",
+   "type": "color",
+   "layer": "colors",
+   "slot": "recents.card.fill",
+   "mode": "both",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ff000000"
+    }
+   ]
+  },
+  {
+   "name": "recents_task_view_default_background_color",
+   "id": "0x7f0606fb",
+   "type": "color",
+   "layer": "colors",
+   "slot": "recents.card.fill",
+   "mode": "both",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#fff3f3f3"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#fff3f3f3"
+    }
+   ]
+  },
+  {
+   "name": "task_manager_text",
+   "id": "0x7f060744",
+   "type": "color",
+   "layer": "colors",
+   "slot": "recents.text",
+   "mode": "both",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#ffffffff"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#e6ffffff"
+    }
+   ]
+  }
+ ],
+ "missing": [],
+ "layout": {
+  "pkg_name": "com.miui.home",
+  "pkg_id": 127,
+  "types": {
+   "1": {
+    "name": "anim",
+    "entries": 111
+   },
+   "2": {
+    "name": "animator",
+    "entries": 8
+   },
+   "3": {
+    "name": "array",
+    "entries": 68
+   },
+   "4": {
+    "name": "attr",
+    "entries": 1626
+   },
+   "5": {
+    "name": "bool",
+    "entries": 31
+   },
+   "6": {
+    "name": "color",
+    "entries": 1921
+   },
+   "7": {
+    "name": "dimen",
+    "entries": 1893
+   },
+   "8": {
+    "name": "drawable",
+    "entries": 1941
+   },
+   "9": {
+    "name": "fraction",
+    "entries": 14
+   },
+   "10": {
+    "name": "id",
+    "entries": 1241
+   },
+   "11": {
+    "name": "integer",
+    "entries": 86
+   },
+   "12": {
+    "name": "interpolator",
+    "entries": 10
+   },
+   "13": {
+    "name": "layout",
+    "entries": 453
+   },
+   "14": {
+    "name": "plurals",
+    "entries": 63
+   },
+   "15": {
+    "name": "raw",
+    "entries": 30
+   },
+   "16": {
+    "name": "string",
+    "entries": 2341
+   },
+   "17": {
+    "name": "style",
+    "entries": 1090
+   },
+   "19": {
+    "name": "xml",
+    "entries": 53
+   }
+  }
+ }
+}

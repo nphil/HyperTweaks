@@ -39,6 +39,10 @@ public final class TableComposer {
     public static List<String> compose(StyleTable nameMap, DesignPack pack, SlotList list, Map<String, String> framework) {
         List<String> problems = new ArrayList<>();
         for (StyleTable.Entry e : nameMap.entries) {
+            if (e.isVector()) {
+                composeVector(nameMap, e, pack, problems);
+                continue;
+            }
             Slot slot = e.slot == null ? null : list.find(e.slot);
             if (slot == null) {
                 problems.add(nameMap.table_id + ": " + e.name + " names unknown slot " + e.slot);
@@ -73,6 +77,23 @@ public final class TableComposer {
             }
         }
         return problems;
+    }
+
+    /** A file-backed entry: the pack's vector with the entry's fill, as binary XML at a path of its own. */
+    private static void composeVector(StyleTable table, StyleTable.Entry e, DesignPack pack, List<String> problems) {
+        VectorXml.Spec spec = pack.vectors.get(e.vector);
+        if (!"drawable".equals(e.type) || spec == null || spec.paths.isEmpty() || !VectorXml.validFill(e.fill)) {
+            problems.add(table.table_id + ": " + e.name + " (" + e.type + ") cannot take vector " + e.vector);
+            return;
+        }
+        for (VectorXml.PathSpec p : spec.paths) {
+            if (p.d == null || p.d.isEmpty()) {
+                problems.add(table.table_id + ": vector " + e.vector + " has an empty path");
+                return;
+            }
+        }
+        e.file = "res/drawable/ht_" + e.name + ".xml";
+        e.xml = VectorXml.build(spec, e.fill);
     }
 
     private static void composeColor(StyleTable table, StyleTable.Entry e, Slot slot, DesignPack pack, Map<String, String> framework,

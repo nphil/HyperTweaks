@@ -55,11 +55,11 @@
    "dark": "system_surface_container_high_dark"
   },
   "connect.fill": {
-   "light": "system_primary_container_light",
+   "light": "system_secondary_container_light",
    "dark": "system_primary_container_dark"
   },
   "connect.content": {
-   "light": "system_on_primary_container_light",
+   "light": "system_on_secondary_container_light",
    "dark": "system_on_primary_container_dark"
   },
   "theme.light.stroke": {
@@ -199,7 +199,7 @@
    "light": "system_on_surface_light",
    "dark": "system_on_surface_dark"
   },
-  "lock.clock.size": "100dp",
+  "lock.clock.size": "150dp",
   "lock.date.size": "13.4dp",
   "lock.clock.color": {
    "light": "system_accent2_600",
@@ -319,6 +319,45 @@
   "panel.backdrop.surface": {
    "light": "system_surface_dark",
    "dark": "system_surface_dark"
+  },
+  "recents.card.radius": "28dp",
+  "recents.header.height": "56dp",
+  "recents.header.title.size": "14sp",
+  "recents.clear.height": "48dp",
+  "recents.clear.radius": "28dp",
+  "recents.clear.text.size": "14sp",
+  "recents.icon.size": "48dp",
+  "recents.card.fill": {
+   "light": "system_surface_bright_light",
+   "dark": "system_surface_bright_dark"
+  },
+  "recents.clear.fill": {
+   "light": "system_surface_bright_light",
+   "dark": "system_surface_bright_dark"
+  },
+  "recents.text": {
+   "light": "system_on_surface_light",
+   "dark": "system_on_surface_dark"
+  },
+  "share.sheet.radius": "28dp",
+  "share.sheet.width": "624dp",
+  "share.sheet.fill": {
+   "light": "system_surface_container_low_light",
+   "dark": "system_surface_container_low_dark"
+  },
+  "share.action.fill": {
+   "light": "system_surface_container_high_light",
+   "dark": "system_surface_container_high_dark"
+  },
+  "battery.width": "20.6dp",
+  "battery.height": "12dp",
+  "battery.low": {
+   "light": "system_error_light",
+   "dark": "system_error_dark"
+  },
+  "battery.saver": {
+   "light": "system_tertiary_light",
+   "dark": "system_tertiary_dark"
   }
  },
  "expect": {
@@ -342,5 +381,174 @@
   "volume.corner": "@volume.corner",
   "volume.card.corner": "@volume.card.corner",
   "volume.blur": "@volume.blur.radius"
+ },
+ "vectors": {
+  "wifi.0": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M10,16.6L7.45,14.05A3.6,3.6 0 0 1 12.55,14.05Z",
+     "a": 0.3,
+     "s": 0.8
+    },
+    {
+     "d": "M4.06,10.66A8.4,8.4 0 0 1 15.94,10.66L14.1,12.5A5.8,5.8 0 0 0 5.9,12.5Z",
+     "a": 0.3,
+     "s": 0.8
+    },
+    {
+     "d": "M0.67,7.27A13.2,13.2 0 0 1 19.33,7.27L17.5,9.1A10.6,10.6 0 0 0 2.5,9.1Z",
+     "a": 0.3,
+     "s": 0.8
+    }
+   ]
+  },
+  "wifi.1": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M10,16.6L7.45,14.05A3.6,3.6 0 0 1 12.55,14.05Z",
+     "s": 0.8
+    },
+    {
+     "d": "M4.06,10.66A8.4,8.4 0 0 1 15.94,10.66L14.1,12.5A5.8,5.8 0 0 0 5.9,12.5Z",
+     "a": 0.3,
+     "s": 0.8
+    },
+    {
+     "d": "M0.67,7.27A13.2,13.2 0 0 1 19.33,7.27L17.5,9.1A10.6,10.6 0 0 0 2.5,9.1Z",
+     "a": 0.3,
+     "s": 0.8
+    }
+   ]
+  },
+  "wifi.2": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M10,16.6L7.45,14.05A3.6,3.6 0 0 1 12.55,14.05Z",
+     "s": 0.8
+    },
+    {
+     "d": "M4.06,10.66A8.4,8.4 0 0 1 15.94,10.66L14.1,12.5A5.8,5.8 0 0 0 5.9,12.5Z",
+     "s": 0.8
+    },
+    {
+     "d": "M0.67,7.27A13.2,13.2 0 0 1 19.33,7.27L17.5,9.1A10.6,10.6 0 0 0 2.5,9.1Z",
+     "a": 0.3,
+     "s": 0.8
+    }
+   ]
+  },
+  "wifi.3": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M10,16.6L7.45,14.05A3.6,3.6 0 0 1 12.55,14.05Z",
+     "s": 0.8
+    },
+    {
+     "d": "M4.06,10.66A8.4,8.4 0 0 1 15.94,10.66L14.1,12.5A5.8,5.8 0 0 0 5.9,12.5Z",
+     "s": 0.8
+    },
+    {
+     "d": "M0.67,7.27A13.2,13.2 0 0 1 19.33,7.27L17.5,9.1A10.6,10.6 0 0 0 2.5,9.1Z",
+     "s": 0.8
+    }
+   ]
+  },
+  "signal.0": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "a": 0.3,
+     "s": 1.6
+    }
+   ]
+  },
+  "signal.1": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "a": 0.3,
+     "s": 1.6
+    },
+    {
+     "d": "M3.2,16.2L6.6,16.2L6.6,13.1Z",
+     "s": 1.6
+    }
+   ]
+  },
+  "signal.2": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "a": 0.3,
+     "s": 1.6
+    },
+    {
+     "d": "M3.2,16.2L10,16.2L10,10Z",
+     "s": 1.6
+    }
+   ]
+  },
+  "signal.3": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "a": 0.3,
+     "s": 1.6
+    },
+    {
+     "d": "M3.2,16.2L13.4,16.2L13.4,6.9Z",
+     "s": 1.6
+    }
+   ]
+  },
+  "signal.4": {
+   "w": 20,
+   "h": 20,
+   "vw": 20,
+   "vh": 20,
+   "paths": [
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "a": 0.3,
+     "s": 1.6
+    },
+    {
+     "d": "M3.2,16.2L16.8,16.2L16.8,3.8Z",
+     "s": 1.6
+    }
+   ]
+  }
  }
 }

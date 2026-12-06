@@ -20,6 +20,7 @@ import java.util.TreeSet;
 public final class ArscWriter {
     private static final int NO_ENTRY = 0xFFFFFFFF;
     private static final int T_REF = 0x01;
+    private static final int T_STRING = 0x03;
     private static final int T_DIM = 0x05;
     private static final int T_FLOAT = 0x04;
     private static final int T_INT_DEC = 0x10;
@@ -94,6 +95,13 @@ public final class ArscWriter {
             StyleTable.TypeInfo info = layout.types.get(Integer.toString(i));
             typeNames.add(info != null ? info.name : "t" + i);
         }
+        // File-backed entries (B12j vectors) point at a path in the table's global string pool; the engine serves that path's bytes.
+        List<String> files = new ArrayList<>();
+        for (StyleTable.Entry e : chosen) {
+            if (e.isVector()) {
+                files.add(e.file);
+            }
+        }
         byte[] typePool = utf8Pool(typeNames);
         byte[] keyPool = utf8Pool(keyList);
 
@@ -133,7 +141,10 @@ public final class ArscWriter {
                     }
                     int dtype;
                     int val;
-                    if ("color".equals(e.type)) {
+                    if (e.isVector()) {
+                        dtype = T_STRING;
+                        val = files.indexOf(e.file);
+                    } else if ("color".equals(e.type)) {
                         dtype = T_REF;
                         boolean night = isNight(cfg) && e.ref_night_id != null;
                         val = (int) Long.parseLong((night ? e.ref_night_id : e.ref_id).substring(2), 16);
@@ -178,7 +189,7 @@ public final class ArscWriter {
         System.arraycopy(name, 0, nameField, 0, Math.min(name.length, 254));
         pkg.put(nameField);
         pkg.putInt(pkgHeader).putInt(maxType).putInt(pkgHeader + typePool.length).putInt(keyList.size()).putInt(0);
-        byte[] globalPool = utf8Pool(new ArrayList<>());
+        byte[] globalPool = utf8Pool(files);
         int total = 12 + globalPool.length + pkgSize;
         ByteBuffer out = le(total);
         out.putShort((short) 0x0002).putShort((short) 12).putInt(total).putInt(1);

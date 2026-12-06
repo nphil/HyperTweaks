@@ -166,4 +166,28 @@ public class LookSwitchesTest {
         assertTrue(LookSwitches.activeItems(SYSTEMUI, shade::contains).isEmpty());
         assertTrue(LookSwitches.activeItems(SETTINGS, all::contains).isEmpty());
     }
+
+    @Test
+    public void theLauncherSecurityCenterShareSheetAndStatusBarItemsHaveSwitchesOfTheirOwn() {
+        Set<String> recents = on(LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.ITEM_RECENTS);
+        assertEquals(Set.of("recents"), LookSwitches.activeSurfaces("com.miui.home", recents::contains));
+        assertEquals(Set.of("recents"), LookSwitches.activeItems("com.miui.home", recents::contains));
+        Set<String> share = on(LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.ITEM_SHARE);
+        assertEquals(Set.of("share"), LookSwitches.activeSurfaces("com.android.intentresolver", share::contains));
+        assertEquals(Set.of("share"), LookSwitches.activeItems("com.android.intentresolver", share::contains));
+        Set<String> security = on(LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_SECURITY,
+            LookSwitches.ITEM_ROWS, LookSwitches.ITEM_CONTROLS);
+        assertEquals(Set.of("security"), LookSwitches.activeSurfaces("com.miui.securitycenter", security::contains));
+        assertTrue(LookSwitches.activeItems("com.miui.securitycenter", security::contains).contains("rows"));
+        Set<String> bar = on(LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.ITEM_BATTERY, LookSwitches.ITEM_STATUSICONS);
+        assertEquals(Set.of("battery", "statusicons"), LookSwitches.activeItems(SYSTEMUI, bar::contains));
+        assertTrue(LookSwitches.activeSurfaces(SYSTEMUI, bar::contains).contains("statusicons"));
+        // One host's switch turns nothing on in another host, and no host runs an item whose own switch is off.
+        for (String host : new String[]{SETTINGS, "com.miui.securitycenter"}) {
+            assertTrue(host, LookSwitches.activeItems(host, recents::contains).isEmpty());
+            assertTrue(host, LookSwitches.activeItems(host, share::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.activeItems("com.miui.home", share::contains).isEmpty());
+        assertTrue(LookSwitches.activeItems("com.miui.home", k -> false).isEmpty());
+    }
 }
