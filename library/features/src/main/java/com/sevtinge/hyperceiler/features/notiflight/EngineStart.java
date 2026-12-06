@@ -58,7 +58,7 @@ public final class EngineStart {
     }
 
     public void run() {
-        if (started) {
+        if (started || tries >= MAX_TRIES) {
             return;
         }
         if (!env.bootCompleted()) {
