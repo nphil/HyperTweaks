@@ -226,7 +226,7 @@ object LookEngine {
         val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
         val slice = am.javaClass.getMethod(
             "getHistoricalProcessExitReasons", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType
-        ).invoke(am, pkg, pid, 1, android.os.UserHandle.myUserId())
+        ).invoke(am, pkg, pid, 1, android.os.Process.myUid() / 100000)
         val list = slice?.javaClass?.getMethod("getList")?.invoke(slice) as? List<*>
         val info = list?.firstOrNull() as? android.app.ApplicationExitInfo
         info != null && info.pid == pid && LookGuard.countsAsExit(info.reason)
