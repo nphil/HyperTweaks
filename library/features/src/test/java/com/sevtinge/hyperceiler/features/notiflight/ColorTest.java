@@ -1,7 +1,7 @@
 package com.sevtinge.hyperceiler.features.notiflight;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -12,35 +12,22 @@ public class ColorTest {
     private static final int DEFAULT_BLUE = 0xFF0000FF;
 
     @Test
-    public void usersColourWinsThenTheAppsThenIconThenAccent() {
-        assertEquals(0xFFFF8000, ColorChoice.choose(0xFF8000, 0xFF00FF00, DEFAULT_BLUE, 0x112233, 0x445566));
-        assertEquals(0xFF00FF00, ColorChoice.choose(null, 0xFF00FF00, DEFAULT_BLUE, 0x112233, 0x445566));
-        assertEquals(0xFF112233, ColorChoice.choose(null, DEFAULT_BLUE, DEFAULT_BLUE, 0x112233, 0x445566));
-        assertEquals(0xFF445566, ColorChoice.choose(null, DEFAULT_BLUE, DEFAULT_BLUE, 0, 0x445566));
+    public void theAppsColourWinsThenTheIconThenTheAccent() {
+        assertEquals(0xFFFF8000, ColorChoice.choose(0xFF8000, DEFAULT_BLUE, 0x112233, 0x445566));
+        assertEquals(0xFF112233, ColorChoice.choose(DEFAULT_BLUE, DEFAULT_BLUE, 0x112233, 0x445566));
+        assertEquals(0xFF445566, ColorChoice.choose(DEFAULT_BLUE, DEFAULT_BLUE, 0, 0x445566));
+        assertEquals(0, ColorChoice.choose(0, DEFAULT_BLUE, 0x112233, 0x445566));
     }
 
     @Test
-    public void defaultColourIsRecognisedWhateverItsAlpha() {
-        assertEquals(0xFF112233, ColorChoice.choose(null, 0x000000FF, DEFAULT_BLUE, 0x112233, 0x445566));
-    }
-
-    @Test
-    public void noLightOverrideAndColourlessRequestsPassThrough() {
-        assertEquals(ColorChoice.NO_LIGHT, ColorChoice.choose(AppColors.NO_LIGHT, 0xFF00FF00, DEFAULT_BLUE, 1, 2));
-        assertEquals(0, ColorChoice.choose(null, 0, DEFAULT_BLUE, 0x112233, 0x445566));
-    }
-
-    @Test
-    public void appColoursRoundTripAndSkipJunk() {
-        AppColors c = AppColors.parse("b.app=00FF00;a.app=off;bad entry;x=12;c.app=zzzzzz;=FFFFFF");
-        assertEquals(2, c.size());
-        assertEquals(Integer.valueOf(0x00FF00), c.get("b.app"));
-        assertEquals(Integer.valueOf(AppColors.NO_LIGHT), c.get("a.app"));
-        assertNull(c.get("c.app"));
-        assertEquals("a.app=off;b.app=00FF00", c.serialize());
-        assertEquals("a.app=off;b.app=00FF00;z.app=0000FF", c.with("z.app", 0x0000FF).serialize());
-        assertEquals("a.app=off", c.without("b.app").serialize());
-        assertEquals(0, AppColors.parse(null).size());
+    public void batteryMessagesFromTheSystemNeverDriveTheLight() {
+        // Xiaomi Security's low-battery notice asks for a light with no colour; it must not beat our red blink
+        assertTrue(BatteryNotices.is("com.miui.securitycenter", "batteryNoticeNew"));
+        assertTrue(BatteryNotices.is("com.android.systemui", "BAT"));
+        assertTrue(BatteryNotices.is("com.miui.powerkeeper", "com.miui.powercenter.low"));
+        assertFalse(BatteryNotices.is("com.whatsapp", "batteryNoticeNew"));
+        assertFalse(BatteryNotices.is("com.miui.securitycenter", "other"));
+        assertFalse(BatteryNotices.is(null, "BAT"));
     }
 
     @Test

@@ -5,18 +5,30 @@ public final class Oklab {
     private Oklab() {
     }
 
-    /** {@code t} 0 gives {@code from}, 1 gives {@code to}; both and the result are 0xRRGGBB. */
+    /** {@code t} 0 gives {@code from}, 1 gives {@code to}; both and the result are 0xRRGGBB. Allocates nothing. */
     public static int mix(int from, int to, float t) {
         t = Easing.clamp01(t);
-        if (t == 0f || from == to) {
+        if (t == 0f || (from & 0xFFFFFF) == (to & 0xFFFFFF)) {
             return from & 0xFFFFFF;
         }
         if (t == 1f) {
             return to & 0xFFFFFF;
         }
-        float[] a = lab(from);
-        float[] b = lab(to);
-        return rgb(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+        double r1 = decode(LedColor.red(from)), g1 = decode(LedColor.green(from)), b1 = decode(LedColor.blue(from));
+        double r2 = decode(LedColor.red(to)), g2 = decode(LedColor.green(to)), b2 = decode(LedColor.blue(to));
+        double l1 = Math.cbrt(0.4122214708 * r1 + 0.5363325363 * g1 + 0.0514459929 * b1);
+        double m1 = Math.cbrt(0.2119034982 * r1 + 0.6806995451 * g1 + 0.1073969566 * b1);
+        double s1 = Math.cbrt(0.0883024619 * r1 + 0.2817188376 * g1 + 0.6299787005 * b1);
+        double l2 = Math.cbrt(0.4122214708 * r2 + 0.5363325363 * g2 + 0.0514459929 * b2);
+        double m2 = Math.cbrt(0.2119034982 * r2 + 0.6806995451 * g2 + 0.1073969566 * b2);
+        double s2 = Math.cbrt(0.0883024619 * r2 + 0.2817188376 * g2 + 0.6299787005 * b2);
+        double lightA = 0.2104542553 * l1 + 0.7936177850 * m1 - 0.0040720468 * s1;
+        double a1 = 1.9779984951 * l1 - 2.4285922050 * m1 + 0.4505937099 * s1;
+        double bb1 = 0.0259040371 * l1 + 0.7827717662 * m1 - 0.8086757660 * s1;
+        double lightB = 0.2104542553 * l2 + 0.7936177850 * m2 - 0.0040720468 * s2;
+        double a2 = 1.9779984951 * l2 - 2.4285922050 * m2 + 0.4505937099 * s2;
+        double bb2 = 0.0259040371 * l2 + 0.7827717662 * m2 - 0.8086757660 * s2;
+        return rgb(lightA + (lightB - lightA) * t, a1 + (a2 - a1) * t, bb1 + (bb2 - bb1) * t);
     }
 
     private static double decode(int channel) {
@@ -28,19 +40,6 @@ public final class Oklab {
         double c = Math.max(0.0, Math.min(1.0, linear));
         double v = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
         return (int) Math.round(v * 255.0);
-    }
-
-    private static float[] lab(int rgb) {
-        double r = decode(LedColor.red(rgb));
-        double g = decode(LedColor.green(rgb));
-        double b = decode(LedColor.blue(rgb));
-        double l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-        double m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-        double s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-        return new float[]{
-            (float) (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s),
-            (float) (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s),
-            (float) (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)};
     }
 
     private static int rgb(double lightness, double a, double b) {

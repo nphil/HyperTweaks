@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory android:key="prefs_key_nlapp_app">
+        <Preference
+            android:key="prefs_key_nlapp_effect"
+            android:persistent="false"
+            android:title="@string/nl_app_effect_title" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="prefs_key_nlapp_contacts" android:title="@string/nl_app_contacts_category">
+        <Preference
+            android:key="prefs_key_nlapp_add_contact"
+            android:persistent="false"
+            android:title="@string/nl_app_add_contact_title"
+            android:summary="@string/nl_app_add_contact_desc" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="prefs_key_nlapp_groups" android:title="@string/nl_app_groups_category">
+        <Preference
+            android:key="prefs_key_nlapp_add_group"
+            android:persistent="false"
+            android:title="@string/nl_app_add_group_title"
+            android:summary="@string/nl_app_add_group_desc" />
+    </PreferenceCategory>
+    <PreferenceCategory>
+        <Preference
+            android:key="prefs_key_nlapp_remove"
+            android:persistent="false"
+            android:title="@string/nl_app_remove_title"
+            android:summary="@string/nl_app_remove_desc" />
+    </PreferenceCategory>
+</PreferenceScreen>

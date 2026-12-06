@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory>
+        <fan.preference.DropDownPreference
+            android:key="prefs_key_nlfx_preset"
+            android:persistent="false"
+            android:title="@string/nl_ed_preset_title"
+            android:summary="@string/nl_ed_preset_desc" />
+        <fan.preference.DropDownPreference
+            android:key="prefs_key_nlfx_type"
+            android:persistent="false"
+            android:title="@string/nl_ed_type_title"
+            android:summary="%s" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="prefs_key_nlfx_look" android:title="@string/nl_ed_look_category">
+        <fan.preference.DropDownPreference
+            android:key="prefs_key_nlfx_source"
+            android:persistent="false"
+            android:title="@string/nl_ed_source_title"
+            android:summary="%s" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_color_count"
+            android:persistent="false"
+            android:title="@string/nl_ed_color_count_title"
+            app:defaultValue="2"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s"
+            app:maxValue="4"
+            app:minValue="2"
+            app:showSeekBarValue="true"
+            app:stepValue="1" />
+        <ColorPickerPreference
+            android:defaultValue="-1"
+            android:key="prefs_key_nlfx_color1"
+            android:persistent="false"
+            android:title="@string/nl_ed_color1_title" />
+        <ColorPickerPreference
+            android:defaultValue="-1"
+            android:key="prefs_key_nlfx_color2"
+            android:persistent="false"
+            android:title="@string/nl_ed_color2_title" />
+        <ColorPickerPreference
+            android:defaultValue="-1"
+            android:key="prefs_key_nlfx_color3"
+            android:persistent="false"
+            android:title="@string/nl_ed_color3_title" />
+        <ColorPickerPreference
+            android:defaultValue="-1"
+            android:key="prefs_key_nlfx_color4"
+            android:persistent="false"
+            android:title="@string/nl_ed_color4_title" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_brightness"
+            android:persistent="false"
+            android:title="@string/nl_ed_brightness_title"
+            android:summary="@string/nl_ed_brightness_desc"
+            app:defaultValue="100"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s %%"
+            app:maxValue="100"
+            app:minValue="1"
+            app:showSeekBarValue="true"
+            app:stepValue="1" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="prefs_key_nlfx_timing" android:title="@string/nl_ed_timing_category">
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_period"
+            android:persistent="false"
+            android:title="@string/nl_ed_period_title"
+            android:summary="@string/nl_ed_period_desc"
+            app:defaultValue="3000"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s ms"
+            app:maxValue="30000"
+            app:minValue="200"
+            app:showSeekBarValue="true"
+            app:stepValue="100" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_on"
+            android:persistent="false"
+            android:title="@string/nl_ed_on_title"
+            app:defaultValue="500"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s ms"
+            app:maxValue="5000"
+            app:minValue="50"
+            app:showSeekBarValue="true"
+            app:stepValue="50" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_off"
+            android:persistent="false"
+            android:title="@string/nl_ed_off_title"
+            app:defaultValue="2000"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s ms"
+            app:maxValue="20000"
+            app:minValue="0"
+            app:showSeekBarValue="true"
+            app:stepValue="100" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_strobe"
+            android:persistent="false"
+            android:title="@string/nl_ed_strobe_title"
+            app:defaultValue="3"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s"
+            app:maxValue="8"
+            app:minValue="1"
+            app:showSeekBarValue="true"
+            app:stepValue="1" />
+        <fan.preference.DropDownPreference
+            android:key="prefs_key_nlfx_curve"
+            android:persistent="false"
+            android:title="@string/nl_ed_curve_title"
+            android:summary="%s"
+            app:entries="@array/nl_curve_entries"
+            app:entryValues="@array/nl_curve_values" />
+        <SeekBarPreferenceCompat
+            android:key="prefs_key_nlfx_repeat"
+            android:persistent="false"
+            android:title="@string/nl_ed_repeat_title"
+            android:summary="@string/nl_ed_repeat_desc"
+            app:defaultValue="0"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s"
+            app:maxValue="30"
+            app:minValue="0"
+            app:showSeekBarValue="true"
+            app:stepValue="1" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/nl_ed_try_category">
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="prefs_key_nlfx_live"
+            android:persistent="false"
+            android:title="@string/nl_ed_live_title"
+            android:summary="@string/nl_ed_live_desc" />
+        <Preference
+            android:key="prefs_key_nlfx_preview"
+            android:persistent="false"
+            android:title="@string/nl_ed_preview_title"
+            android:summary="@string/nl_ed_preview_desc" />
+        <Preference
+            android:key="prefs_key_nlfx_save"
+            android:persistent="false"
+            android:title="@string/nl_ed_save_title"
+            android:summary="@string/nl_ed_save_desc" />
+        <Preference
+            android:key="prefs_key_nlfx_delete"
+            android:persistent="false"
+            android:title="@string/nl_ed_delete_title" />
+        <Preference
+            android:key="prefs_key_nlfx_reset"
+            android:persistent="false"
+            android:title="@string/nl_ed_reset_title"
+            android:summary="@string/nl_ed_reset_desc" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,66 +1,63 @@
 package com.sevtinge.hyperceiler.features.notiflight;
 
-import java.util.Objects;
-
-/** What the LED should do right now. */
+/** What the LED should do right now: dark, or one concrete effect (colours already filled in). */
 public final class Plan {
-    public enum Kind {OFF, SOLID, BLINK, BREATHE}
-
-    public static final Plan OFF = new Plan(Kind.OFF, 0, 0, 0);
-    /** Blinking and breathing stop after this long and the colour stays on, so the tablet can sleep. */
+    public static final Plan OFF = new Plan(null);
+    /** Moving effects stop after this long and the light stays on steadily, so the tablet can sleep. */
     public static final long ANIMATION_BUDGET_MS = 10L * 60 * 1000;
 
-    public final Kind kind;
-    /** 0xRRGGBB */
-    public final int rgb;
-    /** Blink timing (BLINK) or the length of one breath in onMs (BREATHE). */
-    public final int onMs;
-    public final int offMs;
+    /** Null for OFF. Always a steady or animated effect with FIXED colours. */
+    public final LedEffect effect;
 
-    private Plan(Kind kind, int rgb, int onMs, int offMs) {
-        this.kind = kind;
-        this.rgb = rgb & 0xFFFFFF;
-        this.onMs = onMs;
-        this.offMs = offMs;
+    private Plan(LedEffect effect) {
+        this.effect = effect;
+    }
+
+    /** A plan for a resolved effect; effects that never light give {@link #OFF}. */
+    public static Plan of(LedEffect effect) {
+        if (effect == null || !effect.lights() || effect.type == LedEffect.Type.APP) {
+            return OFF;
+        }
+        return new Plan(effect);
     }
 
     public static Plan solid(int rgb) {
-        return (rgb & 0xFFFFFF) == 0 ? OFF : new Plan(Kind.SOLID, rgb, 0, 0);
+        return (rgb & 0xFFFFFF) == 0 ? OFF : of(LedEffect.solid(rgb));
     }
 
     public static Plan blink(int rgb, int onMs, int offMs) {
-        return (rgb & 0xFFFFFF) == 0 ? OFF : new Plan(Kind.BLINK, rgb, onMs, offMs);
+        return (rgb & 0xFFFFFF) == 0 ? OFF : of(LedEffect.blink(rgb, onMs, offMs));
     }
 
     public static Plan breathe(int rgb, int periodMs) {
-        return (rgb & 0xFFFFFF) == 0 ? OFF : new Plan(Kind.BREATHE, rgb, periodMs, 0);
+        return (rgb & 0xFFFFFF) == 0 ? OFF : of(LedEffect.breathe(rgb, periodMs));
     }
 
-    public int periodMs() {
-        return onMs;
+    public boolean lit() {
+        return effect != null;
     }
 
     public boolean animated() {
-        return kind == Kind.BLINK || kind == Kind.BREATHE;
+        return effect != null && effect.animated();
     }
 
-    /** The same colour without movement. */
+    /** The same light without movement. */
     public Plan settled() {
-        return animated() ? solid(rgb) : this;
+        return effect == null || !effect.animated() ? this : of(effect.settled());
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof Plan p && p.kind == kind && p.rgb == rgb && p.onMs == onMs && p.offMs == offMs;
+        return o instanceof Plan p && java.util.Objects.equals(p.effect, effect);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(kind, rgb, onMs, offMs);
+        return java.util.Objects.hashCode(effect);
     }
 
     @Override
     public String toString() {
-        return kind + String.format(" #%06X %d/%d", rgb, onMs, offMs);
+        return effect == null ? "OFF" : effect.toString();
     }
 }

@@ -11,21 +11,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class LedAnimatorTest {
-    private static final int FRAME = Breath.FRAME_MS;
-
-    private static int red(int rgb) {
-        return LedColor.red(rgb);
-    }
+    private static final int FRAME = LedAnimator.FRAME_MS;
 
     @Test
     public void easingStartsAtZeroEndsAtOneAndNeverGoesBack() {
-        assertEquals(0f, Easing.emphasizedDecelerate(0f), 1e-4f);
-        assertEquals(1f, Easing.emphasizedDecelerate(1f), 1e-4f);
-        float last = 0f;
-        for (int i = 1; i <= 100; i++) {
-            float v = Easing.emphasizedDecelerate(i / 100f);
-            assertTrue(v >= last);
-            last = v;
+        for (Curve c : Curve.values()) {
+            assertEquals(c.name(), 0f, c.apply(0f), 1e-3f);
+            assertEquals(c.name(), 1f, c.apply(1f), 1e-3f);
+            float last = 0f;
+            for (int i = 1; i <= 100; i++) {
+                float v = c.apply(i / 100f);
+                assertTrue(c.name() + " goes back at " + i, v >= last - 1e-5f && v <= 1f + 1e-5f);
+                last = v;
+            }
         }
     }
 
@@ -34,8 +32,7 @@ public class LedAnimatorTest {
         assertEquals(0xFF0000, Oklab.mix(0xFF0000, 0x00FF00, 0f));
         assertEquals(0x00FF00, Oklab.mix(0xFF0000, 0x00FF00, 1f));
         int mid = Oklab.mix(0xFF0000, 0x00FF00, 0.5f);
-        // a raw mix is (128,128,0): dark olive, r+g = 255
-        assertTrue(LedColor.red(mid) + LedColor.green(mid) > 300);
+        assertTrue(LedColor.red(mid) + LedColor.green(mid) > 300); // a raw mix is dark olive: r+g = 255
     }
 
     @Test
@@ -48,17 +45,17 @@ public class LedAnimatorTest {
 
     @Test
     public void breatheSpendsItsEightBitStepsEvenlyNearBlack() {
+        LedEffect fx = LedEffect.breathe(0xFF0000, 4000);
         LedAnimator a = new LedAnimator();
-        a.setPlan(Plan.breathe(0xFF0000, 4000), 0);
+        a.setPlan(Plan.of(fx), 0);
         double ideal = 0;
         double shown = 0;
         int frames = 0;
         for (long t = 0; t < 4000; t += FRAME) {
             int out = a.frame(t);
-            // after the first fade the ideal is the gamma curve of the breath itself
             if (t >= LedAnimator.FADE_MS * 2) {
-                ideal += 255 * Math.pow(Breath.level(t, 4000), LedAnimator.GAMMA);
-                shown += red(out);
+                ideal += 255 * Math.pow(fx.level(t), LedAnimator.GAMMA);
+                shown += LedColor.red(out);
                 frames++;
             }
         }
@@ -67,7 +64,7 @@ public class LedAnimatorTest {
     }
 
     @Test
-    public void breatheNeverJumpsMoreThanOneStepNearBlackAndStaysInRange() {
+    public void breatheNeverJumpsMoreThanTwoStepsNearBlack() {
         LedAnimator a = new LedAnimator();
         a.setPlan(Plan.breathe(0x00FF00, 4000), 0);
         int last = 0;
@@ -82,16 +79,6 @@ public class LedAnimatorTest {
     }
 
     @Test
-    public void blinkIsDarkInItsOffTimeAndSoftAtTheEdges() {
-        assertEquals(0f, LedAnimator.blinkLevel(1000, 500, 2000), 0f);
-        assertEquals(0f, LedAnimator.blinkLevel(0, 500, 2000), 0f);
-        assertEquals(1f, LedAnimator.blinkLevel(250, 500, 2000), 0f);
-        float edge = LedAnimator.blinkLevel(LedAnimator.BLINK_RISE_MS / 2, 500, 2000);
-        assertTrue(edge > 0f && edge < 1f);
-        assertEquals(LedAnimator.blinkLevel(100, 500, 2000), LedAnimator.blinkLevel(2600, 500, 2000), 0f);
-    }
-
-    @Test
     public void changingEffectContinuesFromWhatIsShownWithNoJump() {
         LedAnimator a = new LedAnimator();
         a.setPlan(Plan.blink(0xFF0000, 500, 2000), 0);
@@ -101,8 +88,7 @@ public class LedAnimatorTest {
         }
         long now = 300 + FRAME;
         a.setPlan(Plan.breathe(0x0000FF, 3000), now);
-        int first = a.frame(now);
-        assertTrue(Math.abs(red(first) - red(before)) <= 12);
+        assertTrue(Math.abs(LedColor.red(a.frame(now)) - LedColor.red(before)) <= 12);
     }
 
     @Test
@@ -125,8 +111,7 @@ public class LedAnimatorTest {
             driver.solid(a.frame(t));
         } while (a.moving(t));
         assertEquals(0, a.frame(t + FRAME));
-        assertEquals(Map.of("red", 0, "green", 0, "blue", 0), lit);
-        driver.solid(a.frame(t + 10_000));
+        assertEquals(0, a.restingFrame());
         assertEquals(Map.of("red", 0, "green", 0, "blue", 0), lit);
     }
 
@@ -140,10 +125,48 @@ public class LedAnimatorTest {
     }
 
     @Test
-    public void snapShowsTheColourAtOnceAtFullLevel() {
+    public void theBrightnessScaleDimsEveryEffectAndNeverBelowOneStepWhileLit() {
+        LedAnimator full = new LedAnimator();
+        LedAnimator dim = new LedAnimator();
+        dim.setScale(0.3f);
+        full.setPlan(Plan.solid(0xFFFFFF), 0);
+        dim.setPlan(Plan.solid(0xFFFFFF), 0);
+        long t = LedAnimator.FADE_MS + 1;
+        assertTrue(LedColor.red(dim.frame(t)) < LedColor.red(full.frame(t)) / 4);
+        LedAnimator faint = new LedAnimator();
+        faint.setScale(0.02f);
+        faint.setPlan(Plan.solid(0x00FF00), 0);
+        faint.frame(t);
+        assertTrue(LedColor.green(faint.restingFrame()) >= 1);
+    }
+
+    @Test
+    public void theEffectsOwnBrightnessAppliesToo() {
         LedAnimator a = new LedAnimator();
-        a.snap(0x12AB34, 0);
-        assertEquals(0x12AB34, a.frame(5));
-        assertFalse(a.moving(5));
+        a.setPlan(Plan.of(LedEffect.solid(0xFFFFFF).edit().brightness(128).build()), 0);
+        int out = LedColor.red(a.frame(LedAnimator.FADE_MS + 1));
+        assertTrue("got " + out, out > 40 && out < 80); // (128/255)^2.2 of 255
+    }
+
+    @Test
+    public void aBlinkSleepsThroughItsDarkAndHeldPhases() {
+        LedAnimator a = new LedAnimator();
+        a.setPlan(Plan.blink(0xFF0000, 500, 2500), 0);
+        long t = LedAnimator.FADE_MS + 600; // after the blink's on time
+        a.frame(t);
+        assertTrue(a.moving(t));
+        assertTrue(a.steadyForMs(t) > 1500);
+        assertEquals(0, a.steadyForMs(50)); // still fading in
+    }
+
+    @Test
+    public void aFiniteEffectStopsMovingWhenItIsDone() {
+        LedAnimator a = new LedAnimator();
+        LedEffect once = new LedEffect.Builder().type(LedEffect.Type.BREATHE).source(LedEffect.Source.FIXED)
+            .colors(0xFF0000).period(1000).repeat(1).build();
+        a.setPlan(Plan.of(once), 0);
+        assertTrue(a.moving(500));
+        assertFalse(a.moving(1500));
+        assertEquals(0, a.frame(1500));
     }
 }

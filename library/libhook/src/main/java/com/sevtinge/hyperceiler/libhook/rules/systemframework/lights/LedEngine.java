@@ -5,6 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -14,27 +18,35 @@ import android.provider.Settings;
 
 import android.util.Log;
 import com.sevtinge.hyperceiler.features.notiflight.BatteryState;
-import com.sevtinge.hyperceiler.features.notiflight.Breath;
+import com.sevtinge.hyperceiler.features.notiflight.Brightness;
 import com.sevtinge.hyperceiler.features.notiflight.LedAnimator;
+import com.sevtinge.hyperceiler.features.notiflight.LedEffect;
 import com.sevtinge.hyperceiler.features.notiflight.LightPlanner;
 import com.sevtinge.hyperceiler.features.notiflight.LightRequest;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
 import com.sevtinge.hyperceiler.features.notiflight.Plan;
-import com.sevtinge.hyperceiler.features.notiflight.Rainbow;
 import com.sevtinge.hyperceiler.features.notiflight.SysfsLedDriver;
 
 import java.io.IOException;
+import java.time.LocalTime;
+import java.util.Objects;
 
 /**
  * Owns the LED while Notification light is on. Android's light requests only arrive here and are
  * handled on this engine's own thread, so the notification and battery threads never wait on the
- * LED. Everything below runs on that thread.
+ * LED. Everything below runs on that thread. With the feature off the engine lets go of the LED
+ * completely: no timers, no writes, no sensor.
  */
 final class LedEngine {
     private static final String TAG = "HyperTweaks";
     private static final int NOTIFICATION_LIGHT = 4;
     private static final int FLASH_NONE = 0;
-    private static final long TEST_WINDOW_MS = 5000;
+    /** A preview request older than this is a leftover and is ignored. */
+    private static final long PREVIEW_FRESH_MS = 5000;
+    private static final long PREVIEW_MAX_MS = 15000;
+    private static final long PREVIEW_FOREVER_MS = 10000;
+    private static final long RESCALE_MS = 30_000;
+    private static final float AMBIENT_SMOOTHING = 0.3f;
 
     private static volatile LedEngine instance;
 
@@ -46,15 +58,22 @@ final class LedEngine {
     private PowerManager.WakeLock wake;
     private LightRequest notification;
     private BatteryState battery;
+    private LightSettings settings;
     private boolean screenOn;
     private boolean dnd;
     private boolean shuttingDown;
-    private boolean testing;
-    private long testStart;
-    private long lastTest;
+    private boolean ledTouched;
     private Plan current;
     private Plan budgetSpent;
-    private long planSince;
+    private Plan previewPlan;
+    private long previewUntil;
+    private String lastPreview;
+    private float appliedScale = -1f;
+    private float ambientFactor = 1f;
+    private boolean ambientKnown;
+    private boolean sensorOn;
+    private SensorManager sensors;
+    private int plansLogged;
     private boolean warned;
 
     private final Runnable settle = () -> {
@@ -62,38 +81,50 @@ final class LedEngine {
         apply(current.settled());
     };
 
-    /** One frame of whatever effect is running; about 60 a second, and only while something moves. */
+    private final Runnable endPreview = () -> {
+        previewPlan = null;
+        replan();
+    };
+
+    private final Runnable rescaleTick = this::rescale;
+
+    private final SensorEventListener lightSensor = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            float f = Brightness.ambient(event.values[0]);
+            ambientFactor = ambientKnown ? ambientFactor + (f - ambientFactor) * AMBIENT_SMOOTHING : f;
+            ambientKnown = true;
+            rescale();
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+    };
+
+    /**
+     * One frame of whatever effect is running: about 60 a second while it moves, nothing while it
+     * holds or is dark (it sleeps until the next change), and a clean, undithered last picture when
+     * it stops.
+     */
     private final Runnable frameTick = new Runnable() {
         @Override
         public void run() {
             long now = SystemClock.uptimeMillis();
             int rgb = animator.frame(now);
-            write(() -> driver.solid(rgb));
-            if (animator.moving(now)) {
-                handler.postDelayed(this, Math.max(1, Breath.FRAME_MS - (SystemClock.uptimeMillis() - now)));
-            } else if (!current.animated()) {
+            if (!animator.moving(now)) {
+                write(() -> driver.solid(animator.restingFrame()));
                 release();
-            }
-        }
-    };
-
-    private final Runnable testTick = new Runnable() {
-        @Override
-        public void run() {
-            if (!testing) {
                 return;
             }
-            long t = SystemClock.uptimeMillis() - testStart;
-            if (Rainbow.finished(t)) {
-                testing = false;
-                current = null;
-                replan();
-                return;
+            long steady = animator.steadyForMs(now);
+            if (steady > 2L * LedAnimator.FRAME_MS) {
+                write(() -> driver.solid(animator.restingFrame()));
+                handler.postDelayed(this, steady);
+            } else {
+                write(() -> driver.solid(rgb));
+                handler.postDelayed(this, Math.max(1, LedAnimator.FRAME_MS - (SystemClock.uptimeMillis() - now)));
             }
-            long now = SystemClock.uptimeMillis();
-            animator.snap(Rainbow.colorAt(t), now);
-            write(() -> driver.solid(animator.frame(now)));
-            handler.postDelayed(this, Breath.FRAME_MS);
         }
     };
 
@@ -142,11 +173,11 @@ final class LedEngine {
     }
 
     /** Called from the light service's threads for every battery, notification or attention request. */
-    void submit(int lightId, int color, int flashMode, int onMs, int offMs) {
+    void submit(int lightId, int color, int flashMode, int onMs, int offMs, LedEffect effect) {
         if (lightId != NOTIFICATION_LIGHT) {
             return; // battery is worked out here; attention pulses are dropped
         }
-        LightRequest request = new LightRequest(color, flashMode != FLASH_NONE, onMs, offMs);
+        LightRequest request = new LightRequest(color, flashMode != FLASH_NONE, onMs, offMs, effect);
         handler.post(() -> {
             notification = request.rgb == 0 ? null : request;
             replan();
@@ -158,9 +189,11 @@ final class LedEngine {
             PowerManager pm = context.getSystemService(PowerManager.class);
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HyperTweaks:notification-light");
             wake.setReferenceCounted(false);
+            sensors = context.getSystemService(SensorManager.class);
             screenOn = pm.isInteractive();
-            lastTest = LightPrefs.testRequestedAt();
+            lastPreview = LightPrefs.preview();
             write(driver::reset);
+            ledTouched = true;
 
             BroadcastReceiver receiver = new BroadcastReceiver() {
                 @Override
@@ -207,6 +240,7 @@ final class LedEngine {
         } else if (Intent.ACTION_SHUTDOWN.equals(action)) {
             shuttingDown = true;
             handler.removeCallbacksAndMessages(null);
+            stopSensor();
             animator.clear();
             write(driver::reset);
             return;
@@ -221,43 +255,86 @@ final class LedEngine {
     }
 
     private void onPrefs() {
-        long requested = LightPrefs.testRequestedAt();
-        if (requested != lastTest) {
-            lastTest = requested;
-            long age = System.currentTimeMillis() - requested;
-            if (age >= 0 && age <= TEST_WINDOW_MS && LightPrefs.master()) {
-                startTest();
-                return;
-            }
+        String preview = LightPrefs.preview();
+        if (!Objects.equals(preview, lastPreview)) {
+            lastPreview = preview;
+            onPreviewRequest(preview);
         }
         replan();
     }
 
-    private void startTest() {
-        handler.removeCallbacks(frameTick);
-        handler.removeCallbacks(settle);
-        testing = true;
-        current = null;
-        testStart = SystemClock.uptimeMillis();
-        wake.acquire(Rainbow.DURATION_MS + 3000L);
-        handler.post(testTick);
-    }
-
-    private int plansLogged;
-
-    private void replan() {
-        if (testing || shuttingDown) {
+    /** "millis|effect": show that effect for a moment (the editor's preview). An empty effect stops it. */
+    private void onPreviewRequest(String request) {
+        previewPlan = null;
+        handler.removeCallbacks(endPreview);
+        if (request == null || !LightPrefs.master()) {
             return;
         }
-        LightSettings settings = LightPrefs.read();
-        Plan wanted = LightPlanner.plan(settings, notification, battery, screenOn, dnd);
-        Plan plan = wanted;
-        if (wanted.equals(budgetSpent)) {
-            plan = wanted.settled();
+        int bar = request.indexOf('|');
+        if (bar <= 0) {
+            return;
+        }
+        try {
+            long age = System.currentTimeMillis() - Long.parseLong(request.substring(0, bar));
+            LedEffect fx = LedEffect.parse(request.substring(bar + 1), null);
+            if (fx == null || age < 0 || age > PREVIEW_FRESH_MS) {
+                return;
+            }
+            long total = fx.totalMs();
+            long length = total >= 0 ? Math.min(PREVIEW_MAX_MS, total + 600) : PREVIEW_FOREVER_MS;
+            previewPlan = LightPlanner.preview(fx, IconColors.accent(context), IconColors.palette(context));
+            previewUntil = SystemClock.uptimeMillis() + length;
+            current = null; // a repeated preview starts from the beginning again
+            handler.postDelayed(endPreview, length);
+        } catch (NumberFormatException ignored) {
+            // not a preview request
+        }
+    }
+
+    private void replan() {
+        if (shuttingDown) {
+            return;
+        }
+        LightSettings s = LightPrefs.read();
+        settings = s;
+        if (!s.master) {
+            letGo();
+            return;
+        }
+        Plan plan;
+        if (previewPlan != null && SystemClock.uptimeMillis() < previewUntil) {
+            plan = previewPlan;
         } else {
-            budgetSpent = null;
+            previewPlan = null;
+            Plan wanted = LightPlanner.plan(s, notification, battery, screenOn, dnd, IconColors.palette(context));
+            plan = wanted;
+            if (wanted.equals(budgetSpent)) {
+                plan = wanted.settled();
+            } else {
+                budgetSpent = null;
+            }
         }
         apply(plan);
+    }
+
+    /** Feature switched off: the LED goes dark at once and nothing of ours keeps running. */
+    private void letGo() {
+        handler.removeCallbacks(frameTick);
+        handler.removeCallbacks(settle);
+        handler.removeCallbacks(endPreview);
+        handler.removeCallbacks(rescaleTick);
+        stopSensor();
+        animator.clear();
+        current = null;
+        budgetSpent = null;
+        notification = null;
+        previewPlan = null;
+        appliedScale = -1f;
+        release();
+        if (ledTouched) {
+            ledTouched = false;
+            write(driver::reset);
+        }
     }
 
     private void apply(Plan plan) {
@@ -267,23 +344,91 @@ final class LedEngine {
         handler.removeCallbacks(frameTick);
         handler.removeCallbacks(settle);
         current = plan;
-        planSince = SystemClock.uptimeMillis();
+        ledTouched = true;
         if (plansLogged < 60) {
             plansLogged++;
-            Log.i(TAG, "notification light: plan " + plan.kind + " rgb=" + Integer.toHexString(plan.rgb));
+            Log.i(TAG, "notification light: plan " + plan);
         }
-        animator.setPlan(plan, planSince);
+        appliedScale = computeScale(settings);
+        animator.setScale(appliedScale);
+        animator.setPlan(plan, SystemClock.uptimeMillis());
         frameTick.run();
+        long hold = LedAnimator.FADE_MS + 1000L; // the fade must finish even with the screen off
         if (plan.animated()) {
-            wake.acquire(Plan.ANIMATION_BUDGET_MS + 30_000L);
-            handler.postDelayed(settle, Plan.ANIMATION_BUDGET_MS);
-        } else {
-            wake.acquire(LedAnimator.FADE_MS + 1000L); // the fade must finish even with the screen off
+            long total = plan.effect.totalMs();
+            if (total >= 0) {
+                hold = total + LedAnimator.FADE_MS + 2000L;
+            } else {
+                hold = Plan.ANIMATION_BUDGET_MS + 30_000L;
+                handler.postDelayed(settle, Plan.ANIMATION_BUDGET_MS);
+            }
+        }
+        wake.acquire(hold);
+        rescale();
+    }
+
+    private float computeScale(LightSettings s) {
+        float scale = Brightness.percent(s.brightnessPercent);
+        if (s.nightDim) {
+            LocalTime now = LocalTime.now();
+            scale *= Brightness.night(now.getHour() * 60 + now.getMinute(), s.nightStartHour, s.nightEndHour, s.nightPercent);
+        }
+        if (s.ambient) {
+            scale *= ambientFactor;
+        }
+        return scale;
+    }
+
+    /**
+     * Night dimming and the room light change the brightness while the LED is lit: re-checked every
+     * 30 seconds (night) or on every sensor reading (room light; the sensor is only listened to while lit).
+     */
+    private void rescale() {
+        handler.removeCallbacks(rescaleTick);
+        LightSettings s = settings;
+        boolean lit = s != null && current != null && current.lit();
+        updateSensor(lit && s.ambient);
+        if (!lit) {
+            return;
+        }
+        float scale = computeScale(s);
+        if (Math.abs(scale - appliedScale) > 0.004f) {
+            appliedScale = scale;
+            animator.setScale(scale);
+            handler.removeCallbacks(frameTick);
+            frameTick.run();
+        }
+        if (s.nightDim) {
+            handler.postDelayed(rescaleTick, RESCALE_MS);
         }
     }
 
+    private void updateSensor(boolean wanted) {
+        if (wanted == sensorOn || sensors == null) {
+            return;
+        }
+        try {
+            if (wanted) {
+                Sensor light = sensors.getDefaultSensor(Sensor.TYPE_LIGHT);
+                if (light == null) {
+                    return;
+                }
+                sensors.registerListener(lightSensor, light, SensorManager.SENSOR_DELAY_NORMAL, handler);
+            } else {
+                sensors.unregisterListener(lightSensor);
+            }
+            sensorOn = wanted;
+        } catch (Throwable t) {
+            Log.w(TAG, "notification light: light sensor failed: " + t);
+        }
+    }
+
+    private void stopSensor() {
+        updateSensor(false);
+    }
+
     private void release() {
-        if (wake.isHeld()) {
+        if (wake != null && wake.isHeld()) {
             wake.release();
         }
     }

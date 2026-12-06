@@ -89,6 +89,19 @@ final class IconColors {
         }
     }
 
+    /** The live system palette (accent 1, 2 and 3), each at full strength for the LED. */
+    static int[] palette(Context context) {
+        try {
+            android.content.res.Resources r = context.getResources();
+            return new int[]{
+                LedColor.vivid(r.getColor(android.R.color.system_accent1_500, null)),
+                LedColor.vivid(r.getColor(android.R.color.system_accent2_500, null)),
+                LedColor.vivid(r.getColor(android.R.color.system_accent3_500, null))};
+        } catch (Throwable t) {
+            return new int[]{FALLBACK_ACCENT};
+        }
+    }
+
     /** The colour Android gives a notification that did not choose one (blue). */
     static int systemDefault() {
         if (!systemDefaultKnown) {

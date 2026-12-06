@@ -2,47 +2,105 @@
 <resources>
     <string name="nl_title">Notification light</string>
     <string name="nl_master_title">Notification light</string>
-    <string name="nl_master_desc">Lights the small coloured LED next to the front camera for every app\'s notifications, for charging and for a low battery. Switching it on needs a restart of the tablet. Switching it off darkens the light straight away.</string>
+    <string name="nl_master_desc">Uses the small coloured light next to the front camera for notifications, charging and a low battery. Needs a restart of the tablet when you switch it on. Switching it off makes the light go dark at once and leaves it to Android.</string>
     <string name="nl_when_title">When it lights up</string>
-    <string name="nl_when_desc">Android normally keeps the light dark while the screen is on.</string>
+    <string name="nl_when_desc">Android keeps the light dark while the screen is on.</string>
     <string name="nl_when_screen_off">Only with the screen off</string>
     <string name="nl_when_always">Also with the screen on</string>
     <string name="nl_dnd_title">Light up in Do Not Disturb</string>
-    <string name="nl_dnd_desc">Off: notifications keep the light dark while Do Not Disturb is on. The battery lights below are not affected by Do Not Disturb.</string>
-    <string name="nl_effect_title">How the light moves</string>
-    <string name="nl_effect_desc">Blinking and breathing keep the tablet awake while they run. After 10 minutes the colour stays on steadily instead.</string>
-    <string name="nl_effect_app">As the app asks</string>
-    <string name="nl_effect_solid">Steady</string>
-    <string name="nl_effect_blink">Blink</string>
-    <string name="nl_effect_breathe">Breathe</string>
+    <string name="nl_dnd_desc">Off: notifications stay dark while Do Not Disturb is on. The battery lights are never held back by Do Not Disturb.</string>
+
+    <string name="nl_brightness_category">Brightness</string>
+    <string name="nl_brightness_title">Light brightness</string>
+    <string name="nl_brightness_desc">The brightest the light ever gets. Each effect can be dimmer still.</string>
+    <string name="nl_night_title">Dim at night</string>
+    <string name="nl_night_desc">Makes the light softer between the two times below. It fades into the night over 20 minutes.</string>
+    <string name="nl_night_start_title">Night starts</string>
+    <string name="nl_night_end_title">Night ends</string>
+    <string name="nl_night_percent_title">Brightness at night</string>
+    <string name="nl_ambient_title">Follow the room light</string>
+    <string name="nl_ambient_desc">Softer in a dark room, full strength in daylight. The light sensor is only used while the light is on.</string>
+
+    <string name="nl_effects_category">Effects</string>
+    <string name="nl_fx_default_title">All notifications</string>
+    <string name="nl_fx_not_set">Not set</string>
     <string name="nl_battery_category">Battery</string>
     <string name="nl_charging_title">While charging</string>
-    <string name="nl_charging_desc">Amber, breathing slowly.</string>
+    <string name="nl_charging_desc">Lights while the charger is plugged in.</string>
+    <string name="nl_fx_charging_title">Charging effect</string>
     <string name="nl_full_title">When full</string>
-    <string name="nl_full_desc">Steady green while it is plugged in.</string>
+    <string name="nl_full_desc">Lights when the battery is full and still plugged in.</string>
+    <string name="nl_fx_full_title">Full-battery effect</string>
     <string name="nl_low_title">When low</string>
-    <string name="nl_low_desc">Red blink at 15% or less, until you plug it in.</string>
-    <string name="nl_colors_category">Colours</string>
-    <string name="nl_apps_title">Colour for one app</string>
-    <string name="nl_apps_desc">Pick an app, then its colour. An app you do not change uses the colour it asks for, then the colour of its icon, then your accent colour.</string>
-    <string name="nl_test_category">Test</string>
-    <string name="nl_test_title">Test the light</string>
-    <string name="nl_test_desc">Runs a rainbow for six seconds, whatever the screen or Do Not Disturb say. The light must have been on at the last restart.</string>
+    <string name="nl_low_desc">Lights until you plug it in. Battery messages from the system never light it themselves.</string>
+    <string name="nl_low_level_title">Low means this much or less</string>
+    <string name="nl_fx_low_title">Low-battery effect</string>
+
+    <string name="nl_apps_category">Apps, contacts and groups</string>
+    <string name="nl_apps_title">Add an app</string>
+    <string name="nl_apps_desc">Give one app its own effect. Inside a messaging app you can also give single contacts and group chats their own. The most specific one wins.</string>
+    <string name="nl_app_row_summary">%1$s · %2$d contacts · %3$d groups</string>
+    <string name="nl_test_category">Try it</string>
+    <string name="nl_test_title">Show the rainbow</string>
+    <string name="nl_test_desc">Plays a six second rainbow on the light, whatever the screen or Do Not Disturb say. Works when the light is switched on above.</string>
     <string name="nl_test_sent">Rainbow started</string>
-    <string name="nl_pick_title">Light colour for %1$s</string>
-    <string name="nl_own_color">The app\'s own colour</string>
-    <string name="nl_no_light">No light</string>
-    <string name="nl_summary_no_light">Never lights the LED</string>
-    <string name="nl_color_red">Red</string>
-    <string name="nl_color_orange">Orange</string>
-    <string name="nl_color_yellow">Yellow</string>
-    <string name="nl_color_green">Green</string>
-    <string name="nl_color_cyan">Cyan</string>
-    <string name="nl_color_blue">Blue</string>
-    <string name="nl_color_purple">Purple</string>
-    <string name="nl_color_pink">Pink</string>
-    <string name="nl_color_white">White</string>
-    <string name="nl_color_custom">Custom colour</string>
+
+    <string name="nl_source_own">The notification\'s own colour</string>
+    <string name="nl_source_standard">The standard colour</string>
+    <string name="nl_source_fixed">Colours I pick</string>
+    <string name="nl_source_palette">My system palette (follows it live)</string>
+    <string name="nl_source_palette_short">palette</string>
+
+    <string name="nl_ed_preset_title">Start from a preset</string>
+    <string name="nl_ed_preset_desc">Replaces the effect below. You can change anything afterwards.</string>
+    <string name="nl_ed_preset_choose">Choose…</string>
+    <string name="nl_ed_preset_saved">Mine: %1$s</string>
+    <string name="nl_ed_type_title">Effect</string>
+    <string name="nl_ed_look_category">Colour and brightness</string>
+    <string name="nl_ed_source_title">Colour from</string>
+    <string name="nl_ed_color_count_title">Number of colours</string>
+    <string name="nl_ed_color1_title">Colour 1</string>
+    <string name="nl_ed_color2_title">Colour 2</string>
+    <string name="nl_ed_color3_title">Colour 3</string>
+    <string name="nl_ed_color4_title">Colour 4</string>
+    <string name="nl_ed_brightness_title">Effect brightness</string>
+    <string name="nl_ed_brightness_desc">Together with the overall brightness on the main page.</string>
+    <string name="nl_ed_timing_category">Timing</string>
+    <string name="nl_ed_period_title">One round takes</string>
+    <string name="nl_ed_period_desc">The time for one full breath, fade, colour round or flash group.</string>
+    <string name="nl_ed_on_title">Light stays on for</string>
+    <string name="nl_ed_off_title">Then stays dark for</string>
+    <string name="nl_ed_strobe_title">Flashes in a row</string>
+    <string name="nl_ed_curve_title">How it speeds up and slows down</string>
+    <string name="nl_ed_repeat_title">Rounds before it stops</string>
+    <string name="nl_ed_repeat_desc">0 keeps going. After the last round it holds or goes dark, depending on the effect.</string>
+    <string name="nl_ed_try_category">Try and keep</string>
+    <string name="nl_ed_live_title">Live preview</string>
+    <string name="nl_ed_live_desc">Shows every change on the light as you make it. Needs the light switched on, and ignores the screen and Do Not Disturb.</string>
+    <string name="nl_ed_preview_title">Play it now</string>
+    <string name="nl_ed_preview_desc">Plays this effect on the light from the start.</string>
+    <string name="nl_ed_preview_off">Switch the notification light on first (main page).</string>
+    <string name="nl_ed_save_title">Save as a preset</string>
+    <string name="nl_ed_save_desc">Keeps this effect so you can use it again.</string>
+    <string name="nl_ed_save_hint">Name</string>
+    <string name="nl_ed_saved">Saved \"%1$s\"</string>
+    <string name="nl_ed_delete_title">Delete one of my presets</string>
+    <string name="nl_ed_reset_title">Go back to standard</string>
+    <string name="nl_ed_reset_desc">Removes your changes to this effect.</string>
+
+    <string name="nl_app_effect_title">This app\'s effect</string>
+    <string name="nl_app_contacts_category">Contacts</string>
+    <string name="nl_app_add_contact_title">Add a contact</string>
+    <string name="nl_app_add_contact_desc">For messages from one person in this app.</string>
+    <string name="nl_app_type_name">Type a name</string>
+    <string name="nl_app_pick_contact">Pick from my contacts</string>
+    <string name="nl_app_groups_category">Group chats</string>
+    <string name="nl_app_add_group_title">Add a group chat</string>
+    <string name="nl_app_add_group_desc">Type the group\'s name exactly as the chat shows it.</string>
+    <string name="nl_app_edit">Change the effect</string>
+    <string name="nl_app_remove_one">Remove</string>
+    <string name="nl_app_remove_title">Remove this app</string>
+    <string name="nl_app_remove_desc">Deletes the app\'s effect and all its contacts and groups.</string>
 
     <string-array name="nl_when_entries">
         <item>@string/nl_when_screen_off</item>
@@ -52,27 +110,44 @@
         <item>screen_off</item>
         <item>always</item>
     </string-array>
-    <string-array name="nl_effect_entries">
-        <item>@string/nl_effect_app</item>
-        <item>@string/nl_effect_solid</item>
-        <item>@string/nl_effect_blink</item>
-        <item>@string/nl_effect_breathe</item>
+    <!-- same order as LedEffect.Type: none, app, solid, blink, breathe, fade in, fade out, cross-fade, rainbow, strobe -->
+    <string-array name="nl_type_names">
+        <item>No light</item>
+        <item>As the app asks</item>
+        <item>Steady</item>
+        <item>Blink</item>
+        <item>Breathe</item>
+        <item>Fade in</item>
+        <item>Fade out</item>
+        <item>Colour cross-fade</item>
+        <item>Rainbow</item>
+        <item>Strobe</item>
     </string-array>
-    <string-array name="nl_effect_values">
-        <item>app</item>
-        <item>solid</item>
-        <item>blink</item>
-        <item>breathe</item>
+    <!-- same order as Presets.BUILT_IN -->
+    <string-array name="nl_preset_names">
+        <item>Steady</item>
+        <item>Soft blink</item>
+        <item>Slow breathe</item>
+        <item>Heartbeat</item>
+        <item>Fade in</item>
+        <item>Fade out</item>
+        <item>Aurora</item>
+        <item>Sunset</item>
+        <item>Rainbow</item>
+        <item>Strobe</item>
     </string-array>
-    <string-array name="nl_color_names">
-        <item>@string/nl_color_red</item>
-        <item>@string/nl_color_orange</item>
-        <item>@string/nl_color_yellow</item>
-        <item>@string/nl_color_green</item>
-        <item>@string/nl_color_cyan</item>
-        <item>@string/nl_color_blue</item>
-        <item>@string/nl_color_purple</item>
-        <item>@string/nl_color_pink</item>
-        <item>@string/nl_color_white</item>
+    <string-array name="nl_curve_entries">
+        <item>Even</item>
+        <item>Smooth</item>
+        <item>Gentle start, soft landing</item>
+        <item>Quick start, very soft landing</item>
+        <item>Fast, then settles</item>
+    </string-array>
+    <string-array name="nl_curve_values">
+        <item>linear</item>
+        <item>smooth</item>
+        <item>standard</item>
+        <item>emphasized</item>
+        <item>spring</item>
     </string-array>
 </resources>

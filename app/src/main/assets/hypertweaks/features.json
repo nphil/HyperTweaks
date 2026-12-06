@@ -862,12 +862,16 @@
     "system_notification_light",
     "system_notification_light_when",
     "system_notification_light_ignore_dnd",
-    "system_notification_light_effect",
     "system_notification_light_charging",
     "system_notification_light_full",
     "system_notification_light_low",
-    "system_notification_light_apps",
-    "system_notification_light_test"
+    "system_notification_light_low_level",
+    "system_notification_light_brightness",
+    "system_notification_light_night",
+    "system_notification_light_night_start",
+    "system_notification_light_night_end",
+    "system_notification_light_night_percent",
+    "system_notification_light_ambient"
    ],
    "screen": {
     "xml": "notification_light",
@@ -878,7 +882,7 @@
    ],
    "status": "untested",
    "title": "Notification light",
-   "note": "Lights the LED next to the front camera for every app, charging and low battery. Needs a restart after switching on."
+   "note": "Lights the LED next to the front camera for notifications, charging and a low battery. Design each effect (blink, breathe, fades, cross-fades, rainbow, strobe), colours, speed and brightness, with a live preview, and give single apps, contacts and group chats their own. Needs a restart after switching on."
   },
   {
    "id": "look_master",
