@@ -122,6 +122,23 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void theTwoPaneLayoutIsASurfaceOfItsOwnInSettings() {
+        Set<String> panes = on(LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.ITEM_PANES);
+        assertEquals(Set.of("panes"), LookSwitches.activeSurfaces(SETTINGS, panes::contains));
+        assertEquals(Set.of("panes"), LookSwitches.activeItems(SETTINGS, panes::contains));
+        for (String missing : new String[]{LookSwitches.MASTER, LookSwitches.LAYER_SHAPES, LookSwitches.ITEM_PANES}) {
+            Set<String> s = new HashSet<>(panes);
+            s.remove(missing);
+            assertTrue(missing, LookSwitches.activeItems(SETTINGS, s::contains).isEmpty());
+        }
+        assertTrue(LookSwitches.activeItems(SYSTEMUI, panes::contains).isEmpty());
+        // The Settings page colours (surface settings) stay off when only the layout is on.
+        Set<String> rows = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_ROWS);
+        assertEquals(Set.of("settings"), LookSwitches.activeSurfaces(SETTINGS, rows::contains));
+        assertTrue(LookSwitches.ALL_KEYS.contains(LookSwitches.ITEM_PANES));
+    }
+
+    @Test
     public void motionRunsInEveryHostThatHasASurfaceAndNeverWithoutOne() {
         Set<String> settings = on(LookSwitches.MASTER, LookSwitches.SURFACE_SETTINGS, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_MOTION);
         assertEquals(Set.of("motion"), LookSwitches.activeItems(SETTINGS, settings::contains));

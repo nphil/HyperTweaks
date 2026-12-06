@@ -104,6 +104,12 @@ public final class DesignPack {
                         problems.add("pack " + id + ": slot " + s.name() + " needs a whole number, has " + e);
                     }
                 }
+                case DECIMAL -> {
+                    String t = text(s.name());
+                    if (t == null || !t.matches("\\d+(\\.\\d+)?")) {
+                        problems.add("pack " + id + ": slot " + s.name() + " needs a decimal number, has " + e);
+                    }
+                }
             }
         }
         return problems;

@@ -205,4 +205,24 @@ public class ArscWriterTest {
         assertTrue(ArscWriter.isNight(night));
         assertTrue(!ArscWriter.isNight(day));
     }
+
+    @Test
+    public void theSplitRatioIsWrittenAsAFloatAndOnlyWithThePanesSurface() throws Exception {
+        StyleTable t = TestTables.settings();
+        StyleTable.Entry ratio = null;
+        for (StyleTable.Entry e : t.entries) {
+            if ("config_activity_embed_split_ratio".equals(e.name)) {
+                ratio = e;
+            }
+        }
+        assertNotNull(ratio);
+        assertTrue(ratio.isFloat());
+        Set<String> shapes = Set.of(StyleTable.LAYER_SHAPES);
+        String key = ((ratio.idValue() >> 16) & 0xFF) + ":" + (ratio.idValue() & 0xFFFF) + ":" + ratio.configs.get(0).config;
+        assertNull(parse(ArscWriter.build(t, shapes, Set.of("settings"))).values.get(key));
+        int[] v = parse(ArscWriter.build(t, shapes, Set.of("panes"))).values.get(key);
+        assertNotNull(v);
+        assertEquals(0x04, v[0]);
+        assertEquals(0.3636f, Float.intBitsToFloat(v[1]), 0f);
+    }
 }

@@ -1,6 +1,7 @@
 package com.sevtinge.hyperceiler.features.look;
 
 import static com.sevtinge.hyperceiler.features.look.Slot.color;
+import static com.sevtinge.hyperceiler.features.look.Slot.decimal;
 import static com.sevtinge.hyperceiler.features.look.Slot.dimen;
 import static com.sevtinge.hyperceiler.features.look.Slot.integer;
 
@@ -65,6 +66,10 @@ public final class SlotList {
             dimen("cc.tile.icon.marginTop", "dp", true, false),
             dimen("cc.tile.label.height", "dp", true, false),
             dimen("cc.tile.label.size", "dp", true, false),
+            decimal("pane.split", true, false),
+            integer("pane.split.maxwidth", true, false),
+            color("pane.divider", true, false),
+            color("pane.left.bg", false, true),
             color("cc.tile.on", true, false),
             color("cc.tile.off", true, false),
             color("cc.entry.external", true, false),

@@ -168,6 +168,9 @@ public final class LookGate {
                 if (e.ref_night_id != null) {
                     o.addProperty("b", e.ref_night_id);
                 }
+            } else if (e.isFloat()) {
+                o.addProperty("k", "f");
+                o.addProperty("d", Float.floatToIntBits(Float.parseFloat(e.ours)));
             } else if ("integer".equals(e.type)) {
                 o.addProperty("k", "i");
                 o.addProperty("d", Integer.parseInt(e.ours));

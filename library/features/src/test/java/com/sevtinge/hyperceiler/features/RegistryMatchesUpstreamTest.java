@@ -20,7 +20,7 @@ public class RegistryMatchesUpstreamTest {
         "home_recent_card_animation",
         "control_center_classic",
         "look_background_blur", "look_third_party_themes", "look_force_dark_all_apps",
-        "look_master", "look_settings", "look_dialogs", "look_shade", "look_cc", "look_volume", "look_layer_colors", "look_layer_shapes", "look_layer_type", "look_item_icons", "look_item_dialogbuttons", "look_item_rows", "look_item_controls", "look_item_title", "look_item_chevrons", "look_item_headers", "look_item_cc", "look_item_power", "look_item_lock", "look_item_motion",
+        "look_master", "look_settings", "look_dialogs", "look_shade", "look_cc", "look_volume", "look_layer_colors", "look_layer_shapes", "look_layer_type", "look_item_icons", "look_item_dialogbuttons", "look_item_rows", "look_item_controls", "look_item_title", "look_item_chevrons", "look_item_headers", "look_item_cc", "look_item_power", "look_item_lock", "look_item_motion", "look_item_panes",
         "gestures_default_home", "gestures_stays_alive", "gestures_app_thread", "gestures_tracking", "gestures_launcher_lifecycle", "gestures_home_handoff", "gestures_leaving_recents", "gestures_setting", "gestures_icon_target", "gestures_floating_icon", "gestures_icon_slot", "gestures_wallpaper_zoom", "gestures_picture_touches", "gestures_light_desktop", "gestures_no_dock", "gestures_launcher_icons", "gestures_launcher_handover", "gestures_launcher_wallpaper",
         "theme_manager_download_more", "theme_manager_local_import", "theme_manager_no_ads", "theme_manager_ai_wallpaper",
         "display_max_refresh_rate", "display_frame_rate_list", "display_ai_picture_sr", "display_ai_picture_memc",

@@ -1473,6 +1473,54 @@
      "stock": "#ff3885f8"
     }
    ]
+  },
+  {
+   "name": "config_activity_embed_split_ratio",
+   "id": "0x7f0701c0",
+   "type": "dimen",
+   "layer": "shapes",
+   "slot": "pane.split",
+   "surface": "panes",
+   "value_type": "float",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "0.45"
+    }
+   ]
+  },
+  {
+   "name": "config_activity_embed_split_max_width_dp",
+   "id": "0x7f0c0022",
+   "type": "integer",
+   "layer": "shapes",
+   "slot": "pane.split.maxwidth",
+   "surface": "panes",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "428"
+    }
+   ]
+  },
+  {
+   "name": "pad_internal_line_color",
+   "id": "0x7f060b3b",
+   "type": "color",
+   "layer": "colors",
+   "slot": "pane.divider",
+   "mode": "both",
+   "surface": "panes",
+   "configs": [
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#1a000000"
+    },
+    {
+     "config": "40000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000",
+     "stock": "#33ffffff"
+    }
+   ]
   }
  ],
  "missing": [],

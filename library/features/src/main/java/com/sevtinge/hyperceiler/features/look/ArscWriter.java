@@ -21,6 +21,7 @@ public final class ArscWriter {
     private static final int NO_ENTRY = 0xFFFFFFFF;
     private static final int T_REF = 0x01;
     private static final int T_DIM = 0x05;
+    private static final int T_FLOAT = 0x04;
     private static final int T_INT_DEC = 0x10;
     private static final int UNIT_DP = 1;
     private static final int UNIT_SP = 2;
@@ -136,6 +137,9 @@ public final class ArscWriter {
                         dtype = T_REF;
                         boolean night = isNight(cfg) && e.ref_night_id != null;
                         val = (int) Long.parseLong((night ? e.ref_night_id : e.ref_id).substring(2), 16);
+                    } else if (e.isFloat()) {
+                        dtype = T_FLOAT;
+                        val = Float.floatToIntBits(Float.parseFloat(e.ours));
                     } else if ("integer".equals(e.type)) {
                         dtype = T_INT_DEC;
                         val = Integer.parseInt(e.ours);

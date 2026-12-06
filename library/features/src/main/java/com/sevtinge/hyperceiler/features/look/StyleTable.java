@@ -66,6 +66,8 @@ public final class StyleTable {
         public String slot;
         /** For colours: {@link #MODE_LIGHT}, {@link #MODE_DARK} or {@link #MODE_BOTH}. */
         public String mode;
+        /** {@code "float"} for a float resource (the value is a decimal number, not a dimension); null otherwise. */
+        public String value_type;
         public String ours;
         public String ref;
         public String ref_id;
@@ -75,6 +77,10 @@ public final class StyleTable {
 
         public int idValue() {
             return (int) Long.parseLong(id.substring(2), 16);
+        }
+
+        public boolean isFloat() {
+            return "float".equals(value_type);
         }
 
         /** True when this value is part of one of the given surfaces ({@code null}: every surface). */

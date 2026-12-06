@@ -62,6 +62,7 @@ final class LegacyPackValues {
             "panel.backdrop.alpha", "242",
             "panel.backdrop.blend", "3",
             "panel.backdrop.surface", "0x01060097|0x01060097",
+            "pane.left.bg", "0x01060074|0x0106009f",
             "volume.track", "0x01060072|0x0106009d",
             "volume.fill", "0x01060060|0x0106008b",
             "volume.icon", "0x01060072|0x0106009d",

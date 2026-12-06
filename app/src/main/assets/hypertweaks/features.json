@@ -1192,6 +1192,22 @@
    "note": "Material 3 Expressive springs for the Control Center, the shade and Settings (Xiaomi's spring settings changed once where they are created, never per frame) and the Control Center tile corner morph on switching a tile on or off. Checked on the tablet: all 37 plugin, 3 shade and 14 Settings springs changed, frame times and memory within the limits."
   },
   {
+   "id": "look_item_panes",
+   "section": "look",
+   "target": "com.android.settings",
+   "keys": [
+    "look_item_panes"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Settings two-pane layout like Pixel: the left pane is 36.36 percent of the window, it has its own darker backdrop and there is no divider line. Not checked on the tablet yet."
+  },
+  {
    "id": "gestures_default_home",
    "section": "home",
    "target": "com.miui.home",

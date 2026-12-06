@@ -182,6 +182,11 @@ interface MotionPainter {
     val tile: SpringSpec
 }
 
+/** The two-pane layout of the Settings home: the backdrop colour of the left pane (the right pane's page colour is a table value). */
+interface PanePainter {
+    fun leftBackdrop(res: Resources): Int
+}
+
 /** The font of a pack: the asset inside the module APK and the weights of its one variable file that become the family. */
 class FontSpec(val asset: String, val weights: IntArray)
 
@@ -206,6 +211,7 @@ class PainterSet(
     volumeOf: () -> VolumePainter,
     lockOf: () -> LockClockPainter,
     motionOf: () -> MotionPainter,
+    paneOf: () -> PanePainter,
     val font: FontSpec,
 ) {
     val rows: RowPainter by lazy(rowsOf)
@@ -222,4 +228,5 @@ class PainterSet(
     val volume: VolumePainter by lazy(volumeOf)
     val lock: LockClockPainter by lazy(lockOf)
     val motion: MotionPainter by lazy(motionOf)
+    val pane: PanePainter by lazy(paneOf)
 }

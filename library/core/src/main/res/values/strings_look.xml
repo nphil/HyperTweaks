@@ -35,6 +35,8 @@
     <string name="look_google_lock_desc">Lock screen clock and date in the Google font and palette colours, and notification cards as in the shade. Charging details stay Xiaomi\'s. Needs the master switch and a layer on.</string>
     <string name="look_google_motion_title">Material 3 Expressive springs</string>
     <string name="look_google_motion_desc">Animations in the surfaces that are on (Settings, the shade, the Control Center) use the Material 3 Expressive spring values, and Control Center tiles morph their corners when they switch on or off. Needs the master switch and a layer on. Takes effect when each app next starts.</string>
+    <string name="look_google_panes_title">Pixel two-pane Settings</string>
+    <string name="look_google_panes_desc">In the two-pane Settings the left list takes 36 percent of the window on its own darker backdrop and the dividing line is gone. Needs the master switch and a layer on. Takes effect when Settings next starts.</string>
     <string name="look_google_headers_desc">Every list header is drawn in the accent colour, without capital letters. Needs the Settings look on.</string>
     <string name="look_google_cc_item_title">Palette Control Center, no glass</string>
     <string name="look_google_cc_item_desc">Tiles, sliders and cards of the Control Center become plain palette colours instead of glass. Needs the Control Center look on. The system UI restarts to apply this.</string>

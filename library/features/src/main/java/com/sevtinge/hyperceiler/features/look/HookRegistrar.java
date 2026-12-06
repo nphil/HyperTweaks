@@ -65,7 +65,9 @@ public final class HookRegistrar {
         /** The spring objects Xiaomi's code creates once (static ease fields and configs of its animation kit, read when the process or the Control Center plugin loads, and the two press configs after FolmeTouch's constructor), item 5: each is changed in place once to the pack's spring, never per frame. */
         MOTION_SPRING,
         /** Before the Wi-Fi row helper's bind and after it starts its disconnected-to-connected animators (MiuiWifiConnectPreferenceHelper.onBindViewHolder and startDisConnectedToConnectedAnim), item 1: once per Wi-Fi page open; the four animators are ended at once so the connected card has its final colours on its first frame. */
-        WIFI_CARD
+        WIFI_CARD,
+        /** After the Settings home activity builds its split-pane content (MiuiSettings.createPhoneMainFragment), item 13: once per activity creation before its first draw, never per frame; the window background becomes the pack's left backdrop and Xiaomi's 1 px divider drawable is taken off. */
+        SPLIT_PANE
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

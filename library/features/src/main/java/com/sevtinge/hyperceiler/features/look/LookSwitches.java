@@ -29,6 +29,7 @@ public final class LookSwitches {
     public static final String ITEM_POWER = "look_item_power";
     public static final String ITEM_LOCK = "look_item_lock";
     public static final String ITEM_MOTION = "look_item_motion";
+    public static final String ITEM_PANES = "look_item_panes";
     /** Pref key holding the verified record of a table (written by the app after the digest check). */
     public static final String RECORD_PREFIX = "look_verified_";
     /** Pref key of the design pack (a string, not a switch) and the pack used when it is not set. */
@@ -44,7 +45,7 @@ public final class LookSwitches {
     /** Every switch that can turn a look on, for the places that read them all. */
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
-        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION);
+        ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION, ITEM_PANES);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -59,11 +60,11 @@ public final class LookSwitches {
 
     /**
      * The surfaces a host process can show, as (switch key, surface name in the tables). SystemUI hosts six: the power key menu and the lock screen are
-     * surfaces of their own and their switches are the items', so neither depends on the volume panel.
+     * surfaces of their own and their switches are the items', so neither depends on the volume panel. Settings has its two-pane layout as a surface of its own for the same reason.
      */
     private static List<String[]> surfaceKeys(String pkg) {
         if (SETTINGS.equals(pkg)) {
-            return List.<String[]>of(new String[]{SURFACE_SETTINGS, "settings"});
+            return List.<String[]>of(new String[]{SURFACE_SETTINGS, "settings"}, new String[]{ITEM_PANES, "panes"});
         }
         if (SYSTEMUI.equals(pkg)) {
             return List.<String[]>of(new String[]{SURFACE_DIALOGS, "dialogs"}, new String[]{SURFACE_SHADE, "shade"},
@@ -150,7 +151,7 @@ public final class LookSwitches {
      * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards), {@code controls} (switch handles), {@code title} (large page title), {@code chevrons} (Wi-Fi details button), {@code headers} (list headers),
      * {@code cc} (Control Center in the palette; needs the Control Center surface itself), {@code volume} (the volume panel's track, fill and icon
      * colours from the pack; part of the volume surface, which has no item switch of its own: size without colours would be a half-converted
-     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself), {@code motion} (Material 3 Expressive springs in the surfaces that are on: Settings, the shade, the Control Center).
+     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself), {@code panes} (Settings' two-pane layout: left backdrop and no divider; the panes surface itself), {@code motion} (Material 3 Expressive springs in the surfaces that are on: Settings, the shade, the Control Center).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -189,6 +190,9 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("lock")) {
             items.add("lock");
+        }
+        if (SETTINGS.equals(pkg) && activeSurfaces(pkg, on).contains("panes")) {
+            items.add("panes");
         }
         if (on.test(ITEM_MOTION)) {
             items.add("motion");

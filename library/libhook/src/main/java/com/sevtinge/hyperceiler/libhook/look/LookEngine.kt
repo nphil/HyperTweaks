@@ -128,6 +128,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_power")) on += LookSwitches.ITEM_POWER
             if (PrefsBridge.getBoolean("look_item_lock")) on += LookSwitches.ITEM_LOCK
             if (PrefsBridge.getBoolean("look_item_motion")) on += LookSwitches.ITEM_MOTION
+            if (PrefsBridge.getBoolean("look_item_panes")) on += LookSwitches.ITEM_PANES
             val layers = LookSwitches.activeLayers(pkg) { it in on }
             val surfaces = LookSwitches.activeSurfaces(pkg) { it in on }
             items = LookSwitches.activeItems(pkg) { it in on }
@@ -498,6 +499,14 @@ object LookEngine {
                 HookStatus.look("motion", "failed:" + t.javaClass.simpleName)
             }
         }
+        if ("panes" in items) {
+            try {
+                if (!LookPanes.install(cl, itemColors)) HookStatus.look("panes", "skipped:hooks")
+            } catch (t: Throwable) {
+                XposedLog.e(TAG, "two-pane install failed", t)
+                HookStatus.look("panes", "failed:" + t.javaClass.simpleName)
+            }
+        }
         if ("volume" in items) {
             try {
                 if (!LookVolume.install(cl)) HookStatus.look("volume", "skipped:hooks")
@@ -601,6 +610,7 @@ object LookEngine {
                             when (c.kind()) {
                                 "c" -> HookStatus.look("color." + c.name(), "#%08x".format(r.getColor(id, null)))
                                 "i" -> HookStatus.look("int." + c.name(), r.getInteger(id).toString())
+                                "f" -> HookStatus.look("float." + c.name(), r.getFloat(id).toString())
                                 else -> HookStatus.look("px." + c.name(), r.getDimensionPixelSize(id).toString())
                             }
                         }
@@ -646,6 +656,7 @@ object LookEngine {
         "power" to listOf("power"),
         "lock" to listOf("lock"),
         "motion" to listOf("motion", "motion_settings", "motion_shade", "motion_cc", "motion_press", "motion_settings_left", "motion_shade_left", "motion_cc_left"),
+        "panes" to listOf("panes"),
         "volume" to listOf("volume"),
     )
     private var itemsStarted = false
@@ -661,7 +672,11 @@ object LookEngine {
             } else {
                 val tv = TypedValue()
                 r.getValue(id, tv, true)
-                tv.type == (if (c.kind() == "i") TypedValue.TYPE_INT_DEC else TypedValue.TYPE_DIMENSION) && tv.data == c.data()
+                tv.type == (when (c.kind()) {
+                    "i" -> TypedValue.TYPE_INT_DEC
+                    "f" -> TypedValue.TYPE_FLOAT
+                    else -> TypedValue.TYPE_DIMENSION
+                }) && tv.data == c.data()
             }
             if (!ok) {
                 if (c.kind() == "c") {

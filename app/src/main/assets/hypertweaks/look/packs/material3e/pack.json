@@ -240,6 +240,16 @@
    "light": "system_surface_container_light",
    "dark": "system_surface_container_dark"
   },
+  "pane.split": "0.3636",
+  "pane.split.maxwidth": "100000",
+  "pane.divider": {
+   "light": "system_surface_dim_light",
+   "dark": "system_surface_dim_dark"
+  },
+  "pane.left.bg": {
+   "light": "system_surface_dim_light",
+   "dark": "system_surface_dim_dark"
+  },
   "search.radius": "40dp",
   "search.stroke.width": "1dp",
   "search.stroke": {

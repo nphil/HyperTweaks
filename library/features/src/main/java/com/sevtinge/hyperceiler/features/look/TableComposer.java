@@ -62,6 +62,14 @@ public final class TableComposer {
                         e.ours = t;
                     }
                 }
+                case DECIMAL -> {
+                    String t = e.isFloat() ? pack.text(slot.name()) : null;
+                    if (t == null || !t.matches("\\d+(\\.\\d+)?")) {
+                        problems.add(nameMap.table_id + ": " + e.name + " (" + e.type + ") cannot take slot " + slot.name());
+                    } else {
+                        e.ours = t;
+                    }
+                }
             }
         }
         return problems;

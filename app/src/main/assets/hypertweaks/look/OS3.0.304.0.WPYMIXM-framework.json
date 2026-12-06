@@ -34,6 +34,8 @@
   "system_surface_container_lowest_dark": "0x0106009a",
   "system_surface_container_lowest_light": "0x0106006f",
   "system_surface_dark": "0x01060097",
+  "system_surface_dim_dark": "0x0106009f",
+  "system_surface_dim_light": "0x01060074",
   "system_surface_light": "0x0106006c"
  }
 }
