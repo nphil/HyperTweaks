@@ -6,42 +6,31 @@ import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createHook
-import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 
 /**
- * HYPERTWEAKS: LOOK item 1, the connected Wi-Fi card is in its final colours on the first frame of a page.
+ * HYPERTWEAKS: LOOK item 1, the connected Wi-Fi card is in its final colours on every frame.
  *
- * Xiaomi's Wi-Fi row helper (`MiuiWifiConnectPreferenceHelper`) starts every row in the disconnected state and, when the row is bound for a
- * connected network, runs four 300 ms animators from the disconnected to the connected colours (card fill alpha, title, summary and icon
- * tint). On a page just opened that is a fade from the row colour to the card colour, which with the look's two colours reads as a flash.
- * When the helper is bound for the first time (its stored last state is still -1: a page was just opened) the animators are ended in the
- * same call that starts them, so the fill and the text colours reach their final values before the row is drawn. A helper that is bound
- * again (the user connects to a network while the page is open) keeps Xiaomi's fade. Runs once per page open, never per frame; main thread.
+ * Xiaomi's Wi-Fi row helper (`MiuiWifiConnectPreferenceHelper`) runs four 300 ms animators between the disconnected and the connected colours
+ * (card fill alpha, title, summary and icon tint) whenever a row goes to or from the connected state: on a page just opened (the helper starts
+ * in the disconnected state) and again whenever a rescan hands the list a new row object or flips the state. With the look's two colours that
+ * reads as a flash on the card. The look owns the card's colours, so the animators are ended in the same call that starts them: the fill and the
+ * text colours reach their final values before the row is drawn. Runs on a state change of one row, never per frame; main thread.
  */
 internal object LookWifiCard {
     private const val TAG = "HyperTweaks.Look"
     private const val HELPER = "com.android.settings.wifi.MiuiWifiConnectPreferenceHelper"
-    private const val PVH = "androidx.preference.PreferenceViewHolder"
     private val ANIMS = arrayOf(
         "mDisConnectedToConnectedBgAnim", "mDisConnectedToConnectedTitleAnim", "mDisConnectedToConnectedSummaryAnim", "mDisConnectedToConnectedIconAnim",
     )
+    private val STARTS = arrayOf("startDisConnectedToConnectedAnim", "startConnectedToDisConnectedAnim")
 
     @Volatile
     private var off = false
 
-    /** The helper whose current bind is its first (main thread only). */
-    private var fresh: WeakReference<Any>? = null
-
     fun install(cl: ClassLoader): Boolean {
         HookRegistrar.require("WIFI_CARD")
         val cls = Class.forName(HELPER, false, cl)
-        val pvh = Class.forName(PVH, false, cl)
-        val bind = cls.getDeclaredMethod("onBindViewHolder", pvh, View::class.java)
-        val start = cls.getDeclaredMethod("startDisConnectedToConnectedAnim")
-        val last = cls.getDeclaredField("mLastState")
-        if (last.type != Int::class.javaPrimitiveType) return false
-        last.isAccessible = true
         val anims = ArrayList<Field>(ANIMS.size)
         for (name in ANIMS) {
             val f = cls.getDeclaredField(name)
@@ -49,15 +38,10 @@ internal object LookWifiCard {
             f.isAccessible = true
             anims.add(f)
         }
-        bind.createHook {
-            before { param ->
-                guarded { fresh = if (last.getInt(param.thisObject) == -1) WeakReference(param.thisObject) else null }
-            }
-        }
-        start.createHook {
-            after { param ->
-                guarded {
-                    if (fresh?.get() === param.thisObject) {
+        for (name in STARTS) {
+            cls.getDeclaredMethod(name).createHook {
+                after { param ->
+                    guarded {
                         for (f in anims) (f.get(param.thisObject) as? ValueAnimator)?.end()
                         HookStatus.look("wificard", "applied")
                     }
