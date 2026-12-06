@@ -36,11 +36,12 @@ internal object LookControls {
 
     fun install(cl: ClassLoader): Boolean {
         HookRegistrar.require("SWITCH_CREATED")
-        val helper = Class.forName(HELPER, false, cl)
-        val init = helper.getDeclaredMethod("initResource", Context::class.java, TypedArray::class.java)
-        sliderOn = helper.getDeclaredField("mSliderOn").apply { isAccessible = true }
-        sliderOff = helper.getDeclaredField("mSliderOff").apply { isAccessible = true }
-        barOff = helper.getDeclaredField("mMaskUnCheckedSlideBar").apply { isAccessible = true }
+        // Security Center's build is obfuscated: the names come from the verified table's map (stock names elsewhere).
+        val helper = Class.forName(LookNames.cls(HELPER), false, cl)
+        val init = helper.getDeclaredMethod(LookNames.member(HELPER, "initResource"), Context::class.java, TypedArray::class.java)
+        sliderOn = helper.getDeclaredField(LookNames.member(HELPER, "mSliderOn")).apply { isAccessible = true }
+        sliderOff = helper.getDeclaredField(LookNames.member(HELPER, "mSliderOff")).apply { isAccessible = true }
+        barOff = helper.getDeclaredField(LookNames.member(HELPER, "mMaskUnCheckedSlideBar")).apply { isAccessible = true }
         // The off track is a kit SmoothContainerDrawable2 (rounded clip around the bar colour) that can draw its own stroke inside its bounds and
         // fades it with the track's alpha.
         smooth = Class.forName("miuix.smooth.SmoothContainerDrawable2", false, cl).also {

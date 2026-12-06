@@ -1,7 +1,12 @@
 package com.sevtinge.hyperceiler.libhook.look
 
 import android.animation.ValueAnimator
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.libhook.base.HookStatus
@@ -16,6 +21,11 @@ import java.lang.reflect.Field
  * in the disconnected state) and again whenever a rescan hands the list a new row object or flips the state. With the look's two colours that
  * reads as a flash on the card. The look owns the card's colours, so the animators are ended in the same call that starts them: the fill and the
  * text colours reach their final values before the row is drawn. Runs on a state change of one row, never per frame; main thread.
+ *
+ * The row's two small pictures (the "2.4G/5G" band badge `wifi_band` and the lock `encryption`) are drawn by Xiaomi at 40 % alpha in a
+ * colour made for its blue card, so on the lavender card they are nearly invisible. When the helper sets the row's widget for a state
+ * (`updateWidgetDrawable`, once per state change) both get one colour filter in the connected title colour with the alpha lifted to full,
+ * and the filter is removed again when the row is not connected (rows are recycled).
  */
 internal object LookWifiCard {
     private const val TAG = "HyperTweaks.Look"
@@ -25,8 +35,15 @@ internal object LookWifiCard {
     )
     private val STARTS = arrayOf("startDisConnectedToConnectedAnim", "startConnectedToDisConnectedAnim")
 
+    private val PICTURES = arrayOf("wifi_band", "encryption")
+
     @Volatile
     private var off = false
+    private var title: Field? = null
+    private var connectedAttr: IntArray? = null
+    private var pictureIds: IntArray? = null
+    private var filterColor = 0
+    private var filter: ColorMatrixColorFilter? = null
 
     fun install(cl: ClassLoader): Boolean {
         HookRegistrar.require("WIFI_CARD")
@@ -48,8 +65,50 @@ internal object LookWifiCard {
                 }
             }
         }
+        title = cls.getDeclaredField("mTitleView").apply { isAccessible = true }
+        connectedAttr = cls.getDeclaredField("STATE_ATTR_CONNECTED").apply { isAccessible = true }.get(null) as IntArray
+        cls.getDeclaredMethod("updateWidgetDrawable", IntArray::class.java).createHook {
+            after { param ->
+                guarded { pictures(param.thisObject, param.args[0] as IntArray) }
+            }
+        }
         HookStatus.look("wificard", "waiting")
         return true
+    }
+
+    private fun pictures(helper: Any?, state: IntArray) {
+        val tv = title?.get(helper) as? TextView ?: return
+        val ids = pictureIds ?: IntArray(PICTURES.size) { tv.resources.getIdentifier(PICTURES[it], "id", tv.context.packageName) }.also { pictureIds = it }
+        val connected = state === connectedAttr
+        val color = tv.currentTextColor
+        if (connected && (filter == null || color != filterColor)) {
+            val a = ((color ushr 24) / 255f)
+            // R, G, B from the colour; alpha x2.5 (Xiaomi draws both pictures at 40 %, so they come out solid).
+            filter = ColorMatrixColorFilter(ColorMatrix(floatArrayOf(
+                0f, 0f, 0f, 0f, ((color shr 16) and 0xFF).toFloat(),
+                0f, 0f, 0f, 0f, ((color shr 8) and 0xFF).toFloat(),
+                0f, 0f, 0f, 0f, (color and 0xFF).toFloat(),
+                0f, 0f, 0f, 2.5f * a, 0f,
+            )))
+            filterColor = color
+        }
+        var node: View? = tv
+        var depth = 0
+        while (node != null && depth < 8) {
+            val g = node as? ViewGroup
+            if (g != null) {
+                var found = false
+                for (id in ids) {
+                    val iv = g.findViewById<View>(id) as? ImageView ?: continue
+                    found = true
+                    val want = if (connected) filter else null
+                    if (iv.colorFilter !== want) iv.colorFilter = want
+                }
+                if (found) return
+            }
+            node = node.parent as? View
+            depth++
+        }
     }
 
     private inline fun guarded(block: () -> Unit) {

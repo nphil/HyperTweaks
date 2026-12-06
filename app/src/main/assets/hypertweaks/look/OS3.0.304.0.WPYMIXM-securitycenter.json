@@ -1476,7 +1476,12 @@
   "miuix.recyclerview.card.CardItemDecoration#mGroupDrawable": "p",
   "miuix.recyclerview.card.base.ViewOutlineHelper": "wc.c",
   "miuix.recyclerview.card.base.ViewOutlineHelper#setItemCardOutline": "d",
-  "miuix.recyclerview.card.base.ViewOutlineHelper#setOutline": "e"
+  "miuix.recyclerview.card.base.ViewOutlineHelper#setOutline": "e",
+  "miuix.slidingwidget.widget.SlidingButtonHelper": "miuix.slidingwidget.widget.b",
+  "miuix.slidingwidget.widget.SlidingButtonHelper#initResource": "w",
+  "miuix.slidingwidget.widget.SlidingButtonHelper#mMaskUnCheckedSlideBar": "y",
+  "miuix.slidingwidget.widget.SlidingButtonHelper#mSliderOff": "d",
+  "miuix.slidingwidget.widget.SlidingButtonHelper#mSliderOn": "a"
  },
  "names_apk": "ef7f8aaff10ce3bd9a503688dc0402bec25c6d6b5830d6598048b33a58256110"
 }
