@@ -60,7 +60,7 @@ public class GuardChannelTest {
     @Test
     public void aReArmClearsTheMarkersOnceAndOnlyWhenNewer() throws Exception {
         Path dir = tmp.getRoot().toPath();
-        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart();
+        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart(100 + i, p -> true);
         assertTrue(GestureGuard.processGuard(dir).isTripped());
 
         assertFalse("no re-arm requested yet", GuardChannel.consumeRearm(dir, GuardChannel.GESTURES, 0, () -> {
@@ -72,7 +72,7 @@ public class GuardChannelTest {
         assertFalse(GestureGuard.processGuard(dir).isTripped());
 
         // the same request seen again does nothing: a later trip survives until the user re-arms again
-        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart();
+        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart(100 + i, p -> true);
         assertFalse(GuardChannel.consumeRearm(dir, GuardChannel.GESTURES, 5000, () -> {
             throw new AssertionError("must not clear twice");
         }));
@@ -84,7 +84,7 @@ public class GuardChannelTest {
     @Test
     public void aReArmOfOneGuardLeavesTheOtherAlone() throws Exception {
         Path dir = tmp.getRoot().toPath();
-        for (int i = 0; i < 3; i++) new LookGuard(dir).onStart();
+        for (int i = 0; i < 3; i++) new LookGuard(dir).onStart(100 + i, p -> true);
         assertTrue(GuardChannel.consumeRearm(dir, GuardChannel.GESTURES, 5000, () -> GestureGuard.processGuard(dir).rearm()));
         assertTrue(new LookGuard(dir).isTripped());
         assertTrue(Files.exists(dir.resolve("gestures-rearm-seen")));
