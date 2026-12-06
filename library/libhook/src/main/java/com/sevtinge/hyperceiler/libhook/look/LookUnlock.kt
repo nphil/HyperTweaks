@@ -184,15 +184,17 @@ internal object LookUnlock {
         box.set(Math.round(left), Math.round(top), Math.round(left + line.width()), Math.round(top + line.height()))
         if (box.isEmpty) return
         k.offsetDescendantRectToMyCoords(digit, box)
-        val dx = Math.round(k.width / 2f - box.exactCenterX())
+        // Sideways: Xiaomi's digit view reports a line start of about half a million pixels (its layout is that wide, the text is drawn by
+        // the view itself), so the text's position cannot be read sideways. The digit already sits at the key's middle sideways (it is
+        // laid out centred in the key); only the up/down position is corrected.
+        val dx = 0
         val dy = Math.round(k.height / 2f - box.exactCenterY())
         val plausible = KeyCentre.plausible(dx.toFloat(), dy.toFloat(), k.width, k.height)
         val x = digit.translationX + dx
         val y = digit.translationY + dy
         // the ink after the move must lie inside the key
-        val afterL = box.left + dx
         val afterT = box.top + dy
-        val inside = afterL >= 0 && afterT >= 0 && afterL + box.width() <= k.width && afterT + box.height() <= k.height
+        val inside = afterT >= 0 && afterT + box.height() <= k.height
         val seen = digit.visibility == View.VISIBLE && digit.alpha > 0f &&
             digit.currentTextColor != unlock.keyFill(k.resources)
         if (inside && seen && plausible) {
