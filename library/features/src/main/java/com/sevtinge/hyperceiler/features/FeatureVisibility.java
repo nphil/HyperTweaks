@@ -51,7 +51,12 @@ public final class FeatureVisibility {
 
     /** State for a preference key; a key no feature lists is HIDDEN. */
     public State stateOfKey(String key) {
-        Feature f = registry.byKey(FeatureRegistry.stripPrefix(key));
+        String k = FeatureRegistry.stripPrefix(key);
+        Feature f = registry.byKey(k);
+        if (f == null) {
+            String owner = InfraKeys.rowOwner(k);
+            f = owner == null ? null : registry.byKey(owner);
+        }
         return f == null ? State.HIDDEN : stateOf(f);
     }
 }

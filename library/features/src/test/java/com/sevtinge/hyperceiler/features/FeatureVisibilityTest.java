@@ -54,6 +54,20 @@ public class FeatureVisibilityTest {
     }
 
     @Test
+    public void notificationLightRowsFollowTheirFeatureAndNothingElseIsBorrowed() {
+        String json = "{\"sections\":[{\"id\":\"s\",\"title\":\"t\",\"order\":1}],\"features\":["
+            + "{\"id\":\"system_notification_light\",\"section\":\"s\",\"target\":\"p\",\"keys\":[\"system_notification_light\"],"
+            + "\"screen\":{\"xml\":\"x\"},\"status\":\"untested\"}]}";
+        FeatureRegistry r = FeatureRegistry.parse(new StringReader(json));
+        for (String row : new String[]{"open_default", "open_charging", "open_full", "open_low", "add_app", "test"}) {
+            String key = "prefs_key_system_notification_light_" + row;
+            assertEquals(row, HIDDEN, new FeatureVisibility(r, false, 3f, p -> true).stateOfKey(key));
+            assertEquals(row, VISIBLE, new FeatureVisibility(r, true, 3f, p -> true).stateOfKey(key));
+        }
+        assertEquals(HIDDEN, new FeatureVisibility(r, true, 3f, p -> true).stateOfKey("prefs_key_system_notification_light_other"));
+    }
+
+    @Test
     public void prefixedKeysResolve() {
         assertEquals(VISIBLE, visibility(false, 3f).stateOfKey("prefs_key_kv"));
     }

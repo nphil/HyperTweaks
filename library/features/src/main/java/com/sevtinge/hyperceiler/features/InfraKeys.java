@@ -22,4 +22,17 @@ public final class InfraKeys {
             || k.equals("system_notification_light_preview")
             || k.startsWith("system_notification_light_fx_");
     }
+
+    /**
+     * The feature whose screen shows a row that stores nothing: the notification light's effect, per-app and test rows only open
+     * another screen or play the light. Such a row is shown exactly when its feature is; null for every other key.
+     */
+    public static String rowOwner(String key) {
+        String k = FeatureRegistry.stripPrefix(key);
+        if (k.startsWith("system_notification_light_open_") || k.equals("system_notification_light_add_app")
+            || k.equals("system_notification_light_test")) {
+            return "system_notification_light";
+        }
+        return null;
+    }
 }
