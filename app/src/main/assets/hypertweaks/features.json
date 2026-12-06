@@ -871,7 +871,13 @@
     "system_notification_light_night_start",
     "system_notification_light_night_end",
     "system_notification_light_night_percent",
-    "system_notification_light_ambient"
+    "system_notification_light_ambient",
+    "system_notification_light_open_default",
+    "system_notification_light_open_charging",
+    "system_notification_light_open_full",
+    "system_notification_light_open_low",
+    "system_notification_light_add_app",
+    "system_notification_light_test"
    ],
    "screen": {
     "xml": "notification_light",
