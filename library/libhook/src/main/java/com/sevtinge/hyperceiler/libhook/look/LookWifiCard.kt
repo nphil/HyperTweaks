@@ -47,7 +47,12 @@ internal object LookWifiCard {
 
     fun install(cl: ClassLoader): Boolean {
         HookRegistrar.require("WIFI_CARD")
-        val cls = Class.forName(HELPER, false, cl)
+        // A host without the helper (Security Center) has no Wi-Fi card: nothing to style, nothing to report.
+        val cls = try {
+            Class.forName(HELPER, false, cl)
+        } catch (_: ClassNotFoundException) {
+            return true
+        }
         val anims = ArrayList<Field>(ANIMS.size)
         for (name in ANIMS) {
             val f = cls.getDeclaredField(name)
@@ -76,8 +81,14 @@ internal object LookWifiCard {
         return true
     }
 
+    private var calls = 0
+
     private fun pictures(helper: Any?, state: IntArray) {
-        val tv = title?.get(helper) as? TextView ?: return
+        val tv = title?.get(helper) as? TextView
+        if (tv == null) {
+            HookStatus.look("wifibadge", "calls=${++calls} title=null")
+            return
+        }
         val ids = pictureIds ?: IntArray(PICTURES.size) { tv.resources.getIdentifier(PICTURES[it], "id", tv.context.packageName) }.also { pictureIds = it }
         val connected = state === connectedAttr
         val color = tv.currentTextColor
@@ -104,11 +115,15 @@ internal object LookWifiCard {
                     val want = if (connected) filter else null
                     if (iv.colorFilter !== want) iv.colorFilter = want
                 }
-                if (found) return
+                if (found) {
+                    HookStatus.look("wifibadge", "calls=${++calls} connected=$connected color=${Integer.toHexString(color)} depth=$depth")
+                    return
+                }
             }
             node = node.parent as? View
             depth++
         }
+        HookStatus.look("wifibadge", "calls=${++calls} connected=$connected not found")
     }
 
     private inline fun guarded(block: () -> Unit) {
