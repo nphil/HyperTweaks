@@ -14,22 +14,24 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 public class GestureGuardTest {
+    private int pid = 100;
+
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
 
     @Test
     public void twoStartsThatNeverSurvivedTripTheGesturesAtTheThirdStart() throws Exception {
         Path dir = tmp.getRoot().toPath();
-        assertEquals(LookGuard.Outcome.APPLY, GestureGuard.processGuard(dir).onStart());
-        assertEquals(LookGuard.Outcome.APPLY, GestureGuard.processGuard(dir).onStart());
-        assertEquals(LookGuard.Outcome.TRIPPED, GestureGuard.processGuard(dir).onStart());
+        assertEquals(LookGuard.Outcome.APPLY, GestureGuard.processGuard(dir).onStart(++pid, p -> true));
+        assertEquals(LookGuard.Outcome.APPLY, GestureGuard.processGuard(dir).onStart(++pid, p -> true));
+        assertEquals(LookGuard.Outcome.TRIPPED, GestureGuard.processGuard(dir).onStart(++pid, p -> true));
         assertTrue(GestureGuard.processGuard(dir).isTripped());
     }
 
     @Test
     public void theGesturesAndTheLookKeepSeparateMarkersInOneFolder() throws Exception {
         Path dir = tmp.getRoot().toPath();
-        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart();
+        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart(++pid, p -> true);
         assertTrue(GestureGuard.processGuard(dir).isTripped());
         assertFalse(new LookGuard(dir).isTripped());
         // the look starting fine does not clear the gestures' count, nor the other way round
@@ -42,15 +44,15 @@ public class GestureGuardTest {
         Path dir = tmp.getRoot().toPath();
         for (int i = 0; i < 4; i++) {
             LookGuard g = GestureGuard.processGuard(dir);
-            assertEquals(LookGuard.Outcome.APPLY, g.onStart());
+            assertEquals(LookGuard.Outcome.APPLY, g.onStart(++pid, p -> true));
             g.clear();
         }
-        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart();
+        for (int i = 0; i < 3; i++) GestureGuard.processGuard(dir).onStart(++pid, p -> true);
         LookGuard g = GestureGuard.processGuard(dir);
         assertTrue(g.isTripped());
         g.rearm();
         assertFalse(g.isTripped());
-        assertEquals(LookGuard.Outcome.APPLY, g.onStart());
+        assertEquals(LookGuard.Outcome.APPLY, g.onStart(++pid, p -> true));
     }
 
     @Test

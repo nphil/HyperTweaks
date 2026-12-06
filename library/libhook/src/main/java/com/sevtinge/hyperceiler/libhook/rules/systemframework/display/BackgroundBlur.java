@@ -20,6 +20,7 @@ package com.sevtinge.hyperceiler.libhook.rules.systemframework.display;
 
 import com.sevtinge.hyperceiler.common.log.XposedLog;
 import com.sevtinge.hyperceiler.libhook.base.BaseHook;
+import com.sevtinge.hyperceiler.libhook.base.HookStatus;
 
 import java.lang.reflect.Method;
 
@@ -42,6 +43,10 @@ public class BackgroundBlur extends BaseHook {
         try {
             setProp();
             XposedLog.d(TAG, "Enabled Advanced Materials Successfully!");
+            // HYPERTWEAKS: this path installs no hook (it sets the flags directly), so no install event would reach the status file and the rule
+            // would read "no-op" although it did its work. Report it as attached, with the reason.
+            HookStatus.ruleEvent(getClass().getName(), "INSTALLED");
+            HookStatus.look("background_blur", "flags set directly at start (no hook needed)");
         } catch (Throwable e) {
             XposedLog.w(TAG, "Failed to turn on advanced materials!Try the second method...");
             Method[] methods = SystemProperties.getDeclaredMethods();

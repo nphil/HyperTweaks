@@ -152,7 +152,7 @@ object LookEngine {
                 GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:crash-watch")
                 return skip("tripped:crash-watch")
             }
-            if (guard.onStart() == LookGuard.Outcome.TRIPPED) {
+            if (guard.onStart(android.os.Process.myPid()) { exitCountsAsFailure(pkg, it) } == LookGuard.Outcome.TRIPPED) {
                 GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:in-process")
                 return skip("tripped:in-process")
             }
@@ -214,6 +214,25 @@ object LookEngine {
         } finally {
             HookStatus.look("style_init_ms", "%.2f".format((SystemClock.elapsedRealtimeNanos() - t0) / 1_000_000.0))
         }
+    }
+
+    /**
+     * Whether the earlier process [pid] of this package ended in a real failure (crash, native crash, ANR, initialisation failure), by the
+     * system's own record of how it exited. Asked only when an earlier start was left uncleared; a force-stop, the low-memory killer or a
+     * restart is not a failure, and neither is a pid the system has no record of. Any error reading the record also counts as no
+     * failure: the system_server line of the guard still sees crashes.
+     */
+    private fun exitCountsAsFailure(pkg: String, pid: Int): Boolean = try {
+        val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)
+        val slice = am.javaClass.getMethod(
+            "getHistoricalProcessExitReasons", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType
+        ).invoke(am, pkg, pid, 1, android.os.UserHandle.myUserId())
+        val list = slice?.javaClass?.getMethod("getList")?.invoke(slice) as? List<*>
+        val info = list?.firstOrNull() as? android.app.ApplicationExitInfo
+        info != null && info.pid == pid && LookGuard.countsAsExit(info.reason)
+    } catch (t: Throwable) {
+        XposedLog.e(TAG, "exit record not read", t)
+        false
     }
 
     /**

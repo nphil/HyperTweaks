@@ -9,6 +9,8 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 public class LookGuardClearTest {
+    private int pid = 100;
+
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
 
@@ -40,7 +42,7 @@ public class LookGuardClearTest {
         Path dir = tmp.getRoot().toPath();
         for (int i = 0; i < 6; i++) {
             LookGuard g = new LookGuard(dir);
-            assertTrue("start " + i, g.onStart() == LookGuard.Outcome.APPLY);
+            assertTrue("start " + i, g.onStart(++pid, p -> true) == LookGuard.Outcome.APPLY);
             LookGuardClear c = new LookGuardClear();
             c.onFrameDrawn();
             if (c.onIdle()) {
@@ -53,8 +55,8 @@ public class LookGuardClearTest {
     @Test
     public void startsThatDieBeforeTheirFirstFrameStillTrip() throws Exception {
         Path dir = tmp.getRoot().toPath();
-        new LookGuard(dir).onStart();
-        new LookGuard(dir).onStart();
-        assertTrue(new LookGuard(dir).onStart() == LookGuard.Outcome.TRIPPED);
+        new LookGuard(dir).onStart(++pid, p -> true);
+        new LookGuard(dir).onStart(++pid, p -> true);
+        assertTrue(new LookGuard(dir).onStart(++pid, p -> true) == LookGuard.Outcome.TRIPPED);
     }
 }

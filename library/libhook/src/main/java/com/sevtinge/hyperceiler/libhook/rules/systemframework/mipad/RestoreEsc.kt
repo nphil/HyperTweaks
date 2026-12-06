@@ -20,6 +20,7 @@ package com.sevtinge.hyperceiler.libhook.rules.systemframework.mipad
 
 
 import com.sevtinge.hyperceiler.libhook.base.BaseHook
+import com.sevtinge.hyperceiler.libhook.base.HookStatus
 import io.github.lingqiqi5211.ezhooktool.core.findAllMethods
 import io.github.lingqiqi5211.ezhooktool.xposed.dsl.createBeforeHook
 import io.github.lingqiqi5211.ezhooktool.xposed.java.Deoptimizers
@@ -34,5 +35,9 @@ object RestoreEsc : BaseHook() {
         findClass("com.android.server.input.config.InputCommonConfig").findAllMethods { name("setPadMode") }.single().createBeforeHook {
                 it.args[0] = false
             }
+        // HYPERTWEAKS: these hooks are made without the observed hook path, so no install event reached the status file and the rule read
+        // "no-op". Reaching this line means every lookup above succeeded (a missing class or method throws): report it as attached.
+        HookStatus.ruleEvent(javaClass.name, "INSTALLED")
+        HookStatus.look("esc_key", "padmode hooks installed; acts when the keyboard is attached")
     }
 }
