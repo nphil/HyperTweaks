@@ -65,10 +65,14 @@ public final class SysfsLedDriver {
             }
             writer.write(CHANNELS[c], "brightness", Integer.toString(v));
             writer.write(CHANNELS[c], "trigger", "timer");
-            writer.write(CHANNELS[c], "delay_on", Integer.toString(on));
-            writer.write(CHANNELS[c], "delay_off", Integer.toString(off));
+            // From here the kernel owns the LED, even if a delay write below fails: record that first so
+            // the next change knows to detach the trigger.
             timer[c] = true;
             brightness[c] = v;
+            onMs[c] = -1;
+            offMs[c] = -1;
+            writer.write(CHANNELS[c], "delay_on", Integer.toString(on));
+            writer.write(CHANNELS[c], "delay_off", Integer.toString(off));
             onMs[c] = on;
             offMs[c] = off;
         }
