@@ -3,6 +3,7 @@ package com.sevtinge.hyperceiler.libhook.look
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge
 import com.sevtinge.hyperceiler.features.GuardChannel
+import com.sevtinge.hyperceiler.features.GuardRule
 import com.sevtinge.hyperceiler.features.gestures.GestureGroups
 import com.sevtinge.hyperceiler.features.gestures.GestureGuard
 import com.sevtinge.hyperceiler.features.look.CrashWatch
@@ -104,8 +105,8 @@ object LookCrashWatch {
                 try {
                     after = entry.timeMillis
                     val text = entry.getText(4096)
-                    val pkg = CrashWatch.packageOfReport(tag, text) ?: continue
-                    onReport(pkg, CrashWatch.incidentOfReport(tag, text), entry.timeMillis)
+                    val process = CrashWatch.processOfReport(tag, text) ?: continue
+                    onReport(process, CrashWatch.incidentOfReport(tag, text), entry.timeMillis)
                 } finally {
                     entry.close()
                 }
@@ -118,42 +119,44 @@ object LookCrashWatch {
 
     /** A crash seen by AppErrors; the process instance (pid) names the incident. */
     @JvmStatic
-    fun onCrash(pkg: String, pid: Int, timeMillis: Long) {
-        onReport(pkg, if (pid > 0) "crash:$pid" else null, timeMillis)
+    fun onCrash(process: String, pid: Int, timeMillis: Long) {
+        onReport(process, if (pid > 0) "crash:$pid" else null, timeMillis)
     }
 
-    private fun onReport(pkg: String, incident: String?, timeMillis: Long) {
+    /** One real failure (crash, native crash, ANR) of [process]; the rule is [GuardRule]'s, a trip is for the process's package. */
+    private fun onReport(process: String, incident: String?, timeMillis: Long) {
         applyRearms()
-        lookReport(pkg, incident, timeMillis)
-        gestureReport(pkg, incident, timeMillis)
+        val pkg = GuardRule.packageOf(process)
+        lookReport(pkg, process, incident, timeMillis)
+        gestureReport(pkg, process, incident, timeMillis)
     }
 
-    private fun lookReport(pkg: String, incident: String?, timeMillis: Long) {
+    private fun lookReport(pkg: String, process: String, incident: String?, timeMillis: Long) {
         try {
             if (!LookSwitches.hasSurface(pkg)) return
             // Nothing happens unless a look layer is active for this app: no file, no property, no log line.
             if (!lookActive(pkg)) return
-            if (watch.onReport(pkg, incident, timeMillis, true)) {
+            if (watch.onReport(process, incident, timeMillis, true)) {
                 val now = PropUtils.getProp(CrashWatch.TRIP_PROPERTY, "")
                 // system_server has no root shell: set the property directly (it may set persist.sys.*).
                 SystemProperties.set(CrashWatch.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
                 GuardLink.reportTripped(GuardChannel.LOOK, pkg, "tripped:crash-watch")
-                XposedLog.e(TAG, "look tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
+                XposedLog.e(TAG, "look tripped for $pkg: two failures of $process within ${GuardRule.WINDOW_MS / 60000} minutes")
             }
         } catch (t: Throwable) {
             XposedLog.e(TAG, "crash watch failed", t)
         }
     }
 
-    private fun gestureReport(pkg: String, incident: String?, timeMillis: Long) {
+    private fun gestureReport(pkg: String, process: String, incident: String?, timeMillis: Long) {
         try {
             // Nothing happens unless a gesture switch is on for this app: no file, no property, no log line.
             if (!gesturesActive(pkg)) return
-            if (gestureWatch.onReport(pkg, incident, timeMillis, true)) {
+            if (gestureWatch.onReport(process, incident, timeMillis, true)) {
                 val now = PropUtils.getProp(GestureGuard.TRIP_PROPERTY, "")
                 SystemProperties.set(GestureGuard.TRIP_PROPERTY, CrashWatch.addTripped(now, pkg))
                 GuardLink.reportTripped(GuardChannel.GESTURES, pkg, "tripped:crash-watch")
-                XposedLog.e(TAG, "gestures tripped for $pkg: two crashes within ${CrashWatch.WINDOW_MS / 60000} minutes")
+                XposedLog.e(TAG, "gestures tripped for $pkg: two failures of $process within ${GuardRule.WINDOW_MS / 60000} minutes")
             }
         } catch (t: Throwable) {
             XposedLog.e(TAG, "gesture crash watch failed", t)

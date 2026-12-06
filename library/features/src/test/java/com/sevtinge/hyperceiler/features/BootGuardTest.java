@@ -81,7 +81,30 @@ public class BootGuardTest {
         Path dir = tmp.getRoot().toPath();
         Files.writeString(dir.resolve(BootGuard.COUNTER_FILE), "garbage");
         assertEquals(BootGuard.Outcome.LOAD, guard(dir).onStart());
-        assertEquals("1", Files.readString(dir.resolve(BootGuard.COUNTER_FILE)));
+        assertEquals(1, Files.readAllLines(dir.resolve(BootGuard.COUNTER_FILE)).size());
+    }
+
+    @Test
+    public void unfinishedBootsFurtherApartThanTheWindowDoNotAddUp() throws IOException {
+        BootGuard guard = guard(tmp.getRoot().toPath());
+        long t0 = 5_000_000;
+        assertEquals(BootGuard.Outcome.LOAD, guard.onStart(t0));
+        // a power-off during boot, then a start long after: the first is too old to count
+        assertEquals(BootGuard.Outcome.LOAD, guard.onStart(t0 + GuardRule.WINDOW_MS + 1));
+        assertEquals(BootGuard.Outcome.LOAD, guard.onStart(t0 + GuardRule.WINDOW_MS + 2));
+        // now two unfinished boots are inside the window
+        assertEquals(BootGuard.Outcome.TRIPPED, guard.onStart(t0 + GuardRule.WINDOW_MS + 3));
+    }
+
+    @Test
+    public void aStartAfterBootCompletedLeavesNothingToCount() throws IOException {
+        BootGuard guard = guard(tmp.getRoot().toPath());
+        // system_server restarted many times after boot-complete (crash, kill): each boot finished before the next start
+        for (int i = 0; i < 6; i++) {
+            assertEquals(BootGuard.Outcome.LOAD, guard.onStart(1_000L + i));
+            guard.bootCompleted();
+        }
+        assertFalse(guard.isTripped());
     }
 
     @Test

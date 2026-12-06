@@ -15,6 +15,7 @@ import com.sevtinge.hyperceiler.features.look.CrashWatch
 import com.sevtinge.hyperceiler.features.look.HookRegistrar
 import com.sevtinge.hyperceiler.features.look.LookGate
 import com.sevtinge.hyperceiler.features.GuardChannel
+import com.sevtinge.hyperceiler.features.GuardRule
 import com.sevtinge.hyperceiler.features.look.LookGuard
 import com.sevtinge.hyperceiler.libhook.base.GuardLink
 import com.sevtinge.hyperceiler.features.look.LookRecordSet
@@ -218,8 +219,8 @@ object LookEngine {
     }
 
     /**
-     * Whether the earlier process [pid] of this package ended in a real failure (crash, native crash, ANR, initialisation failure), by the
-     * system's own record of how it exited. Asked only when an earlier start was left uncleared; a force-stop, the low-memory killer or a
+     * Whether the earlier process [pid] of this package ended in a real failure ([GuardRule.countsAsExit]: crash, native crash, ANR,
+     * initialisation failure), by the system's own record of how it exited. Shared by the look and the gesture guards. Asked only when an earlier start was left uncleared; a force-stop, the low-memory killer or a
      * restart is not a failure, and neither is a pid the system has no record of. Any error reading the record also counts as no
      * failure: the system_server line of the guard still sees crashes.
      */
@@ -231,7 +232,7 @@ object LookEngine {
         ).invoke(am, pkg, pid, 1, android.os.Process.myUid() / 100000)
         val list = slice?.javaClass?.getMethod("getList")?.invoke(slice) as? List<*>
         val info = list?.firstOrNull() as? android.app.ApplicationExitInfo
-        info != null && info.pid == pid && LookGuard.countsAsExit(info.reason)
+        info != null && info.pid == pid && GuardRule.countsAsExit(info.reason)
     } catch (t: Throwable) {
         XposedLog.e(TAG, "exit record not read", t)
         false

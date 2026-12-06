@@ -1,5 +1,7 @@
 package com.sevtinge.hyperceiler.features.look;
 
+import com.sevtinge.hyperceiler.features.GuardRule;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -11,8 +13,9 @@ import java.util.Set;
 
 /**
  * Crash guard S2, line (b), in the module's {@code system_server} side. It sees every crash and "not responding"
- * report of a process, including native crashes that the process itself cannot report. Two incidents of the same
- * themed package within {@link #WINDOW_MS} while the look is on for it trip that package: it is added to the
+ * report of a process, including native crashes that the process itself cannot report, and only those: the rule is
+ * {@link GuardRule}'s. Two incidents of the same process ({@code com.android.settings} and {@code com.android.settings:remote} are two)
+ * within {@link GuardRule#WINDOW_MS} while the look is on for it trip its package: it is added to the
  * trip list, which the module publishes in a system property that the themed process reads at its next start.
  * Times are persisted so that a restart of {@code system_server} does not forget them.
  *
@@ -22,8 +25,6 @@ import java.util.Set;
  * counts.
  */
 public final class CrashWatch {
-    public static final long WINDOW_MS = 10 * 60 * 1000;
-    public static final int TRIP_COUNT = 2;
     public static final String FILE = "look-crashes";
     /** System property carrying the tripped packages, comma separated. */
     public static final String TRIP_PROPERTY = "persist.sys.hypertweaks.look.tripped";
@@ -32,7 +33,7 @@ public final class CrashWatch {
     private static final String TRIPPED = "t";
     private static final String NONE = "-";
 
-    /** Lines of "package time incident state": state is counted, or tripped (kept so that a late duplicate of the incident that tripped does not count again). */
+    /** Lines of "process time incident state": state is counted, or tripped (kept so that a late duplicate of the incident that tripped does not count again). */
     private final Path file;
     private final List<String[]> reports = new ArrayList<>();
 
@@ -57,13 +58,14 @@ public final class CrashWatch {
     }
 
     /**
-     * One crash or not-responding report. Returns true when this report trips the package.
+     * One crash or not-responding report. Returns true when this report trips the process (the caller trips its package).
      *
+     * @param process the reporting process's name, as {@link #processOfReport} gives it
      * @param incident what the report is about (see {@link #incidentOfReport}), or null when unknown
      * @param lookOn whether the look is switched on for this package right now
      */
-    public synchronized boolean onReport(String pkg, String incident, long nowMs, boolean lookOn) {
-        reports.removeIf(r -> nowMs - Long.parseLong(r[1]) > WINDOW_MS);
+    public synchronized boolean onReport(String process, String incident, long nowMs, boolean lookOn) {
+        reports.removeIf(r -> !GuardRule.inWindow(Long.parseLong(r[1]), nowMs));
         if (!lookOn) {
             persist();
             return false;
@@ -71,21 +73,21 @@ public final class CrashWatch {
         String id = incident == null || incident.isEmpty() ? NONE : incident;
         if (!NONE.equals(id)) {
             for (String[] r : reports) {
-                if (r[0].equals(pkg) && r[2].equals(id)) {
+                if (r[0].equals(process) && r[2].equals(id)) {
                     return false;
                 }
             }
         }
-        reports.add(new String[]{pkg, Long.toString(nowMs), id, COUNTED});
+        reports.add(new String[]{process, Long.toString(nowMs), id, COUNTED});
         int n = 0;
         for (String[] r : reports) {
-            if (r[0].equals(pkg) && COUNTED.equals(r[3])) {
+            if (r[0].equals(process) && COUNTED.equals(r[3])) {
                 n++;
             }
         }
-        if (n >= TRIP_COUNT) {
+        if (GuardRule.trips(n)) {
             for (String[] r : reports) {
-                if (r[0].equals(pkg)) {
+                if (r[0].equals(process)) {
                     r[3] = TRIPPED;
                 }
             }
@@ -141,11 +143,10 @@ public final class CrashWatch {
     private static final java.util.regex.Pattern TOMBSTONE_LINE = java.util.regex.Pattern.compile(">>> (\\S+) <<<");
 
     /**
-     * The package behind a drop box entry of an ANR or a native crash, or null when the entry is of another kind. Tags:
+     * The process behind a drop box entry of an ANR or a native crash, or null when the entry is of another kind. Tags:
      * data_app_* and system_app_* (an ANR or native crash of a system app such as Settings) carry a "Process:" header line, SYSTEM_TOMBSTONE the ">>> name <<<" line.
-     * A process name with a colon belongs to the package before it.
      */
-    public static String packageOfReport(String tag, String text) {
+    public static String processOfReport(String tag, String text) {
         if (tag == null || text == null) {
             return null;
         }
@@ -157,12 +158,13 @@ public final class CrashWatch {
                 return null;
             }
         }
-        if (!m.find()) {
-            return null;
-        }
-        String name = m.group(1);
-        int colon = name.indexOf(':');
-        return colon > 0 ? name.substring(0, colon) : name;
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** The package behind a drop box entry (see {@link #processOfReport}): a process name with a colon belongs to the package before it. */
+    public static String packageOfReport(String tag, String text) {
+        String process = processOfReport(tag, text);
+        return process == null ? null : GuardRule.packageOf(process);
     }
 
     private static final java.util.regex.Pattern PID_HEADER = java.util.regex.Pattern.compile("(?m)^PID: (\\d+)");

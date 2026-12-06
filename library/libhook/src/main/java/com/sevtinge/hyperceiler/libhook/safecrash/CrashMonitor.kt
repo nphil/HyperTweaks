@@ -26,6 +26,7 @@ import android.os.SystemProperties
 import android.provider.Settings
 import com.sevtinge.hyperceiler.common.log.XposedLog
 import com.sevtinge.hyperceiler.common.utils.api.ProjectApi
+import com.sevtinge.hyperceiler.features.GuardRule
 import com.sevtinge.hyperceiler.libhook.base.PackageTarget
 import com.sevtinge.hyperceiler.libhook.callback.ICrashHandler
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.PackageWatchdog
@@ -48,9 +49,6 @@ class CrashMonitor(lpparam: PackageTarget) {
     companion object {
         private const val TAG = "CrashMonitor"
         private const val RECORD_KEY = "hypertweaks_crash_record_data"
-        private const val CRASH_TIME_WINDOW = 60000L
-        private const val TRIGGER_INTERVAL = 10240L
-        private const val TRIGGER_COUNT = 2
     }
 
     init {
@@ -282,9 +280,11 @@ class CrashMonitor(lpparam: PackageTarget) {
 
                     // HYPERTWEAKS: the Google look's crash guard (S2b) counts crashes of themed apps.
                     val pid = runCatching { com.sevtinge.hyperceiler.libhook.base.BaseHook.getObjectField(proc, "mPid") as? Int }.getOrNull() ?: 0
-                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(pkgName, pid, timeMillis)
+                    val processName = runCatching { com.sevtinge.hyperceiler.libhook.base.BaseHook.getObjectField(proc, "processName") as? String }.getOrNull()
+                        ?.takeIf { it.isNotEmpty() } ?: pkgName
+                    com.sevtinge.hyperceiler.libhook.look.LookCrashWatch.onCrash(processName, pid, timeMillis)
 
-                    handleCrashLogic(mContext, pkgName, timeMillis, crashInfo, longMsg, stackTrace)
+                    handleCrashLogic(mContext, pkgName, processName, timeMillis, crashInfo, longMsg, stackTrace)
                 }
             }
     }
@@ -378,11 +378,14 @@ class CrashMonitor(lpparam: PackageTarget) {
     }
 
     /**
-     * 处理崩溃记录逻辑
+     * HYPERTWEAKS: upstream's safe mode, on the shared rule ([GuardRule]). This runs only for a real Java crash (AppErrors reports nothing
+     * else), one record per crash with the process name; [GuardRule.TRIP_COUNT] crashes of the same process within [GuardRule.WINDOW_MS]
+     * send the package to safe mode. (Upstream's own rule was three crashes of one package each within ten seconds of the last.)
      */
     private fun handleCrashLogic(
         context: Context,
         pkgName: String,
+        processName: String,
         timeMillis: Long,
         crashInfo: ApplicationErrorReport.CrashInfo?,
         longMsg: String?,
@@ -390,56 +393,15 @@ class CrashMonitor(lpparam: PackageTarget) {
     ) {
         if (!CrashScope.isScopeApp(pkgName)) return
 
-        // 读取历史记录
         val records = getCrashRecords(context)
-        val iterator = records.iterator()
-
-        var shouldReport = false
-        var updated = false
-
-        // 清理超时记录
-        while (iterator.hasNext()) {
-            val record = iterator.next()
-            if (timeMillis - record.time > CRASH_TIME_WINDOW) {
-                iterator.remove()
-                updated = true
-                continue
-            }
-
-            if (record.pkg == pkgName) {
-                if (timeMillis - record.time < TRIGGER_INTERVAL) {
-                    if (record.count >= TRIGGER_COUNT) {
-                        shouldReport = true
-                    } else {
-                        val newRecord = record.copy(time = timeMillis, count = record.count + 1)
-                        iterator.remove()
-                        records.add(newRecord)
-                        updated = true
-                    }
-                } else {
-                    iterator.remove()
-                    updated = true
-                }
-                break
-            }
-        }
-
-        // 如果没有找到记录，且没触发报告，则添加新记录
-        if (!shouldReport && !records.any { it.pkg == pkgName }) {
-            records.add(DataCrashRecord(pkgName, timeMillis, 1))
-            updated = true
-        }
-
-        // 保存记录
-        if (updated) {
-            setCrashRecords(context, records)
-        }
+        records.removeIf { !GuardRule.inWindow(it.time, timeMillis) }
+        records.add(DataCrashRecord(processName, timeMillis, 1))
+        val shouldReport = GuardRule.trips(records.count { it.pkg == processName })
+        if (shouldReport) records.removeIf { it.pkg == processName }
+        setCrashRecords(context, records)
 
         // 触发扩展处理
         if (shouldReport) {
-            records.removeIf { it.pkg == pkgName }
-            setCrashRecords(context, records)
-
             crashHandler.onCrashDetected(context, pkgName, crashInfo, longMsg, stackTrace)
         }
     }

@@ -5,21 +5,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Boot-loop guard for {@code system_server}. Every start of the process bumps a counter on disk;
- * the counter is cleared when Android reports that boot finished. A start that finds that the
- * previous {@link #MAX_FAILED_BOOTS} boots never finished loads nothing and leaves a {@code tripped}
- * marker that stays until the user re-arms the guard. It never throws into the caller's boot path
- * except as {@link IOException}, which the caller must treat as "do not load".
+ * Boot-loop guard for {@code system_server}, the boot-phase form of {@link GuardRule}. Every start of the process records its time
+ * on disk; the record is cleared when Android reports that boot finished, so a failed boot is one that never got there. A start that
+ * finds {@link GuardRule#TRIP_COUNT} earlier boots, within {@link GuardRule#WINDOW_MS}, that never finished loads nothing and leaves a
+ * {@code tripped} marker that stays until the user re-arms the guard. A crash or kill of {@code system_server} after boot completed
+ * leaves nothing behind. It never throws into the caller's boot path except as {@link IOException}, which the caller must treat as
+ * "do not load".
  */
 public final class BootGuard {
     /** Directory in {@code system_server}'s data area; also holds that process's status file. */
     public static final String DIR = "/data/system/hypertweaks";
+    /** One line per start that never reached boot-complete: its time in milliseconds. */
     public static final String COUNTER_FILE = "boot_counter";
     public static final String TRIPPED_FILE = "tripped";
-    /** Boots that may start and never finish before the guard stops the module loading. */
-    public static final int MAX_FAILED_BOOTS = 2;
 
     public enum Outcome {
         LOAD,
@@ -34,16 +36,27 @@ public final class BootGuard {
 
     /** First thing in {@code system_server}: count this start and decide whether to load. */
     public Outcome onStart() throws IOException {
+        return onStart(System.currentTimeMillis());
+    }
+
+    /** {@link #onStart()} at a given time. */
+    public Outcome onStart(long nowMs) throws IOException {
         Files.createDirectories(dir);
         if (isTripped()) {
             return Outcome.TRIPPED;
         }
-        int starts = readCounter() + 1;
-        write(COUNTER_FILE, Integer.toString(starts));
-        if (starts > MAX_FAILED_BOOTS) {
-            write(TRIPPED_FILE, "starts=" + starts + "\n");
+        List<Long> recent = new ArrayList<>();
+        for (long earlier : readStarts()) {
+            if (GuardRule.inWindow(earlier, nowMs)) recent.add(earlier);
+        }
+        if (GuardRule.trips(recent.size())) {
+            write(TRIPPED_FILE, "failed_boots=" + recent.size() + "\n");
             return Outcome.TRIPPED;
         }
+        recent.add(nowMs);
+        StringBuilder lines = new StringBuilder();
+        for (long t : recent) lines.append(t).append('\n');
+        write(COUNTER_FILE, lines.toString());
         return Outcome.LOAD;
     }
 
@@ -72,14 +85,20 @@ public final class BootGuard {
         return "test -e " + DIR + "/" + TRIPPED_FILE;
     }
 
-    private int readCounter() {
+    private List<Long> readStarts() {
+        List<Long> starts = new ArrayList<>();
         try {
-            return Math.max(0, Integer.parseInt(
-                Files.readString(dir.resolve(COUNTER_FILE), StandardCharsets.UTF_8).trim()));
-        } catch (IOException | NumberFormatException missingOrDamaged) {
-            // A damaged counter counts as a fresh start; the next write replaces it.
-            return 0;
+            for (String line : Files.readAllLines(dir.resolve(COUNTER_FILE), StandardCharsets.UTF_8)) {
+                try {
+                    starts.add(Long.parseLong(line.trim()));
+                } catch (NumberFormatException damaged) {
+                    // A damaged line names no start; the next write replaces the file.
+                }
+            }
+        } catch (IOException missing) {
+            // no earlier start
         }
+        return starts;
     }
 
     private void write(String name, String text) throws IOException {

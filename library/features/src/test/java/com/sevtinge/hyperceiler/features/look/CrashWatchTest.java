@@ -6,6 +6,8 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.sevtinge.hyperceiler.features.GuardRule;
+
 import java.nio.file.Path;
 import org.junit.Rule;
 import org.junit.Test;
@@ -28,7 +30,7 @@ public class CrashWatchTest {
     public void incidentsFurtherApartDoNotTrip() {
         CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
         assertFalse(w.onReport(SETTINGS, "crash:1", 1_000, true));
-        assertFalse(w.onReport(SETTINGS, "crash:2", 1_000 + CrashWatch.WINDOW_MS + 1, true));
+        assertFalse(w.onReport(SETTINGS, "crash:2", 1_000 + GuardRule.WINDOW_MS + 1, true));
     }
 
     @Test
@@ -129,5 +131,16 @@ public class CrashWatchTest {
         assertNull(CrashWatch.packageOfReport("data_app_crash", "Process: com.android.settings\n"));
         assertNull(CrashWatch.packageOfReport("data_app_anr", "no header"));
         assertNull(CrashWatch.packageOfReport(null, "Process: a"));
+    }
+
+    @Test
+    public void theWindowlessProcessAndTheMainProcessAreCountedApart() {
+        CrashWatch w = new CrashWatch(tmp.getRoot().toPath());
+        assertFalse(w.onReport(SETTINGS, "crash:1", 1_000, true));
+        assertFalse(w.onReport(SETTINGS + ":remote", "crash:2", 2_000, true));
+        // one failure each: neither process is in a loop
+        assertTrue(w.onReport(SETTINGS + ":remote", "crash:3", 3_000, true));
+        assertEquals(SETTINGS, GuardRule.packageOf(SETTINGS + ":remote"));
+        assertEquals(SETTINGS + ":remote", CrashWatch.processOfReport("data_app_native_crash", "Build: x\nProcess: com.android.settings:remote\n"));
     }
 }
