@@ -1460,5 +1460,23 @@
     "entries": 97
    }
   }
- }
+ },
+ "names": {
+  "androidx.preference.PreferenceGroupAdapter": "androidx.preference.d",
+  "androidx.preference.PreferenceGroupAdapter#getItem": "o",
+  "androidx.preference.PreferenceViewHolder": "androidx.preference.i",
+  "androidx.recyclerview.widget.RecyclerView$ViewHolder": "androidx.recyclerview.widget.RecyclerView$B",
+  "miuix.preference.PreferenceFragment$FrameDecoration": "miuix.preference.PreferenceFragment$f",
+  "miuix.preference.PreferenceFragment$FrameDecoration#mCardGroupBackground": "s",
+  "miuix.preference.PreferenceFragment$FrameDecoration#setCardDrawable": "B",
+  "miuix.preference.PreferenceGroupAdapter": "miuix.preference.k",
+  "miuix.preference.PreferenceGroupAdapter#onBindViewHolder": "q",
+  "miuix.recyclerview.card.CardItemDecoration": "miuix.recyclerview.card.f",
+  "miuix.recyclerview.card.CardItemDecoration#initCardPaddingAndMargin": "q",
+  "miuix.recyclerview.card.CardItemDecoration#mGroupDrawable": "p",
+  "miuix.recyclerview.card.base.ViewOutlineHelper": "wc.c",
+  "miuix.recyclerview.card.base.ViewOutlineHelper#setItemCardOutline": "d",
+  "miuix.recyclerview.card.base.ViewOutlineHelper#setOutline": "e"
+ },
+ "names_apk": "ef7f8aaff10ce3bd9a503688dc0402bec25c6d6b5830d6598048b33a58256110"
 }

@@ -195,6 +195,8 @@ object LookEngine {
                 bundles += Bundle(t.table(), sel.prepared()[i], loader, decisions[i])
             }
             if (bundles.isEmpty()) return skip("skipped:no-entries")
+            // HYPERTWEAKS: the name map of an obfuscated app (Security Center), from the verified table; stock names where there is none.
+            LookNames.set(bundles.fold(emptyMap<String, String>()) { acc, b -> acc + b.prepared.names })
             val tLoaders = SystemClock.elapsedRealtimeNanos()
             // Painters are built when an item first asks for them, not here.
             chosen = packs.create(sel) ?: return skip(if (packs.has(sel.pack())) LookGate.REASON_PACK else LookGate.REASON_NO_PACK)

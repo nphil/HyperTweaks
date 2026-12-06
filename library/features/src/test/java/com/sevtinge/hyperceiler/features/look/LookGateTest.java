@@ -58,6 +58,20 @@ public class LookGateTest {
     }
 
     @Test
+    public void theNameMapOfAnObfuscatedAppSurvivesTheRecordAndIsEmptyWithoutOne() throws Exception {
+        Path apk = apk("settings apk");
+        StyleTable t = table(apk);
+        assertTrue(prepared(t, apk, List.of(APK)).names.isEmpty());
+        t.names = new java.util.LinkedHashMap<>();
+        t.names.put("miuix.preference.PreferenceGroupAdapter", "miuix.preference.k");
+        t.names.put("miuix.preference.PreferenceGroupAdapter#onBindViewHolder", "q");
+        LookGate.Prepared p = prepared(t, apk, List.of(APK));
+        assertEquals("miuix.preference.k", p.names.get("miuix.preference.PreferenceGroupAdapter"));
+        assertEquals("q", p.names.get("miuix.preference.PreferenceGroupAdapter#onBindViewHolder"));
+        assertEquals(2, p.names.size());
+    }
+
+    @Test
     public void matchingBuildAndBundleApply() throws Exception {
         Path apk = apk("settings apk bytes");
         StyleTable t = table(apk);

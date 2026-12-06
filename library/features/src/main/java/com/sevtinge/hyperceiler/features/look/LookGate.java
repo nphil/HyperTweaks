@@ -73,6 +73,8 @@ public final class LookGate {
         /** The files the table's file-backed entries point at (path to bytes), and the resource ids to read back to prove they load. */
         public java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
         public List<String> fileIds = new ArrayList<>();
+        /** The table's name map (stock class and member names to this build's); empty when the app's names are stock. */
+        public java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
     }
 
     /**
@@ -212,6 +214,11 @@ public final class LookGate {
         if (gen != null) {
             root.addProperty("gen", gen);
         }
+        if (table.names != null && !table.names.isEmpty()) {
+            JsonObject nm = new JsonObject();
+            table.names.forEach(nm::addProperty);
+            root.add("names", nm);
+        }
         return root.toString();
     }
 
@@ -279,6 +286,13 @@ public final class LookGate {
             a = root.optJSONArray("fileIds");
             for (int i = 0; a != null && i < a.length(); i++) {
                 p.fileIds.add(a.getString(i));
+            }
+            org.json.JSONObject no = root.optJSONObject("names");
+            if (no != null) {
+                for (java.util.Iterator<String> it = no.keys(); it.hasNext(); ) {
+                    String k = it.next();
+                    p.names.put(k, no.getString(k));
+                }
             }
             p.pack = root.has("pack") ? root.getString("pack") : null;
             p.gen = root.has("gen") ? root.getString("gen") : null;

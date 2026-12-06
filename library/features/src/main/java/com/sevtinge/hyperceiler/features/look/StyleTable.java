@@ -32,6 +32,8 @@ public final class StyleTable {
     public List<Entry> entries;
     public List<String> missing;
     public Layout layout;
+    /** The stock class and member names the hooks use, mapped to this build's obfuscated ones (only where they differ; empty for an app that is not obfuscated). */
+    public java.util.Map<String, String> names;
 
     public static final class Apk {
         public String path;

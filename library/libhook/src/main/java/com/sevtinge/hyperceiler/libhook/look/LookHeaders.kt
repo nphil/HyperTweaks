@@ -36,8 +36,8 @@ internal object LookHeaders {
 
     fun install(cl: ClassLoader): Boolean {
         painter = LookEngine.painters().headers
-        category = Class.forName(CATEGORY, false, cl)
-        getItem = Class.forName(GROUP_ADAPTER, false, cl).getMethod("getItem", Int::class.javaPrimitiveType)
+        category = Class.forName(LookNames.cls(CATEGORY), false, cl)
+        getItem = Class.forName(LookNames.cls(GROUP_ADAPTER), false, cl).getMethod(LookNames.member(GROUP_ADAPTER, "getItem"), Int::class.javaPrimitiveType)
         if (!LookBind.after(cl) { view, adapter, position ->
                 if (!off && LookEngine.live()) {
                     try {

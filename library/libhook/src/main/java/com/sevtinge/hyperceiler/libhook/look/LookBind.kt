@@ -21,11 +21,11 @@ internal object LookBind {
     /** Hooks the bind for [handler]; false when the bind method is not where this build has it. */
     fun after(cl: ClassLoader, handler: Handler): Boolean {
         HookRegistrar.require("ROW_BOUND")
-        val adapter = Class.forName(ADAPTER, false, cl)
-        val pvh = Class.forName(PVH, false, cl)
+        val adapter = Class.forName(LookNames.cls(ADAPTER), false, cl)
+        val pvh = Class.forName(LookNames.cls(PVH), false, cl)
         val itemView: Field = pvh.getField("itemView")
         val bind = adapter.declaredMethods.firstOrNull {
-            it.name == "onBindViewHolder" && it.parameterTypes.size == 2 && it.parameterTypes[0] == pvh && it.parameterTypes[1] == Int::class.javaPrimitiveType
+            it.name == LookNames.member(ADAPTER, "onBindViewHolder") && it.parameterTypes.size == 2 && it.parameterTypes[0] == pvh && it.parameterTypes[1] == Int::class.javaPrimitiveType
         } ?: return false
         bind.createHook {
             after { param ->

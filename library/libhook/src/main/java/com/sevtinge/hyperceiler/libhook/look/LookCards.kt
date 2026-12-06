@@ -37,6 +37,7 @@ internal object LookCards {
     private const val TAG_BOUND = 0x4854_0010
     private const val TAG_HEADER = 0x4854_0011
     private const val CATEGORY = "androidx.preference.PreferenceCategory"
+    private const val GROUP_ADAPTER = "androidx.preference.PreferenceGroupAdapter"
 
     @Volatile
     private var off = false
@@ -56,26 +57,26 @@ internal object LookCards {
         HookRegistrar.require("ROW_OUTLINE")
         HookRegistrar.require("CARD_ROWS")
         HookRegistrar.require("ROW_BOUND")
-        val holder = Class.forName(HOLDER, false, cl)
-        val helper = Class.forName(HELPER, false, cl)
-        val frame = Class.forName(FRAME, false, cl)
-        val deco = Class.forName(CARD_DECORATION, false, cl)
-        val adapter = Class.forName(ADAPTER, false, cl)
-        val pvh = Class.forName(PVH, false, cl)
+        val holder = Class.forName(LookNames.cls(HOLDER), false, cl)
+        val helper = Class.forName(LookNames.cls(HELPER), false, cl)
+        val frame = Class.forName(LookNames.cls(FRAME), false, cl)
+        val deco = Class.forName(LookNames.cls(CARD_DECORATION), false, cl)
+        val adapter = Class.forName(LookNames.cls(ADAPTER), false, cl)
+        val pvh = Class.forName(LookNames.cls(PVH), false, cl)
         val view = holder.getField("itemView")
         itemView = view
-        val frameBg = frame.getDeclaredField("mCardGroupBackground").apply { isAccessible = true }
-        val decoBg = deco.getDeclaredField("mGroupDrawable").apply { isAccessible = true }
-        val setCard = frame.getDeclaredMethod("setCardDrawable")
-        val initDeco = deco.getDeclaredMethod("initCardPaddingAndMargin", android.content.Context::class.java)
-        val setOutline = helper.getDeclaredMethod("setOutline", View::class.java, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType)
+        val frameBg = frame.getDeclaredField(LookNames.member(FRAME, "mCardGroupBackground")).apply { isAccessible = true }
+        val decoBg = deco.getDeclaredField(LookNames.member(CARD_DECORATION, "mGroupDrawable")).apply { isAccessible = true }
+        val setCard = frame.getDeclaredMethod(LookNames.member(FRAME, "setCardDrawable"))
+        val initDeco = deco.getDeclaredMethod(LookNames.member(CARD_DECORATION, "initCardPaddingAndMargin"), android.content.Context::class.java)
+        val setOutline = helper.getDeclaredMethod(LookNames.member(HELPER, "setOutline"), View::class.java, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType)
         val setItem = helper.getDeclaredMethod(
-            "setItemCardOutline", holder, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType, Boolean::class.javaPrimitiveType, Long::class.javaPrimitiveType,
+            LookNames.member(HELPER, "setItemCardOutline"), holder, Int::class.javaPrimitiveType, Float::class.javaPrimitiveType, Boolean::class.javaPrimitiveType, Long::class.javaPrimitiveType,
         )
-        val category = Class.forName(CATEGORY, false, cl)
-        val getItem = adapter.getMethod("getItem", Int::class.javaPrimitiveType)
+        val category = Class.forName(LookNames.cls(CATEGORY), false, cl)
+        val getItem = adapter.getMethod(LookNames.member(GROUP_ADAPTER, "getItem"), Int::class.javaPrimitiveType)
         val bind = adapter.declaredMethods.firstOrNull {
-            it.name == "onBindViewHolder" && it.parameterTypes.size == 2 && it.parameterTypes[0] == pvh && it.parameterTypes[1] == Int::class.javaPrimitiveType
+            it.name == LookNames.member(ADAPTER, "onBindViewHolder") && it.parameterTypes.size == 2 && it.parameterTypes[0] == pvh && it.parameterTypes[1] == Int::class.javaPrimitiveType
         } ?: return false
 
         setCard.createHook {
