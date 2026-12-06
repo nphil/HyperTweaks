@@ -26,6 +26,7 @@ import com.sevtinge.hyperceiler.features.notiflight.LightRequest;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
 import com.sevtinge.hyperceiler.features.notiflight.Plan;
 import com.sevtinge.hyperceiler.features.notiflight.PreviewRequest;
+import com.sevtinge.hyperceiler.features.notiflight.ServiceGate;
 import com.sevtinge.hyperceiler.features.notiflight.SysfsLedDriver;
 
 import java.io.IOException;
@@ -54,7 +55,6 @@ final class LedEngine {
 
     private PowerManager.WakeLock wake;
     private boolean started;
-    private int startTries;
     private LightRequest notification;
     private BatteryState battery;
     private LightSettings settings;
@@ -195,10 +195,14 @@ final class LedEngine {
 
     private void start() {
         try {
-            PowerManager pm = context.getSystemService(PowerManager.class);
+            if (powerGate == null) {
+                powerGate = new ServiceGate<>(LedEngine::powerRegistered, () -> context.getSystemService(PowerManager.class), 600);
+            }
+            PowerManager pm = powerGate.poll();
             if (pm == null) {
-                // The power service is not registered yet while system_server is still starting.
-                if (++startTries < 600) {
+                // The power service is not registered yet while system_server is still starting. The Context must not be asked before
+                // it is: it would remember "not found" for good (ServiceGate).
+                if (!powerGate.exhausted()) {
                     handler.postDelayed(this::start, 500);
                 } else {
                     Log.w(TAG, "notification light: no power service, engine not started");
@@ -243,6 +247,18 @@ final class LedEngine {
             replan();
         } catch (Throwable t) {
             Log.w(TAG, "notification light: engine start failed: " + t);
+        }
+    }
+
+    private ServiceGate<PowerManager> powerGate;
+
+    /** True when the service manager has a binder for the power service (hidden API, read by reflection; assumed true if it cannot be read). */
+    private static boolean powerRegistered() {
+        try {
+            Class<?> sm = Class.forName("android.os.ServiceManager");
+            return sm.getMethod("checkService", String.class).invoke(null, Context.POWER_SERVICE) != null;
+        } catch (Throwable t) {
+            return true;
         }
     }
 
