@@ -135,6 +135,7 @@ object LookEngine {
             if (PrefsBridge.getBoolean("look_item_battery")) on += LookSwitches.ITEM_BATTERY
             if (PrefsBridge.getBoolean("look_item_statusicons")) on += LookSwitches.ITEM_STATUSICONS
             if (PrefsBridge.getBoolean("look_item_share")) on += LookSwitches.ITEM_SHARE
+            if (PrefsBridge.getBoolean("look_item_unlock_pad")) on += LookSwitches.ITEM_UNLOCK_PAD
             // The pull-down sliders are composed into the bundle by the app; the engine only reports what the process was told.
             if (PrefsBridge.getBoolean("look_item_pulldown")) {
                 HookStatus.look("pulldown", "blur=" + PrefsBridge.getInt("look_pulldown_blur", 50) + ",tint=" + PrefsBridge.getInt("look_pulldown_tint", 50))
@@ -517,7 +518,7 @@ object LookEngine {
         if ("lock" in items) {
             try {
                 if (!LookLock.install(cl, itemColors)) HookStatus.look("lock", "skipped:hooks")
-                if (!LookUnlock.install(cl, itemColors)) HookStatus.look("unlock", "skipped:hooks")
+                if (!LookUnlock.install(cl, itemColors, "unlockpad" in items)) HookStatus.look("unlock", "skipped:hooks")
             } catch (t: Throwable) {
                 XposedLog.e(TAG, "lock screen install failed", t)
                 HookStatus.look("lock", "failed:" + t.javaClass.simpleName)

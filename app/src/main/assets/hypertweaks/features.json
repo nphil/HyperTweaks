@@ -1203,7 +1203,23 @@
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
    "status": "verified",
-   "note": "Lock screen like Pixel: clock and date in Google Sans Flex and palette colours (no glass), notification cards as in the shade. Xiaomi's charging details stay. Checked on the tablet in light and dark. Stacked two-line clock in its own view (no clipping) and round PIN keys; the PIN key pixels cannot be checked from outside (secure window). Not changed: shortcut colours, pattern/password screens, biometric dialog, weather (no provider), charging text size."
+   "note": "Lock screen like Pixel: clock and date in Google Sans Flex and palette colours (no glass), notification cards as in the shade. Xiaomi's charging details stay. Checked on the tablet in light and dark. Stacked two-line clock in its own view (no clipping). The round PIN keys have their own switch. Not changed: shortcut colours, pattern/password screens, biometric dialog, weather (no provider), charging text size."
+  },
+  {
+   "id": "look_item_unlock_pad",
+   "section": "look",
+   "target": "com.android.systemui",
+   "keys": [
+    "look_item_unlock_pad"
+   ],
+   "screen": {
+    "xml": "look_google"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.look.LookEngine"
+   ],
+   "status": "untested",
+   "note": "Round PIN keys on the unlock screen with the digit centred in the key. Visual only: it never touches input or unlocking. Needs the master switch, a layer and the Pixel lock screen switch. Takes effect after SystemUI restarts. The unlock screen cannot be photographed from outside (secure window), so it needs a look by eye."
   },
   {
    "id": "look_item_motion",

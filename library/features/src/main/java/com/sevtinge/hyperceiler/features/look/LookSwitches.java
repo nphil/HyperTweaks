@@ -36,6 +36,8 @@ public final class LookSwitches {
     public static final String ITEM_BATTERY = "look_item_battery";
     public static final String ITEM_STATUSICONS = "look_item_statusicons";
     public static final String ITEM_SHARE = "look_item_share";
+    /** The PIN pad's digit keys (a part of the lock screen with a switch of its own; runs only while the lock surface is on). */
+    public static final String ITEM_UNLOCK_PAD = "look_item_unlock_pad";
     /** Pull-down strength sliders (B12g): the switch applies the two values below to the shade and the Control Center. 0 to 100; 50 = the pack's own value. */
     public static final String ITEM_PULLDOWN = "look_item_pulldown";
     public static final String PULLDOWN_BLUR = "look_pulldown_blur";
@@ -60,7 +62,7 @@ public final class LookSwitches {
     public static final List<String> ALL_KEYS = List.of(MASTER, SURFACE_SETTINGS, SURFACE_DIALOGS, SURFACE_SHADE, SURFACE_CC,
         SURFACE_VOLUME, LAYER_COLORS, LAYER_SHAPES, LAYER_TYPE, ITEM_ICONS, ITEM_DIALOG_BUTTONS, ITEM_ROWS, ITEM_CC,
         ITEM_CONTROLS, ITEM_TITLE, ITEM_CHEVRONS, ITEM_HEADERS, ITEM_POWER, ITEM_LOCK, ITEM_MOTION, ITEM_PANES,
-        ITEM_RECENTS, ITEM_SECURITY, ITEM_BATTERY, ITEM_STATUSICONS, ITEM_SHARE, ITEM_PULLDOWN);
+        ITEM_RECENTS, ITEM_SECURITY, ITEM_BATTERY, ITEM_STATUSICONS, ITEM_SHARE, ITEM_PULLDOWN, ITEM_UNLOCK_PAD);
 
     /**
      * One style table: its name (the file and the record key) and the package whose APK files it fingerprints. The hooked process never
@@ -193,7 +195,7 @@ public final class LookSwitches {
      * off), and only the items whose own switch is on. Item names: {@code icons} (Settings main-list icons), {@code dialogbuttons} (Settings dialog buttons), {@code rows} (Settings rows as separate cards), {@code controls} (switch handles), {@code title} (large page title), {@code chevrons} (Wi-Fi details button), {@code headers} (list headers),
      * {@code cc} (Control Center in the palette; needs the Control Center surface itself), {@code volume} (the volume panel's track, fill and icon
      * colours from the pack; part of the volume surface, which has no item switch of its own: size without colours would be a half-converted
-     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself), {@code panes} (Settings' two-pane layout: left backdrop and no divider; the panes surface itself), {@code motion} (Material 3 Expressive springs in the surfaces that are on: Settings, the shade, the Control Center).
+     * panel), {@code power} (the stock Android power menu; the power surface itself), {@code lock} (the lock screen clock, date and cards; the lock surface itself), {@code unlockpad} (the PIN pad's round digit keys; needs the lock surface and its own switch), {@code panes} (Settings' two-pane layout: left backdrop and no divider; the panes surface itself), {@code motion} (Material 3 Expressive springs in the surfaces that are on: Settings, the shade, the Control Center).
      */
     public static Set<String> activeItems(String pkg, Predicate<String> on) {
         if (activeLayers(pkg, on).isEmpty()) {
@@ -232,6 +234,9 @@ public final class LookSwitches {
         }
         if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("lock")) {
             items.add("lock");
+        }
+        if (SYSTEMUI.equals(pkg) && activeSurfaces(pkg, on).contains("lock") && on.test(ITEM_UNLOCK_PAD)) {
+            items.add("unlockpad");
         }
         if (SETTINGS.equals(pkg) && activeSurfaces(pkg, on).contains("panes")) {
             items.add("panes");

@@ -107,6 +107,19 @@ public class LookSwitchesTest {
     }
 
     @Test
+    public void thePinPadKeysNeedTheirOwnSwitchAndTheLockSurface() {
+        Set<String> lock = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_LOCK);
+        assertEquals(Set.of("lock"), LookSwitches.activeItems(SYSTEMUI, lock::contains));
+        Set<String> pad = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_LOCK, LookSwitches.ITEM_UNLOCK_PAD);
+        assertEquals(Set.of("lock", "unlockpad"), LookSwitches.activeItems(SYSTEMUI, pad::contains));
+        Set<String> padOnly = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_UNLOCK_PAD);
+        assertTrue(LookSwitches.activeItems(SYSTEMUI, padOnly::contains).isEmpty());
+        assertTrue(LookSwitches.activeSurfaces(SYSTEMUI, padOnly::contains).isEmpty());
+        assertTrue(LookSwitches.ALL_KEYS.contains(LookSwitches.ITEM_UNLOCK_PAD));
+        assertTrue(LookSwitches.activeItems(SETTINGS, pad::contains).isEmpty());
+    }
+
+    @Test
     public void theLockScreenIsASurfaceOfItsOwn() {
         Set<String> lock = on(LookSwitches.MASTER, LookSwitches.LAYER_COLORS, LookSwitches.ITEM_LOCK);
         assertEquals(Set.of("lock"), LookSwitches.activeSurfaces(SYSTEMUI, lock::contains));

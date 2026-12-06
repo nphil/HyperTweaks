@@ -47,6 +47,7 @@ internal object LookUnlock {
     private var klondikeField: Field? = null
     private var padRows = 0
     private val ink = Rect()
+    private val inkBox = Rect()
 
     private class KeyWas(val background: Drawable?, val face: Typeface?, val colors: ColorStateList?) {
         var centring: View.OnLayoutChangeListener? = null
@@ -59,20 +60,26 @@ internal object LookUnlock {
     private var digitFace: Typeface? = null
     private var lineFace: Typeface? = null
 
-    fun install(host: ClassLoader, colors: Boolean): Boolean {
+    /** [pad] is the PIN pad's own switch: without it only the bottom indication line gets the pack's typeface (the keys stay Xiaomi's). */
+    fun install(host: ClassLoader, colors: Boolean, pad: Boolean): Boolean {
         if (!colors) return true
         unlock = LookEngine.painters().unlock
         lock = LookEngine.painters().lock
+        if (pad) installKeys(host)
+        return installLine(host)
+    }
+
+    private fun installKeys(host: ClassLoader) {
         val keyClass = try {
             Class.forName(KEY, false, host)
         } catch (e: ClassNotFoundException) {
             HookStatus.look("unlock", "skipped:class")
-            return true
+            return
         }
         digitField = keyClass.getDeclaredField("mDigitText")
         if (!TextView::class.java.isAssignableFrom(digitField.type) || !ViewGroup::class.java.isAssignableFrom(keyClass)) {
             HookStatus.look("unlock", "skipped:field")
-            return true
+            return
         }
         digitField.isAccessible = true
         klondikeField = try {
@@ -92,6 +99,10 @@ internal object LookUnlock {
                 }
             }
         }
+        HookStatus.look("unlock", "waiting")
+    }
+
+    private fun installLine(host: ClassLoader): Boolean {
         val lineClass = try {
             Class.forName(INDICATION, false, host)
         } catch (e: ClassNotFoundException) {
@@ -110,8 +121,7 @@ internal object LookUnlock {
                 }
             }
         }
-        if (!LookEngine.undoOnRollback { clear() }) return true
-        HookStatus.look("unlock", "waiting")
+        LookEngine.undoOnRollback { clear() }
         return true
     }
 
@@ -151,28 +161,49 @@ internal object LookUnlock {
      * high (more so on keys without letters) and its line box has font padding, which moves the glyphs off the line's middle again. Runs
      * after the key's own layout (a layout listener, not a change to its layout) and only moves the digit and its letters by the same
      * amount as a draw-time translation: nothing about hit testing, the digit or the key's size changes.
+     *
+     * The ink box is measured in the KEY's coordinates through the view tree (the digit need not be a direct child of the key, and its
+     * own translation is part of the answer), and the move is the difference to the key's middle on top of the translation it already has.
+     * A move that would put the ink outside the key, or a digit that is not drawn visibly (hidden, zero size, text colour equal to the key
+     * fill), leaves the digit where Xiaomi put it: the digits must never go missing.
      */
     private fun centre(k: ViewGroup) {
         if (off || !LookEngine.live()) return
         val digit = digitField.get(k) as? TextView ?: return
         val text = digit.text
         val layout = digit.layout
-        if (k.width <= 0 || k.height <= 0 || digit.width <= 0 || text.isNullOrEmpty() || layout == null) return
-        val r = ink
-        digit.paint.getTextBounds(text.toString(), 0, text.length, r)
-        val inkX = digit.left + digit.compoundPaddingLeft + layout.getLineLeft(0) + (r.left + r.right) / 2f
-        val inkY = digit.top + digit.baseline + (r.top + r.bottom) / 2f
-        val dx = Math.round(k.width / 2f - inkX)
-        val dy = Math.round(k.height / 2f - inkY)
-        digit.translationX = dx.toFloat()
-        digit.translationY = dy.toFloat()
-        klondikeField?.let { (it.get(k) as? TextView)?.translationY = dy.toFloat() }
+        if (k.width <= 0 || k.height <= 0 || digit.width <= 0 || digit.height <= 0 || text.isNullOrEmpty() || layout == null) return
+        val line = ink
+        digit.paint.getTextBounds(text.toString(), 0, text.length, line)
+        // ink box in the digit's own coordinates (baseline-relative bounds), then into the key's coordinates
+        val box = inkBox
+        val left = digit.compoundPaddingLeft + layout.getLineLeft(0) + line.left
+        val top = digit.baseline + line.top.toFloat()
+        box.set(Math.round(left), Math.round(top), Math.round(left + line.width()), Math.round(top + line.height()))
+        if (box.isEmpty) return
+        k.offsetDescendantRectToMyCoords(digit, box)
+        val dx = Math.round(k.width / 2f - box.exactCenterX())
+        val dy = Math.round(k.height / 2f - box.exactCenterY())
+        val x = digit.translationX + dx
+        val y = digit.translationY + dy
+        // the ink after the move must lie inside the key
+        val afterL = box.left + dx
+        val afterT = box.top + dy
+        val inside = afterL >= 0 && afterT >= 0 && afterL + box.width() <= k.width && afterT + box.height() <= k.height
+        val seen = digit.visibility == View.VISIBLE && digit.alpha > 0f &&
+            digit.currentTextColor != unlock.keyFill(k.resources)
+        if (inside && seen) {
+            digit.translationX = x
+            digit.translationY = y
+            klondikeField?.let { (it.get(k) as? TextView)?.translationY = y }
+        }
         if (padRows < 10) {
             padRows++
-            // read-back: where the ink is now against the key's middle (0 = centred, to the pixel), and the key's box
-            val offX = inkX + dx - k.width / 2f
-            val offY = inkY + dy - k.height / 2f
-            HookStatus.look("unlock_pad_%d".format(padRows), "key %dx%d moved %d,%d off %.1f,%.1f".format(k.width, k.height, dx, dy, offX, offY))
+            // read-back: the key, the digit's box and text colour, the move and whether it was taken
+            HookStatus.look("unlock_pad_%d".format(padRows),
+                "key %dx%d ink %d,%d-%d,%d move %d,%d %s colour #%08x fill #%08x visible %b".format(k.width, k.height,
+                    box.left, box.top, box.right, box.bottom, dx, dy, if (inside && seen) "taken" else "refused",
+                    digit.currentTextColor, unlock.keyFill(k.resources), seen))
         }
     }
 

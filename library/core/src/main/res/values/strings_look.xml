@@ -32,7 +32,9 @@
     <string name="look_google_power_title">Android power menu</string>
     <string name="look_google_power_desc">The power key shows the Android round-button menu in palette colours instead of the slide-to-power-off menu. Needs the master switch and a layer on; works without the volume panel switch.</string>
     <string name="look_google_lock_title">Pixel lock screen</string>
-    <string name="look_google_lock_desc">Lock screen like Pixel: stacked clock and date in the Google font and palette colours, round PIN keys, notification cards as in the shade. Never changes how unlocking works. Charging details stay Xiaomi\'s. Needs the master switch and a layer on.</string>
+    <string name="look_google_lock_desc">Lock screen like Pixel: stacked clock and date in the Google font and palette colours, notification cards as in the shade. Never changes how unlocking works. Charging details stay Xiaomi\'s. Needs the master switch and a layer on.</string>
+    <string name="look_google_unlock_pad_title">Pixel PIN pad keys</string>
+    <string name="look_google_unlock_pad_desc">Round PIN keys with centred digits on the unlock screen. Visual only; never changes how unlocking works. Needs the Pixel lock screen switch. Takes effect after SystemUI restarts.</string>
     <string name="look_google_motion_title">Material 3 Expressive springs</string>
     <string name="look_google_motion_desc">Animations in the surfaces that are on (Settings, the shade, the Control Center) use the Material 3 Expressive spring values, and Control Center tiles morph their corners when they switch on or off. Needs the master switch and a layer on. Takes effect when each app next starts.</string>
     <string name="look_google_panes_title">Pixel two-pane Settings</string>
