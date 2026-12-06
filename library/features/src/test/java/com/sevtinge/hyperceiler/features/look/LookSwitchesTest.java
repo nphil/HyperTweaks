@@ -1,6 +1,7 @@
 package com.sevtinge.hyperceiler.features.look;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.HashSet;
@@ -189,5 +190,14 @@ public class LookSwitchesTest {
         }
         assertTrue(LookSwitches.activeItems("com.miui.home", share::contains).isEmpty());
         assertTrue(LookSwitches.activeItems("com.miui.home", k -> false).isEmpty());
+    }
+
+    @Test
+    public void theShareSheetLooksOnlyInItsChooserProcess() {
+        assertTrue(LookSwitches.isSurfaceProcess("com.android.intentresolver", "com.android.intentresolver:chooser"));
+        assertFalse(LookSwitches.isSurfaceProcess("com.android.intentresolver", "com.android.intentresolver:resolver"));
+        assertTrue(LookSwitches.isSurfaceProcess(SYSTEMUI, SYSTEMUI));
+        assertFalse(LookSwitches.isSurfaceProcess(SYSTEMUI, SYSTEMUI + ":chooser"));
+        assertFalse(LookSwitches.isSurfaceProcess(SETTINGS, null));
     }
 }

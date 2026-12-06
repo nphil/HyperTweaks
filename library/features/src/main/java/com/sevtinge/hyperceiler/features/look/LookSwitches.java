@@ -98,6 +98,14 @@ public final class LookSwitches {
         return List.of();
     }
 
+    /**
+     * True when a process is the one that shows the look's surfaces: the package's main process, or for the share sheet the
+     * {@code :chooser} process (Xiaomi's chooser activity runs there, the main process never shows it).
+     */
+    public static boolean isSurfaceProcess(String pkg, String process) {
+        return process != null && (process.equals(pkg) || (CHOOSER.equals(pkg) && process.equals(pkg + ":chooser")));
+    }
+
     /** True when the look has at least one surface in this package. */
     public static boolean hasSurface(String pkg) {
         return !surfaceKeys(pkg).isEmpty();

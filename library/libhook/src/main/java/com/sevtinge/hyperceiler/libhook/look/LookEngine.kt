@@ -98,7 +98,7 @@ object LookEngine {
     @JvmStatic
     fun install(process: String?, pkg: String, dir: File?, classLoader: ClassLoader) {
         if (!LookSwitches.hasSurface(pkg)) return
-        if (dir == null || process != pkg) return
+        if (dir == null || !LookSwitches.isSurfaceProcess(pkg, process)) return
         // Vector can deliver the package to the module twice in one SystemUI start; a second pass would count a second start for the
         // crash guard and replace the live session with one that never attaches.
         synchronized(this) {
