@@ -149,6 +149,8 @@ public class SystemFrameworkB extends BaseLoad {
         initHook(DisplayCutout.INSTANCE, PrefsBridge.getBoolean("system_ui_display_hide_cutout_enable"));
         // HYPERTWEAKS: 144 Hz ceiling in the default refresh mode
         initHook(new Dynamic144Hz(), PrefsBridge.getBoolean("system_framework_dynamic_144hz"));
+        // HYPERTWEAKS: RGB notification light
+        initHook(new com.sevtinge.hyperceiler.libhook.rules.systemframework.lights.NotificationLight(), PrefsBridge.getBoolean("system_notification_light"));
 
         // 其它-显示与通知
         initHook(new ScreenRotation(), PrefsBridge.getBoolean("system_framework_screen_all_rotations"));

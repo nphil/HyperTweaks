@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nl_title">Notification light</string>
+    <string name="nl_master_title">Notification light</string>
+    <string name="nl_master_desc">Lights the small coloured LED next to the front camera for every app\'s notifications, for charging and for a low battery. Switching it on needs a restart of the tablet. Switching it off darkens the light straight away.</string>
+    <string name="nl_when_title">When it lights up</string>
+    <string name="nl_when_desc">Android normally keeps the light dark while the screen is on.</string>
+    <string name="nl_when_screen_off">Only with the screen off</string>
+    <string name="nl_when_always">Also with the screen on</string>
+    <string name="nl_dnd_title">Light up in Do Not Disturb</string>
+    <string name="nl_dnd_desc">Off: notifications keep the light dark while Do Not Disturb is on. The battery lights below are not affected by Do Not Disturb.</string>
+    <string name="nl_effect_title">How the light moves</string>
+    <string name="nl_effect_desc">Blinking and breathing keep the tablet awake while they run. After 10 minutes the colour stays on steadily instead.</string>
+    <string name="nl_effect_app">As the app asks</string>
+    <string name="nl_effect_solid">Steady</string>
+    <string name="nl_effect_blink">Blink</string>
+    <string name="nl_effect_breathe">Breathe</string>
+    <string name="nl_battery_category">Battery</string>
+    <string name="nl_charging_title">While charging</string>
+    <string name="nl_charging_desc">Amber, breathing slowly.</string>
+    <string name="nl_full_title">When full</string>
+    <string name="nl_full_desc">Steady green while it is plugged in.</string>
+    <string name="nl_low_title">When low</string>
+    <string name="nl_low_desc">Red blink at 15% or less, until you plug it in.</string>
+    <string name="nl_colors_category">Colours</string>
+    <string name="nl_apps_title">Colour for one app</string>
+    <string name="nl_apps_desc">Pick an app, then its colour. An app you do not change uses the colour it asks for, then the colour of its icon, then your accent colour.</string>
+    <string name="nl_test_category">Test</string>
+    <string name="nl_test_title">Test the light</string>
+    <string name="nl_test_desc">Runs a rainbow for six seconds, whatever the screen or Do Not Disturb say. The light must have been on at the last restart.</string>
+    <string name="nl_test_sent">Rainbow started</string>
+    <string name="nl_pick_title">Light colour for %1$s</string>
+    <string name="nl_own_color">The app\'s own colour</string>
+    <string name="nl_no_light">No light</string>
+    <string name="nl_summary_no_light">Never lights the LED</string>
+    <string name="nl_color_red">Red</string>
+    <string name="nl_color_orange">Orange</string>
+    <string name="nl_color_yellow">Yellow</string>
+    <string name="nl_color_green">Green</string>
+    <string name="nl_color_cyan">Cyan</string>
+    <string name="nl_color_blue">Blue</string>
+    <string name="nl_color_purple">Purple</string>
+    <string name="nl_color_pink">Pink</string>
+    <string name="nl_color_white">White</string>
+    <string name="nl_color_custom">Custom colour</string>
+
+    <string-array name="nl_when_entries">
+        <item>@string/nl_when_screen_off</item>
+        <item>@string/nl_when_always</item>
+    </string-array>
+    <string-array name="nl_when_values">
+        <item>screen_off</item>
+        <item>always</item>
+    </string-array>
+    <string-array name="nl_effect_entries">
+        <item>@string/nl_effect_app</item>
+        <item>@string/nl_effect_solid</item>
+        <item>@string/nl_effect_blink</item>
+        <item>@string/nl_effect_breathe</item>
+    </string-array>
+    <string-array name="nl_effect_values">
+        <item>app</item>
+        <item>solid</item>
+        <item>blink</item>
+        <item>breathe</item>
+    </string-array>
+    <string-array name="nl_color_names">
+        <item>@string/nl_color_red</item>
+        <item>@string/nl_color_orange</item>
+        <item>@string/nl_color_yellow</item>
+        <item>@string/nl_color_green</item>
+        <item>@string/nl_color_cyan</item>
+        <item>@string/nl_color_blue</item>
+        <item>@string/nl_color_purple</item>
+        <item>@string/nl_color_pink</item>
+        <item>@string/nl_color_white</item>
+    </string-array>
+</resources>

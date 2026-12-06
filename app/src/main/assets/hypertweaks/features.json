@@ -855,6 +855,32 @@
    "note": "Settings' Wallpaper and Personalization rows try to open Theme Manager, which is switched off here. This sends them to the working wallpaper picker."
   },
   {
+   "id": "system_notification_light",
+   "section": "system",
+   "target": "system",
+   "keys": [
+    "system_notification_light",
+    "system_notification_light_when",
+    "system_notification_light_ignore_dnd",
+    "system_notification_light_effect",
+    "system_notification_light_charging",
+    "system_notification_light_full",
+    "system_notification_light_low",
+    "system_notification_light_apps",
+    "system_notification_light_test"
+   ],
+   "screen": {
+    "xml": "notification_light",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.NotificationLightSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.lights.NotificationLight"
+   ],
+   "status": "untested",
+   "title": "Notification light",
+   "note": "Lights the LED next to the front camera for every app, charging and low battery. Needs a restart after switching on."
+  },
+  {
    "id": "look_master",
    "section": "look",
    "target": "com.android.settings",

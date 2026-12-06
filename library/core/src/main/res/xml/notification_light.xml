@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:myLocation="@string/nl_title"
+    app:quick_restart="system">
+    <PreferenceCategory>
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="prefs_key_system_notification_light"
+            android:title="@string/nl_master_title"
+            android:summary="@string/nl_master_desc"/>
+        <fan.preference.DropDownPreference
+            android:defaultValue="screen_off"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_when"
+            android:title="@string/nl_when_title"
+            android:summary="@string/nl_when_desc"
+            app:entries="@array/nl_when_entries"
+            app:entryValues="@array/nl_when_values" />
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_ignore_dnd"
+            android:title="@string/nl_dnd_title"
+            android:summary="@string/nl_dnd_desc"/>
+        <fan.preference.DropDownPreference
+            android:defaultValue="app"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_effect"
+            android:title="@string/nl_effect_title"
+            android:summary="@string/nl_effect_desc"
+            app:entries="@array/nl_effect_entries"
+            app:entryValues="@array/nl_effect_values" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/nl_battery_category">
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_charging"
+            android:title="@string/nl_charging_title"
+            android:summary="@string/nl_charging_desc"/>
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_full"
+            android:title="@string/nl_full_title"
+            android:summary="@string/nl_full_desc"/>
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_low"
+            android:title="@string/nl_low_title"
+            android:summary="@string/nl_low_desc"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/nl_colors_category">
+        <Preference
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_apps"
+            android:persistent="false"
+            android:title="@string/nl_apps_title"
+            android:summary="@string/nl_apps_desc"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/nl_test_category">
+        <Preference
+            android:dependency="prefs_key_system_notification_light"
+            android:key="prefs_key_system_notification_light_test"
+            android:persistent="false"
+            android:title="@string/nl_test_title"
+            android:summary="@string/nl_test_desc"/>
+    </PreferenceCategory>
+</PreferenceScreen>
