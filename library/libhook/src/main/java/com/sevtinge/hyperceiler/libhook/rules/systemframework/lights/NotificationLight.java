@@ -20,6 +20,7 @@ import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
 public class NotificationLight extends BaseHook {
     private static final String TAG = "HyperTweaks";
     private static final String LIGHT_IMPL = "com.android.server.lights.MiuiLightsService$LightImpl";
+    private static final String LIGHT_IMPL_HYPER = "com.android.server.lights.HyperLightsService$LightImpl";
     private static final String RECORD = "com.android.server.notification.NotificationRecord";
     private static final String ATTENTION = "com.android.server.notification.NotificationAttentionHelper";
     private static final int LIGHT_BATTERY = 3;
@@ -33,7 +34,7 @@ public class NotificationLight extends BaseHook {
     @Override
     public void init() {
         // Every request for the battery, notification and attention lights goes to the engine.
-        findAndHookMethod(LIGHT_IMPL, "setLightLocked", int.class, int.class, int.class, int.class, int.class, new IMethodHook() {
+        IMethodHook requests = new IMethodHook() {
             @Override
             public void before(HookParam param) {
                 try {
@@ -62,7 +63,10 @@ public class NotificationLight extends BaseHook {
                     Log.w(TAG, "notification light: request hook failed: " + t);
                 }
             }
-        });
+        };
+        // The system picks one of two light services at boot (an RGB strip device gets the Hyper one); hook both.
+        findAndHookMethod(LIGHT_IMPL, "setLightLocked", int.class, int.class, int.class, int.class, int.class, requests);
+        findAndHookMethod(LIGHT_IMPL_HYPER, "setLightLocked", int.class, int.class, int.class, int.class, int.class, requests);
 
         // Each notification's colour: yours for that app, else the app's, else its icon's, else the accent.
         findAndHookMethod(RECORD, "getLight", new IMethodHook() {
