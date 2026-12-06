@@ -55,11 +55,11 @@
    "dark": "system_surface_container_high_dark"
   },
   "connect.fill": {
-   "light": "system_secondary_container_light",
+   "light": "system_accent1_100",
    "dark": "system_primary_container_dark"
   },
   "connect.content": {
-   "light": "system_on_secondary_container_light",
+   "light": "system_on_surface_light",
    "dark": "system_on_primary_container_dark"
   },
   "theme.light.stroke": {

@@ -1544,7 +1544,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Recents cards, header, icon, clear-all button and backdrop in the Pixel look (28 dp card corners, pill clear-all button, 48 dp app icon). Needs the master switch and a layer on. The launcher process restarts to apply it."
   },
   {
@@ -1608,7 +1608,7 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.look.LookEngine"
    ],
-   "status": "untested",
+   "status": "verified",
    "note": "Share sheet in the Pixel look: sheet shape and fill, action buttons and app icon masks. Needs the master switch and a layer on. Takes effect the next time the share sheet opens."
   },
   {
