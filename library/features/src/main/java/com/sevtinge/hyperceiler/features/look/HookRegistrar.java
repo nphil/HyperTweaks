@@ -63,7 +63,9 @@ public final class HookRegistrar {
         /** Before and after the lock screen clock applies a style (PadExclusiveAClock.setClockStyleInfo) and after it applies its colour (PadExclusiveAClock.updateColor), item 12: when a clock style is applied or the palette changes, never per second or per frame; the pack's typeface and text colours go on the clock's two text views and Xiaomi's glass effect is switched off for them. */
         LOCK_CLOCK,
         /** The spring objects Xiaomi's code creates once (static ease fields and configs of its animation kit, read when the process or the Control Center plugin loads, and the two press configs after FolmeTouch's constructor), item 5: each is changed in place once to the pack's spring, never per frame. */
-        MOTION_SPRING
+        MOTION_SPRING,
+        /** Before the Wi-Fi row helper's bind and after it starts its disconnected-to-connected animators (MiuiWifiConnectPreferenceHelper.onBindViewHolder and startDisConnectedToConnectedAnim), item 1: once per Wi-Fi page open; the four animators are ended at once so the connected card has its final colours on its first frame. */
+        WIFI_CARD
     }
 
     private static final Set<Point> ALLOWED = EnumSet.allOf(Point.class);

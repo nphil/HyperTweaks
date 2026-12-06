@@ -20,7 +20,8 @@ import java.lang.reflect.Field
  *    gets the SurfaceBright fill as a layer of its [RowBg] and our outline provider, which rounds the corners (20 dp ends, 4 dp joints, 1 dp
  *    inset on each joint side) and clips the fill, the pressed tint and the selected state to that shape. Nothing is drawn per frame by code of ours.
  * A row that Xiaomi does not give a card outline (type 0, or a Wi-Fi row that draws its own card) stays as it was; a recycled row view that is
- * now such a row has the fill and the outline taken away again, in the same bind.
+ * now such a row has the fill and the outline taken away again, in the same bind. The fill and the outline are in place when the row is bound,
+ * not when the kit's own delayed outline call arrives (see the hook on `setItemCardOutline`): a row's first frame already has its card.
  *
  * All or nothing: both decoration families and the row outline are hooked together, or none (a half-hooked list would lose its card or keep
  * the group rectangle under ours). Any failure switches the item off for the life of the process and never reaches Settings.
@@ -93,7 +94,15 @@ internal object LookCards {
         }
         setItem.createHook {
             after { param ->
-                guarded("mark") { (view.get(param.args[0]) as? View)?.setTag(TAG_BOUND, true) }
+                guarded("mark") {
+                    val v = view.get(param.args[0]) as? View ?: return@guarded
+                    v.setTag(TAG_BOUND, true)
+                    // The kit puts the outline on a row 100 ms later (its add-animation time) whenever the card type it stored for the row
+                    // differs from the new one, and a page just opened has no stored type: every row of it. Left to that call the rows would be
+                    // drawn for those frames with no card at all. The fill and the outline go on now, in the bind, before the row's first
+                    // frame; the kit's later call finds them in place (and our hook on it sets the same again).
+                    if (param.args[3] as Boolean) dress(v, param.args[1] as Int, param.args[2] as Float)
+                }
             }
         }
         bind.createHook {
@@ -113,6 +122,13 @@ internal object LookCards {
             }
         }
         HookStatus.look("rows", "waiting")
+        // The connected Wi-Fi card's own colour fade: separate from the rows, so a build without that helper keeps the rows.
+        try {
+            if (!LookWifiCard.install(cl)) HookStatus.look("wificard", "skipped:hooks")
+        } catch (t: Throwable) {
+            XposedLog.e(TAG, "wifi card install failed", t)
+            HookStatus.look("wificard", "failed:" + t.javaClass.simpleName)
+        }
         return true
     }
 
