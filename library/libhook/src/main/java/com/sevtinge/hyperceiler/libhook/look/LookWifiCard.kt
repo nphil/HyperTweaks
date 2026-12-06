@@ -35,12 +35,13 @@ internal object LookWifiCard {
     )
     private val STARTS = arrayOf("startDisConnectedToConnectedAnim", "startConnectedToDisConnectedAnim")
 
+    private const val STATE_CONNECTED = 1
     private val PICTURES = arrayOf("wifi_band", "encryption")
 
     @Volatile
     private var off = false
     private var title: Field? = null
-    private var connectedAttr: IntArray? = null
+    private var stateField: Field? = null
     private var pictureIds: IntArray? = null
     private var filterColor = 0
     private var filter: ColorMatrixColorFilter? = null
@@ -71,10 +72,10 @@ internal object LookWifiCard {
             }
         }
         title = cls.getDeclaredField("mTitleView").apply { isAccessible = true }
-        connectedAttr = cls.getDeclaredField("STATE_ATTR_CONNECTED").apply { isAccessible = true }.get(null) as IntArray
+        stateField = cls.getDeclaredField("mState").apply { isAccessible = true }
         cls.getDeclaredMethod("updateWidgetDrawable", IntArray::class.java).createHook {
             after { param ->
-                guarded { pictures(param.thisObject, param.args[0] as IntArray) }
+                guarded { pictures(param.thisObject) }
             }
         }
         HookStatus.look("wificard", "waiting")
@@ -83,14 +84,15 @@ internal object LookWifiCard {
 
     private var calls = 0
 
-    private fun pictures(helper: Any?, state: IntArray) {
+    private fun pictures(helper: Any?) {
         val tv = title?.get(helper) as? TextView
         if (tv == null) {
             HookStatus.look("wifibadge", "calls=${++calls} title=null")
             return
         }
         val ids = pictureIds ?: IntArray(PICTURES.size) { tv.resources.getIdentifier(PICTURES[it], "id", tv.context.packageName) }.also { pictureIds = it }
-        val connected = state === connectedAttr
+        // The helper's own state: 0 disconnected, 1 connected, 2 connecting (the argument of this call is not always the row's state).
+        val connected = stateField?.getInt(helper) == STATE_CONNECTED
         val color = tv.currentTextColor
         if (connected && (filter == null || color != filterColor)) {
             val a = ((color ushr 24) / 255f)
@@ -116,7 +118,7 @@ internal object LookWifiCard {
                     if (iv.colorFilter !== want) iv.colorFilter = want
                 }
                 if (found) {
-                    HookStatus.look("wifibadge", "calls=${++calls} connected=$connected color=${Integer.toHexString(color)} depth=$depth")
+                    if (connected) HookStatus.look("wifibadge", "calls=${++calls} connected color=${Integer.toHexString(color)} depth=$depth")
                     return
                 }
             }
