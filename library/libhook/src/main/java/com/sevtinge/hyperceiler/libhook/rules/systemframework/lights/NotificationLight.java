@@ -3,7 +3,7 @@ package com.sevtinge.hyperceiler.libhook.rules.systemframework.lights;
 import android.content.Context;
 import android.service.notification.StatusBarNotification;
 
-import com.sevtinge.hyperceiler.common.log.XposedLog;
+import android.util.Log;
 import com.sevtinge.hyperceiler.features.notiflight.ColorChoice;
 import com.sevtinge.hyperceiler.libhook.base.BaseHook;
 
@@ -28,6 +28,7 @@ public class NotificationLight extends BaseHook {
 
     private static final ThreadLocal<Boolean> SCREEN_FLIPPED = new ThreadLocal<>();
     private static Constructor<?> lightConstructor;
+    private static int requestsLogged;
 
     @Override
     public void init() {
@@ -36,7 +37,13 @@ public class NotificationLight extends BaseHook {
             @Override
             public void before(HookParam param) {
                 try {
-                    if (!LightPrefs.master()) {
+                    boolean master = LightPrefs.master();
+                    if (requestsLogged < 40) {
+                        requestsLogged++;
+                        Log.i(TAG, "notification light: request id=" + getIntField(param.getThisObject(), "mId")
+                            + " color=" + Integer.toHexString((Integer) param.getArgs()[0]) + " master=" + master);
+                    }
+                    if (!master) {
                         return;
                     }
                     int id = getIntField(param.getThisObject(), "mId");
@@ -45,13 +52,14 @@ public class NotificationLight extends BaseHook {
                     }
                     LedEngine engine = LedEngine.get();
                     if (engine == null) {
+                        Log.w(TAG, "notification light: no system context yet, request left to Android");
                         return;
                     }
                     Object[] a = param.getArgs();
                     engine.submit(id, (Integer) a[0], (Integer) a[1], (Integer) a[2], (Integer) a[3]);
                     param.setResult(null);
                 } catch (Throwable t) {
-                    XposedLog.w(TAG, "notification light: request hook failed: " + t);
+                    Log.w(TAG, "notification light: request hook failed: " + t);
                 }
             }
         });
@@ -65,7 +73,7 @@ public class NotificationLight extends BaseHook {
                         recolor(param);
                     }
                 } catch (Throwable t) {
-                    XposedLog.w(TAG, "notification light: colour hook failed: " + t);
+                    Log.w(TAG, "notification light: colour hook failed: " + t);
                 }
             }
         });
@@ -81,7 +89,7 @@ public class NotificationLight extends BaseHook {
                         SCREEN_FLIPPED.set(Boolean.TRUE);
                     }
                 } catch (Throwable t) {
-                    XposedLog.w(TAG, "notification light: screen hook failed: " + t);
+                    Log.w(TAG, "notification light: screen hook failed: " + t);
                 }
             }
 

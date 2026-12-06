@@ -12,7 +12,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 
-import com.sevtinge.hyperceiler.common.log.XposedLog;
+import android.util.Log;
 import com.sevtinge.hyperceiler.features.notiflight.BatteryState;
 import com.sevtinge.hyperceiler.features.notiflight.Breath;
 import com.sevtinge.hyperceiler.features.notiflight.LedColor;
@@ -183,9 +183,10 @@ final class LedEngine {
                     }
                 });
             LightPrefs.listen(() -> handler.post(this::onPrefs));
+            Log.i(TAG, "notification light: engine started");
             replan();
         } catch (Throwable t) {
-            XposedLog.w(TAG, "notification light: engine start failed: " + t);
+            Log.w(TAG, "notification light: engine start failed: " + t);
         }
     }
 
@@ -237,6 +238,8 @@ final class LedEngine {
         handler.post(testTick);
     }
 
+    private int plansLogged;
+
     private void replan() {
         if (testing || shuttingDown) {
             return;
@@ -260,6 +263,10 @@ final class LedEngine {
         handler.removeCallbacks(settle);
         current = plan;
         planSince = SystemClock.uptimeMillis();
+        if (plansLogged < 60) {
+            plansLogged++;
+            Log.i(TAG, "notification light: plan " + plan.kind + " rgb=" + Integer.toHexString(plan.rgb));
+        }
         switch (plan.kind) {
             case SOLID -> write(() -> driver.solid(plan.rgb));
             case BLINK -> write(() -> driver.blink(plan.rgb, plan.onMs, plan.offMs));
@@ -290,7 +297,7 @@ final class LedEngine {
         } catch (IOException e) {
             if (!warned) {
                 warned = true;
-                XposedLog.w(TAG, "notification light: cannot write the LED: " + e);
+                Log.w(TAG, "notification light: cannot write the LED: " + e);
             }
         }
     }
