@@ -10,6 +10,7 @@ import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import com.sevtinge.hyperceiler.features.notiflight.BatteryNotices;
 import com.sevtinge.hyperceiler.features.notiflight.ColorChoice;
+import com.sevtinge.hyperceiler.features.notiflight.DndEffects;
 import com.sevtinge.hyperceiler.features.notiflight.LedEffect;
 import com.sevtinge.hyperceiler.features.notiflight.LightRules;
 import com.sevtinge.hyperceiler.libhook.base.BaseHook;
@@ -95,7 +96,8 @@ public class NotificationLight extends BaseHook {
 
         // The engine (and with it the preview listener) must exist before the first light request: start it now.
         startEngineWhenReady();
-        // "Ignore Do Not Disturb": Android drops the light of an intercepted notification, so it is told it is not intercepted.
+        // "Ignore Do Not Disturb": Android drops the light of a notification whose suppressed visual effects carry the lights bit
+        // (set for an intercepted notification); while canShowLightsLocked reads them, that one bit is cleared.
         try {
             hookAllMethods(ATTENTION, "canShowLightsLocked", new IMethodHook() {
                 @Override
@@ -108,13 +110,16 @@ public class NotificationLight extends BaseHook {
                     IN_CAN_SHOW.remove();
                 }
             });
-            hookAllMethods(RECORD, "isIntercepted", new IMethodHook() {
+            hookAllMethods(RECORD, "getSuppressedVisualEffects", new IMethodHook() {
                 @Override
                 public void after(HookParam param) {
                     try {
-                        if (IN_CAN_SHOW.get() != null && Boolean.TRUE.equals(param.getResult())
-                            && LightPrefs.master() && LightPrefs.ignoreDnd()) {
-                            param.setResult(false);
+                        if (IN_CAN_SHOW.get() != null && LightPrefs.master()) {
+                            int suppressed = (Integer) param.getResult();
+                            int seen = DndEffects.forLightCheck(suppressed, LightPrefs.ignoreDnd());
+                            if (seen != suppressed) {
+                                param.setResult(seen);
+                            }
                         }
                     } catch (Throwable t) {
                         Log.w(TAG, "notification light: dnd hook failed: " + t);
