@@ -15,7 +15,7 @@ import android.provider.Settings;
 import android.util.Log;
 import com.sevtinge.hyperceiler.features.notiflight.BatteryState;
 import com.sevtinge.hyperceiler.features.notiflight.Breath;
-import com.sevtinge.hyperceiler.features.notiflight.LedColor;
+import com.sevtinge.hyperceiler.features.notiflight.LedAnimator;
 import com.sevtinge.hyperceiler.features.notiflight.LightPlanner;
 import com.sevtinge.hyperceiler.features.notiflight.LightRequest;
 import com.sevtinge.hyperceiler.features.notiflight.LightSettings;
@@ -41,6 +41,7 @@ final class LedEngine {
     private final Context context;
     private final Handler handler;
     private final SysfsLedDriver driver = new SysfsLedDriver(new SysfsFiles());
+    private final LedAnimator animator = new LedAnimator();
 
     private PowerManager.WakeLock wake;
     private LightRequest notification;
@@ -61,15 +62,18 @@ final class LedEngine {
         apply(current.settled());
     };
 
-    private final Runnable breatheTick = new Runnable() {
+    /** One frame of whatever effect is running; about 60 a second, and only while something moves. */
+    private final Runnable frameTick = new Runnable() {
         @Override
         public void run() {
-            if (current == null || current.kind != Plan.Kind.BREATHE) {
-                return;
+            long now = SystemClock.uptimeMillis();
+            int rgb = animator.frame(now);
+            write(() -> driver.solid(rgb));
+            if (animator.moving(now)) {
+                handler.postDelayed(this, Math.max(1, Breath.FRAME_MS - (SystemClock.uptimeMillis() - now)));
+            } else if (!current.animated()) {
+                release();
             }
-            long t = SystemClock.uptimeMillis() - planSince;
-            write(() -> driver.solid(LedColor.scale(current.rgb, Breath.level(t, current.periodMs()))));
-            handler.postDelayed(this, Breath.STEP_MS);
         }
     };
 
@@ -83,13 +87,13 @@ final class LedEngine {
             if (Rainbow.finished(t)) {
                 testing = false;
                 current = null;
-                write(driver::off);
-                release();
                 replan();
                 return;
             }
-            write(() -> driver.solid(Rainbow.colorAt(t)));
-            handler.postDelayed(this, Breath.STEP_MS);
+            long now = SystemClock.uptimeMillis();
+            animator.snap(Rainbow.colorAt(t), now);
+            write(() -> driver.solid(animator.frame(now)));
+            handler.postDelayed(this, Breath.FRAME_MS);
         }
     };
 
@@ -203,6 +207,7 @@ final class LedEngine {
         } else if (Intent.ACTION_SHUTDOWN.equals(action)) {
             shuttingDown = true;
             handler.removeCallbacksAndMessages(null);
+            animator.clear();
             write(driver::reset);
             return;
         } else if (Intent.ACTION_BATTERY_CHANGED.equals(action)) {
@@ -229,7 +234,7 @@ final class LedEngine {
     }
 
     private void startTest() {
-        handler.removeCallbacks(breatheTick);
+        handler.removeCallbacks(frameTick);
         handler.removeCallbacks(settle);
         testing = true;
         current = null;
@@ -259,7 +264,7 @@ final class LedEngine {
         if (plan.equals(current)) {
             return;
         }
-        handler.removeCallbacks(breatheTick);
+        handler.removeCallbacks(frameTick);
         handler.removeCallbacks(settle);
         current = plan;
         planSince = SystemClock.uptimeMillis();
@@ -267,17 +272,13 @@ final class LedEngine {
             plansLogged++;
             Log.i(TAG, "notification light: plan " + plan.kind + " rgb=" + Integer.toHexString(plan.rgb));
         }
-        switch (plan.kind) {
-            case SOLID -> write(() -> driver.solid(plan.rgb));
-            case BLINK -> write(() -> driver.blink(plan.rgb, plan.onMs, plan.offMs));
-            case BREATHE -> breatheTick.run();
-            default -> write(driver::off);
-        }
+        animator.setPlan(plan, planSince);
+        frameTick.run();
         if (plan.animated()) {
             wake.acquire(Plan.ANIMATION_BUDGET_MS + 30_000L);
             handler.postDelayed(settle, Plan.ANIMATION_BUDGET_MS);
         } else {
-            release();
+            wake.acquire(LedAnimator.FADE_MS + 1000L); // the fade must finish even with the screen off
         }
     }
 

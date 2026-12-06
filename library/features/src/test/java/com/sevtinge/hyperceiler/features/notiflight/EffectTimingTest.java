@@ -7,8 +7,8 @@ import org.junit.Test;
 
 public class EffectTimingTest {
     @Test
-    public void breathUpdatesAtMostTwentyTimesASecond() {
-        assertTrue(1000 / Breath.STEP_MS <= 20);
+    public void effectsUpdateAboutSixtyTimesASecond() {
+        assertTrue(1000 / Breath.FRAME_MS >= 60);
     }
 
     @Test
@@ -16,7 +16,7 @@ public class EffectTimingTest {
         assertEquals(0f, Breath.level(0, 4000), 0.0001f);
         assertEquals(1f, Breath.level(2000, 4000), 0.0001f);
         assertEquals(Breath.level(700, 4000), Breath.level(4700, 4000), 0.0001f);
-        for (long t = 0; t < 9000; t += Breath.STEP_MS) {
+        for (long t = 0; t < 9000; t += Breath.FRAME_MS) {
             float l = Breath.level(t, 3000);
             assertTrue(l >= 0f && l <= 1f);
         }
