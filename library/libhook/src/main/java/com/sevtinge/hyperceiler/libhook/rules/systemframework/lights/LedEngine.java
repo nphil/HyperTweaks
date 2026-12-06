@@ -196,7 +196,7 @@ final class LedEngine {
     private void start() {
         try {
             if (powerGate == null) {
-                powerGate = new ServiceGate<>(LedEngine::powerRegistered, () -> context.getSystemService(PowerManager.class), 600);
+                powerGate = new ServiceGate<>(LedEngine::powerRegistered, this::lookupPower, 600);
             }
             PowerManager pm = powerGate.poll();
             if (pm == null) {
@@ -251,6 +251,26 @@ final class LedEngine {
     }
 
     private ServiceGate<PowerManager> powerGate;
+    private int powerLookups;
+
+    /**
+     * The shared system context may have been asked for the power service before it existed (by system_server itself) and then answers
+     * null for good; a fresh context of the "android" package has no such memory.
+     */
+    private PowerManager lookupPower() {
+        PowerManager pm = context.getSystemService(PowerManager.class);
+        if (pm == null) {
+            try {
+                pm = context.createPackageContext("android", Context.CONTEXT_IGNORE_SECURITY).getSystemService(PowerManager.class);
+            } catch (Throwable t) {
+                Log.w(TAG, "notification light: fresh context failed: " + t);
+            }
+        }
+        if (pm == null && (++powerLookups % 20) == 1) {
+            Log.w(TAG, "notification light: power service registered but PowerManager lookup returned null (try " + powerLookups + ")");
+        }
+        return pm;
+    }
 
     /** True when the service manager has a binder for the power service (hidden API, read by reflection; assumed true if it cannot be read). */
     private static boolean powerRegistered() {
