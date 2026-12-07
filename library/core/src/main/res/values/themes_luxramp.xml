@@ -14,7 +14,7 @@
         <item name="lrLux">@color/lr_ramp_lux</item>
         <item name="lrBrightness">@color/lr_ramp_brightness</item>
         <item name="lrTarget">@color/lr_ramp_target</item>
-        <item name="lrStock">@color/lr_ramp_stock</item>
+        <item name="lrStock">?attr/colorOutline</item>
         <item name="lrModified">@color/lr_ramp_modified</item>
         <item name="lrActive">@color/lr_ramp_active</item>
         <item name="lrIdle">@color/lr_ramp_idle</item>
