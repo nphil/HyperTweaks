@@ -34,7 +34,7 @@
 
     </FrameLayout>
 
-    <fan.appcompat.internal.widget.DialogButtonPanel
+    <LinearLayout
         style="?android:buttonBarStyle"
         android:gravity="center"
         android:orientation="vertical"
@@ -64,6 +64,6 @@
             android:layout_weight="1"
             style="?android:buttonBarPositiveButtonStyle" />
 
-    </fan.appcompat.internal.widget.DialogButtonPanel>
+    </LinearLayout>
 
 </LinearLayout>
