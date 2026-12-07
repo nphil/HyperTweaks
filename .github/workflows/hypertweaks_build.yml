@@ -44,3 +44,15 @@ jobs:
         with:
           name: HyperTweaks-release
           path: app/build/outputs/apk/release/*.apk
+      # HYPERTWEAKS: one-off copy of the private-package dependencies, so the UI work can build offline.
+      - name: Pack GitHub Packages dependencies
+        if: always()
+        continue-on-error: true
+        run: tar czf "$RUNNER_TEMP/miuix-deps.tgz" -C "$HOME/.gradle/caches/modules-2/files-2.1" fan.miuix com.sevtinge.hyperceiler 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: HyperTweaks-deps
+          path: ${{ runner.temp }}/miuix-deps.tgz
+          if-no-files-found: ignore
