@@ -28,14 +28,17 @@ public class LuxRampSettings extends DashboardFragment {
     public void initPrefs() {
         PreferenceGroup liveGroup = findPreference(PREFIX + "live_group");
         PreferenceGroup curveGroup = findPreference(PREFIX + "curve_group");
+        // a category with no rows is hidden by the preference screen, so each holds a slot row that the custom card replaces
         if (liveGroup != null) {
             live = new LuxLiveView(requireContext());
             liveGroup.addPreference(new LayoutPreference(requireContext(), live));
+            removeSlot(liveGroup, PREFIX + "live_slot");
         }
         if (curveGroup != null) {
             chart = new LuxChartView(requireContext());
             chart.setOnChange(this::syncSeekBars);
             curveGroup.addPreference(new LayoutPreference(requireContext(), chart));
+            removeSlot(curveGroup, PREFIX + "curve_slot");
         }
         Preference reset = findPreference(PREFIX + "reset");
         if (reset != null) {
@@ -45,6 +48,13 @@ public class LuxRampSettings extends DashboardFragment {
                 syncSeekBars();
                 return true;
             });
+        }
+    }
+
+    private static void removeSlot(PreferenceGroup group, String key) {
+        Preference slot = group.findPreference(key);
+        if (slot != null) {
+            group.removePreference(slot);
         }
     }
 

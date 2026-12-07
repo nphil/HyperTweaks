@@ -11,7 +11,7 @@
     <string name="lr_tune_category">Tune</string>
     <string name="lr_offset_title">Brightness taste</string>
     <string name="lr_offset_desc">Shifts the whole curve. 0 is Xiaomi\'s curve.</string>
-    <string name="lr_floor_title">Dimmest light</string>
+    <string name="lr_floor_title">Dimmest light (0.01 nit steps, 200 = 2.0)</string>
     <string name="lr_floor_desc">The lowest brightness, for the slider and for auto-brightness at night. Below 1.1 nits the picture itself is darkened. 2.0 is Xiaomi\'s minimum.</string>
     <string name="lr_reset_title">Reset the curve</string>
     <string name="lr_reset_desc">Back to Xiaomi\'s curve and minimum.</string>

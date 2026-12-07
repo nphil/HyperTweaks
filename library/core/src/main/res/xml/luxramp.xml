@@ -12,10 +12,14 @@
     </PreferenceCategory>
     <PreferenceCategory
         android:key="prefs_key_system_luxramp_live_group"
-        android:title="@string/lr_live_category"/>
+        android:title="@string/lr_live_category">
+        <Preference android:key="prefs_key_system_luxramp_live_slot" />
+    </PreferenceCategory>
     <PreferenceCategory
         android:key="prefs_key_system_luxramp_curve_group"
-        android:title="@string/lr_curve_category"/>
+        android:title="@string/lr_curve_category">
+        <Preference android:key="prefs_key_system_luxramp_curve_slot" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/lr_tune_category">
         <SeekBarPreferenceCompat
             android:dependency="prefs_key_system_luxramp"
