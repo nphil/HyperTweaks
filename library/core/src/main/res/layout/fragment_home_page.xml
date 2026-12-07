@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <fan.core.widget.NestedScrollView
+            <androidx.core.widget.NestedScrollView
                 android:id="@+id/scrollview"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -66,7 +66,7 @@
 
                 </LinearLayout>
 
-            </fan.core.widget.NestedScrollView>
+            </androidx.core.widget.NestedScrollView>
         </FrameLayout>
 
         <include

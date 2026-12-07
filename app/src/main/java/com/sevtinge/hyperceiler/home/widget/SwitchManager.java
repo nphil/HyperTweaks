@@ -45,10 +45,20 @@ public class SwitchManager {
 
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM
             );
 
             mParent.addView(mSwitchView, lp);
+
+            // HYPERTWEAKS: keep the pages above the navigation bar.
+            mSwitchView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                View pager = mParent.findViewById(R.id.vp_fragments);
+                int h = b - t;
+                if (pager != null && pager.getPaddingBottom() != h) {
+                    pager.setPadding(0, 0, 0, h);
+                }
+            });
 
             ViewCompat.requestApplyInsets(mSwitchView);
         }

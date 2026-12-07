@@ -8,18 +8,15 @@
 
     <FrameLayout
         android:id="@+id/frame_sections"
-        android:layout_width="@dimen/ht_pane_width"
-        android:layout_height="match_parent" />
-
-    <View
-        android:layout_width="1dp"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:background="@color/ht_pane_divider" />
+        android:layout_weight="36"
+        android:background="?attr/colorSurfaceDim" />
 
     <FrameLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1">
+        android:layout_weight="64">
 
         <com.sevtinge.hyperceiler.hypertweaks.MaxWidthFrameLayout
             android:id="@+id/frame_content"
