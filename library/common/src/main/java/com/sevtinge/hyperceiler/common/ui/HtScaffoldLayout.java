@@ -46,7 +46,12 @@ public class HtScaffoldLayout extends CoordinatorLayout {
         mCollapsing = findViewById(R.id.ht_collapsing);
         mToolbar = findViewById(R.id.ht_toolbar);
         mContent = findViewById(R.id.ht_content);
-        setBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainer));
+        if (getBackground() == null) {
+            setBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainer));
+        }
+        if (getBackground() instanceof android.graphics.drawable.ColorDrawable cd) {
+            mAppBar.setBackgroundColor(cd.getColor());
+        }
         mInflated = true;
         ViewCompat.setOnApplyWindowInsetsListener(mContent, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars()

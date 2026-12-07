@@ -113,6 +113,14 @@ public final class SectionPane {
         int pad = Math.round(12 * dp);
         list.setPadding(pad, Math.round(6 * dp), pad, pad);
 
+        TextView title = new TextView(context);
+        title.setText(context.getApplicationInfo().loadLabel(context.getPackageManager()));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
+        title.setTextColor(context.getColor(R.color.ht_pane_text));
+        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        title.setPadding(Math.round(16 * dp), Math.round(40 * dp), Math.round(16 * dp), Math.round(16 * dp));
+        list.addView(title);
+
         list.addView(plainRow(context, dp, R.string.search, android.R.drawable.ic_menu_search, v ->
             context.startActivity(new android.content.Intent().setClassName(context, HOME_ACTIVITY).putExtra(EXTRA_SEARCH, true))));
 
@@ -162,9 +170,9 @@ public final class SectionPane {
                 TextView row = rows.get(i);
                 GradientDrawable bg = new GradientDrawable();
                 bg.setCornerRadius(28 * dp);
-                bg.setColor(on ? context.getColor(R.color.ht_pane_selected) : 0);
+                bg.setColor(on ? com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorSecondaryContainer) : 0);
                 row.setBackground(bg);
-                int textColor = context.getColor(on ? R.color.ht_pane_text_selected : R.color.ht_pane_text);
+                int textColor = (on ? com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSecondaryContainer) : context.getColor(R.color.ht_pane_text));
                 row.setTextColor(textColor);
                 int iconRes = (Integer) row.getTag();
                 if (iconRes != 0) {

@@ -42,6 +42,32 @@ public class HtPreferenceAdapter extends PreferenceGroupAdapter {
             mCache[key] = HtRows.background(holder.itemView.getContext(), first, last).getConstantState();
         }
         holder.itemView.setBackground(mCache[key].newDrawable(holder.itemView.getResources()));
+        bindChevron(holder, preference);
+    }
+
+    /** Rows that open another page end in a chevron (only when they have no widget of their own). */
+    private static void bindChevron(PreferenceViewHolder holder, Preference preference) {
+        android.view.View frame = holder.findViewById(android.R.id.widget_frame);
+        if (!(frame instanceof android.view.ViewGroup group)) return;
+        boolean opens = preference.getFragment() != null
+            || (preference instanceof androidx.preference.PreferenceScreen)
+            || (preference.getIntent() != null && !(preference instanceof androidx.preference.TwoStatePreference));
+        android.view.View mark = group.findViewWithTag("ht_chevron");
+        if (opens && (group.getChildCount() == 0 || mark != null)) {
+            if (mark == null) {
+                android.widget.ImageView chevron = new android.widget.ImageView(group.getContext());
+                chevron.setTag("ht_chevron");
+                chevron.setImageResource(com.sevtinge.hyperceiler.common.R.drawable.ht_ic_chevron_end);
+                chevron.setImageTintList(com.google.android.material.color.MaterialColors.getColorStateList(group.getContext(),
+                    com.google.android.material.R.attr.colorOnSurfaceVariant, null));
+                chevron.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                group.addView(chevron, new android.view.ViewGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            group.setVisibility(android.view.View.VISIBLE);
+        } else if (mark != null) {
+            group.removeView(mark);
+        }
     }
 
     /** Marker for preferences that draw their own surface (banners, previews). */

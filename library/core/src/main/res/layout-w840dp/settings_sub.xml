@@ -12,14 +12,15 @@
         android:layout_height="match_parent"
         android:layout_weight="36"
         android:fitsSystemWindows="true"
-        android:background="?attr/colorSurfaceDim" />
+        android:background="?attr/colorSurfaceContainer" />
 
     <!-- The right pane carries the large collapsing app bar; the section list on the left has none. -->
     <com.sevtinge.hyperceiler.common.ui.HtScaffoldLayout
         android:id="@+id/pane_scaffold"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="64">
+        android:layout_weight="64"
+        android:background="?attr/colorSurface">
 
         <com.sevtinge.hyperceiler.hypertweaks.MaxWidthFrameLayout
             android:id="@+id/frame_content"
