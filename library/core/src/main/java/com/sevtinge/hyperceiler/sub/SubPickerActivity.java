@@ -63,14 +63,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import fan.appcompat.app.AlertDialog;
-import fan.appcompat.app.AppCompatActivity;
-import fan.nestedheader.widget.NestedHeaderLayout;
-import fan.recyclerview.card.CardDefaultItemAnimator;
-import fan.recyclerview.card.CardItemDecoration;
-import fan.recyclerview.widget.RecyclerView;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
+import com.sevtinge.hyperceiler.common.ui.HtHeaderLayout;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import com.sevtinge.hyperceiler.common.ui.HtCardDecoration;
+import androidx.recyclerview.widget.RecyclerView;
 
-public class SubPickerActivity extends AppCompatActivity
+public class SubPickerActivity extends HtActivity
     implements IAppSelectCallback, SearchView.OnQueryTextListener,
     SearchCallback.OnSearchListener {
 
@@ -92,7 +93,7 @@ public class SubPickerActivity extends AppCompatActivity
     private View mSearchBar;
     private TextView mSearchInputView;
     private ProgressBar mProgressBar;
-    private NestedHeaderLayout mNestedHeaderLayout;
+    private HtHeaderLayout mNestedHeaderLayout;
     private RecyclerView mAppListRecyclerView;
     private AppDataAdapter mAppListAdapter;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -113,7 +114,6 @@ public class SubPickerActivity extends AppCompatActivity
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_app_picker);
-        setExtraHorizontalPaddingEnable(true);
 
         extractIntentData();
         if (isFinishing()) {
@@ -175,8 +175,8 @@ public class SubPickerActivity extends AppCompatActivity
         mAppListRecyclerView.setAdapter(mAppListAdapter);
         mAppListRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         mAppListRecyclerView.setHasFixedSize(true);
-        mAppListRecyclerView.addItemDecoration(new CardItemDecoration(this));
-        mAppListRecyclerView.setItemAnimator(new CardDefaultItemAnimator());
+        mAppListRecyclerView.addItemDecoration(new HtCardDecoration(this));
+        mAppListRecyclerView.setItemAnimator(new DefaultItemAnimator());
 
         setupItemClickListener();
     }
@@ -229,7 +229,7 @@ public class SubPickerActivity extends AppCompatActivity
             EditText input = view.findViewById(R.id.title);
             input.setText(data.label);
 
-            new AlertDialog.Builder(this)
+            new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.edit)
                 .setView(view)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
@@ -380,19 +380,6 @@ public class SubPickerActivity extends AppCompatActivity
         }
 
         return data;
-    }
-
-    @Override
-    public void onContentInsetChanged(Rect rect) {
-        super.onContentInsetChanged(rect);
-        if (mAppListRecyclerView != null) {
-            mAppListRecyclerView.setPadding(
-                mAppListRecyclerView.getPaddingLeft(),
-                mAppListRecyclerView.getPaddingTop(),
-                mAppListRecyclerView.getPaddingRight(),
-                rect.bottom
-            );
-        }
     }
 
     private void filterAppList(String keyword) {

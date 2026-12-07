@@ -14,10 +14,9 @@ import android.widget.EditText;
 import android.widget.SearchView;
 import android.widget.TextView;
 
-import fan.view.ActionModeAnimationListener;
-import fan.view.SearchActionMode;
+import com.sevtinge.hyperceiler.common.ui.HtSearchMode;
 
-public class SearchCallback implements SearchActionMode.Callback {
+public class SearchCallback implements HtSearchMode.Callback {
 
     private static final int MAX_SEARCH_LENGTH = 32;
     private static final String MULT_PHONE_NUMBER_SUFFIX = "...";
@@ -132,7 +131,7 @@ public class SearchCallback implements SearchActionMode.Callback {
     @Override
     public boolean onCreateActionMode(ActionMode mode, Menu menu) {
         mActionMode = mode;
-        SearchActionMode searchActionMode = (SearchActionMode) mode;
+        HtSearchMode searchActionMode = (HtSearchMode) mode;
         searchActionMode.setAnchorView(mAnchorView);
         searchActionMode.setAnimateView(mAnimView);
         searchActionMode.setSearchMaskAlwaysHidden(true);
@@ -149,7 +148,7 @@ public class SearchCallback implements SearchActionMode.Callback {
 
     @Override
     public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
-        ((SearchActionMode) mode).addAnimationListener(new ActionModeAnimationListener() {
+        ((HtSearchMode) mode).addAnimationListener(new HtSearchMode.AnimationListener() {
             @Override
             public void onStart(boolean z) {
                 if (mOnSearchListener != null) {
@@ -182,7 +181,7 @@ public class SearchCallback implements SearchActionMode.Callback {
     @Override
     public void onDestroyActionMode(ActionMode mode) {
         mActionMode = null;
-        ((SearchActionMode) mode).getSearchInput().removeTextChangedListener(mSearchTextWatcher);
+        ((HtSearchMode) mode).getSearchInput().removeTextChangedListener(mSearchTextWatcher);
         mSearchTextWatcher.afterTextChanged(Editable.Factory.getInstance().newEditable(""));
         mSearchInput = null;
         if (mOnSearchListener != null) {

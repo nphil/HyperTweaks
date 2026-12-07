@@ -139,29 +139,29 @@
             android:key="prefs_key_look_item_pulldown"
             android:title="@string/look_google_pulldown_title"
             android:summary="@string/look_google_pulldown_desc"/>
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="50"
             android:dependency="prefs_key_look_item_pulldown"
             android:key="prefs_key_look_pulldown_blur"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/look_google_pulldown_blur"
             app:format="%s"
             app:maxValue="100"
             app:minValue="0"
             app:showSeekBarValue="true"
             app:stepValue="5" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="50"
             android:dependency="prefs_key_look_item_pulldown"
             android:key="prefs_key_look_pulldown_tint"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/look_google_pulldown_tint"
             app:format="%s"
             app:maxValue="100"
             app:minValue="0"
             app:showSeekBarValue="true"
             app:stepValue="5" />
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="material3e"
             android:key="prefs_key_look_pack"
             android:title="@string/look_google_pack_title"

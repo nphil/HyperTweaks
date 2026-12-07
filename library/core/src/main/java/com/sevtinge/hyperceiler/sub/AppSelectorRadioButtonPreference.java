@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.sevtinge.hyperceiler.core.R;
 
-import fan.preference.RadioButtonPreference;
+import com.sevtinge.hyperceiler.common.prefs.RadioButtonPreference;
 
 public class AppSelectorRadioButtonPreference extends RadioButtonPreference {
 
@@ -32,9 +32,9 @@ public class AppSelectorRadioButtonPreference extends RadioButtonPreference {
     }
 
     @Override
-    public void onBindViewHolderAfter() {
-        super.onBindViewHolderAfter();
-        mArrowView = mItemView.findViewById(R.id.arrow_view);
+    public void onBindViewHolder(@NonNull androidx.preference.PreferenceViewHolder holder) {
+        super.onBindViewHolder(holder);
+        mArrowView = holder.itemView.findViewById(R.id.arrow_view);
         if (mArrowView != null) {
             mArrowView.setEnabled(isChecked());
             mArrowView.setAlpha(mArrowView.isEnabled() ? 1.0f : 0.4f);

@@ -39,9 +39,9 @@
     android:clickable="false"
     android:clipChildren="false"
     android:gravity="center_vertical"
-    android:paddingStart="@dimen/miuix_preference_item_padding_start"
-    android:paddingEnd="@dimen/miuix_preference_item_padding_end"
-    android:paddingBottom="@dimen/miuix_preference_item_padding_end">
+    android:paddingStart="@dimen/ht_row_pad_h"
+    android:paddingEnd="@dimen/ht_row_pad_h"
+    android:paddingBottom="@dimen/ht_row_pad_h">
 
     <include layout="@layout/image_frame" />
 
@@ -60,7 +60,7 @@
             android:ellipsize="end"
             android:fadingEdge="horizontal"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/TextAppearance.PreferenceList"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="@color/textview_black"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
             android:layout_marginTop="24dp"
             android:scrollbars="none"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/TextAppearance.PreferenceList"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="@color/textview_black"
             android:textSize="14sp" />
     </RelativeLayout>
@@ -85,7 +85,7 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:gravity="center"
-        android:minWidth="@dimen/miuix_preference_widget_width"
+        android:minWidth="48dp"
         android:orientation="vertical" />
 
     <ImageView
@@ -95,6 +95,6 @@
         android:layout_gravity="center|end"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:src="@drawable/miuix_preference_icon_arrow_right" />
+        android:src="@drawable/ht_ic_chevron_end" />
 
 </LinearLayout>

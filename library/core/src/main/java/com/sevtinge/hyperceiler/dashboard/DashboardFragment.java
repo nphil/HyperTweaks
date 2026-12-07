@@ -51,7 +51,6 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import fan.preference.PreferenceFragment;
 
 public class DashboardFragment extends SettingsPreferenceFragment {
 
@@ -195,16 +194,6 @@ public class DashboardFragment extends SettingsPreferenceFragment {
             AndroidLog.e(TAG, "Failed to access XML resource!", e);
         }
         return null;
-    }
-
-    protected void setOverlayMode() {
-        try {
-            Field declaredField = PreferenceFragment.class.getDeclaredField("mIsOverlayMode");
-            declaredField.setAccessible(true);
-            declaredField.set(this, false);
-        } catch (Exception e) {
-            AndroidLog.e(TAG, "setOverlayMode error", e);
-        }
     }
 
     public void setFuncHint(Preference p, int value) {

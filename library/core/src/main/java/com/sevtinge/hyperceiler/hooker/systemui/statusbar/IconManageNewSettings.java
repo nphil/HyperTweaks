@@ -26,8 +26,8 @@ import androidx.preference.SwitchPreference;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 
-import fan.preference.DropDownPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class IconManageNewSettings extends DashboardFragment {
 

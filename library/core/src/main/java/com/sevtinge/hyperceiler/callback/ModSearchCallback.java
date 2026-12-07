@@ -28,9 +28,9 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.SearchView;
 
-import fan.view.SearchActionMode;
+import com.sevtinge.hyperceiler.common.ui.HtSearchMode;
 
-public class ModSearchCallback implements SearchActionMode.Callback {
+public class ModSearchCallback implements HtSearchMode.Callback {
 
     private static final int MAX_SEARCH_LENGTH = 32;
 
@@ -81,7 +81,7 @@ public class ModSearchCallback implements SearchActionMode.Callback {
 
     @Override
     public boolean onCreateActionMode(ActionMode mode, Menu menu) {
-        SearchActionMode searchActionMode = (SearchActionMode) mode;
+        HtSearchMode searchActionMode = (HtSearchMode) mode;
         searchActionMode.setAnchorView(mAnchorView);
         searchActionMode.setAnimateView(mAnimView);
         searchActionMode.setResultView(mAnimView);
@@ -107,7 +107,7 @@ public class ModSearchCallback implements SearchActionMode.Callback {
 
     @Override
     public void onDestroyActionMode(ActionMode mode) {
-        ((SearchActionMode) mode).getSearchInput().removeTextChangedListener(mSearchTextWatcher);
+        ((HtSearchMode) mode).getSearchInput().removeTextChangedListener(mSearchTextWatcher);
         mSearchTextWatcher.afterTextChanged(Editable.Factory.getInstance().newEditable(""));
         if (mOnSearchListener != null) {
             mOnSearchListener.onDestroySearchMode(mode);

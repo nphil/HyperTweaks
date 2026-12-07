@@ -25,7 +25,7 @@ import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class BatteryDetailIndicatorSettings extends DashboardFragment implements Preference.OnPreferenceChangeListener {
 

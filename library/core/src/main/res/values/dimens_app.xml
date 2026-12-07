@@ -72,8 +72,8 @@
 
     <dimen name="preference_item_padding">16dp</dimen>
 
-    <dimen name="miuix_preference_checkable_item_bg_padding_end">@dimen/miuix_theme_padding_horizontal_common</dimen>
-    <dimen name="miuix_preference_checkable_item_mask_padding_start">@dimen/miuix_theme_padding_horizontal_common</dimen>
+    <dimen name="miuix_preference_checkable_item_bg_padding_end">@dimen/ht_page_margin</dimen>
+    <dimen name="miuix_preference_checkable_item_mask_padding_start">@dimen/ht_page_margin</dimen>
 
     <dimen name="search_bar_margin_horizontal">0dp</dimen>
 </resources>

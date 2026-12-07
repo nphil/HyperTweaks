@@ -40,8 +40,8 @@ import com.sevtinge.hyperceiler.dashboard.SettingsPreferenceFragment;
 
 import java.util.HashMap;
 
-import fan.preference.RadioButtonPreference;
-import fan.preference.RadioButtonPreferenceCategory;
+import com.sevtinge.hyperceiler.common.prefs.RadioButtonPreference;
+import com.sevtinge.hyperceiler.common.prefs.RadioButtonPreferenceCategory;
 
 public class MultiActionSettings extends SettingsPreferenceFragment
     implements Preference.OnPreferenceChangeListener,
@@ -159,7 +159,6 @@ public class MultiActionSettings extends SettingsPreferenceFragment
                 radioButtonPreference.setKey(mMultiActionKeys[i]);
                 radioButtonPreference.setTitle(multiActionTitles[i]);
                 radioButtonPreference.setPersistent(false);
-                radioButtonPreference.setLayoutResource(fan.preference.R.layout.miuix_preference_radiobutton_two_state_background);
                 radioButtonPreference.setOnPreferenceChangeListener(this);
                 radioButtonPreferenceCategory.addPreference(radioButtonPreference);
                 radioButtonPreference.setChecked(mMultiActionValues[i] == mCurrentOptimizeMode);
@@ -214,7 +213,6 @@ public class MultiActionSettings extends SettingsPreferenceFragment
             mExpertPreference.setSummary(getResources().getString(R.string.array_global_actions_launch_choose));
         }
         mExpertPreference.setPersistent(false);
-        mExpertPreference.setLayoutResource(fan.preference.R.layout.miuix_preference_radiobutton_two_state_background);
         mExpertPreference.setOnPreferenceChangeListener(this);
         mExpertPreference.setArrowViewClickListener(this);
         radioButtonPreferenceCategory.addPreference(mExpertPreference);

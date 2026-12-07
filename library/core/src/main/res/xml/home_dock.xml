@@ -60,7 +60,7 @@
             android:key="prefs_key_home_dock_bg_custom_enable"
             android:title="@string/home_dock_bg_enable" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="daybreak"
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_unlock_style"
@@ -74,7 +74,7 @@
             android:summary="@string/home_dock_bg_all_app_more"
             android:title="@string/home_dock_bg_all_app" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_add_blur"
@@ -88,7 +88,7 @@
             android:key="prefs_key_home_dock_bg_custom"
             android:title="@string/home_dock_bg_custom" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_bg_height"
             android:summary="@string/home_dock_bg_height_desc"
@@ -100,7 +100,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_bg_margin_horizontal"
             android:summary="@string/home_dock_bg_margin_horizontal_desc"
@@ -124,7 +124,7 @@
             app:format="%s dp"
             app:showSeekBarValue="true" /-->
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_bg_margin_bottom"
             android:summary="@string/home_dock_bg_margin_bottom_desc"
@@ -136,7 +136,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_bg_radius"
             android:title="@string/custom_background_corner_radius"
@@ -147,7 +147,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <!--<SeekBarPreferenceCompat
+        <!--<com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             app:defaultValue="200"
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_custom_background_blur_degree"
@@ -158,13 +158,13 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />-->
 
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="0"
             android:dependency="prefs_key_home_dock_bg_custom_enable"
             android:key="prefs_key_home_dock_bg_color"
             android:title="@string/home_dock_bg_color" />
 
-        <!--<SeekBarPreferenceCompat
+        <!--<com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_dock_icon_margin_bottom"
             android:title="@string/home_dock_icon_margin_bottom"
             android:summary="@string/home_dock_icon_margin_bottom_desc"
@@ -174,7 +174,7 @@
             app:stepValue="1"
             android:dependency="prefs_key_home_dock_bg_custom_enable" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_dock_icon_bottom_margin"
             android:title="@string/home_dock_icon_bottom_margin"
             android:defaultValue="35"
@@ -182,7 +182,7 @@
             app:stepValue="1"
             android:dependency="prefs_key_home_dock_bg_custom_enable" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_dock_margin_bottom"
             android:title="@string/home_dock_margin_bottom"
             android:defaultValue="60"

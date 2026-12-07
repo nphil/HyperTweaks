@@ -26,7 +26,7 @@ import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class UpdaterFragment extends DashboardFragment
     implements Preference.OnPreferenceChangeListener {

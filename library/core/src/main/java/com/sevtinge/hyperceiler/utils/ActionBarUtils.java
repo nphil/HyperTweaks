@@ -21,14 +21,14 @@ package com.sevtinge.hyperceiler.utils;
 import android.view.View;
 import android.view.ViewGroup;
 
-import fan.appcompat.internal.app.widget.ActionBarOverlayLayout;
+import com.sevtinge.hyperceiler.common.ui.HtScaffoldLayout;
 
 public abstract class ActionBarUtils {
 
     public static ViewGroup getActionBarOverlayLayout(View view) {
         while (view != null) {
-            if (view instanceof ActionBarOverlayLayout) {
-                return (ActionBarOverlayLayout) view;
+            if (view instanceof HtScaffoldLayout) {
+                return (HtScaffoldLayout) view;
             }
             view = view.getParent() instanceof View ? (View) view.getParent() : null;
         }

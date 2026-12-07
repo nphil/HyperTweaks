@@ -37,7 +37,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
-    android:paddingBottom="@dimen/miuix_theme_padding_horizontal_common">
+    android:paddingBottom="@dimen/ht_page_margin">
 
     <FrameLayout
         android:clickable="false"

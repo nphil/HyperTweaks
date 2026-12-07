@@ -49,10 +49,10 @@
         android:gravity="center_vertical">
 
         <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:paddingStart="@dimen/miuix_preference_item_padding_start"
-            android:paddingEnd="@dimen/miuix_preference_item_padding_end"
-            android:paddingTop="@dimen/miuix_preference_item_padding_start"
-            android:paddingBottom="@dimen/miuix_preference_item_padding_end"
+            android:paddingStart="@dimen/ht_row_pad_h"
+            android:paddingEnd="@dimen/ht_row_pad_h"
+            android:paddingTop="@dimen/ht_row_pad_h"
+            android:paddingBottom="@dimen/ht_row_pad_h"
             android:id="@android:id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,7 +72,7 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:gravity="center"
-        android:minWidth="@dimen/miuix_preference_widget_width"
+        android:minWidth="48dp"
         android:orientation="vertical" />
 
     <ImageView
@@ -81,6 +81,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center|end"
         android:gravity="center"
-        android:src="@drawable/miuix_preference_icon_arrow_right" />
+        android:src="@drawable/ht_ic_chevron_end" />
 
 </LinearLayout>

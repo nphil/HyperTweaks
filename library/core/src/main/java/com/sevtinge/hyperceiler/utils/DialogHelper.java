@@ -34,7 +34,8 @@ import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.tool.AppsTool;
 import com.sevtinge.hyperceiler.view.RestartAlertDialog;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class DialogHelper {
 
@@ -43,7 +44,7 @@ public class DialogHelper {
     }
 
     public static void showDialog(Activity activity, String title, String message, DialogInterface.OnClickListener onClickListener) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok, onClickListener)
@@ -52,7 +53,7 @@ public class DialogHelper {
     }
 
     public static void showDialog(Activity activity, int title, int message, DialogInterface.OnClickListener onClickListener) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok, onClickListener)
@@ -61,7 +62,7 @@ public class DialogHelper {
     }
 
     public static void showDialog(Activity activity, int title, int message, DialogInterface.OnClickListener onClickListener, DialogInterface.OnClickListener onClickListener2) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, onClickListener)
@@ -71,7 +72,7 @@ public class DialogHelper {
 
 
     public static void showPositiveButtonDialog(Activity activity, String title, String message, DialogInterface.OnClickListener onClickListener) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(android.R.string.ok, onClickListener)
@@ -79,11 +80,10 @@ public class DialogHelper {
     }
 
     public static AlertDialog showXposedActivateDialog(Context context) {
-        return new AlertDialog.Builder(context)
+        return new MaterialAlertDialogBuilder(context)
                 .setCancelable(false)
                 .setTitle(R.string.tip)
                 .setMessage(R.string.hook_failed)
-                .setHapticFeedbackEnabled(true)
                 .setPositiveButton(R.string.exit, (dialogInterface, i) -> {
                     if (context instanceof Activity) {
                         ((Activity) context).finishAffinity();
@@ -95,11 +95,10 @@ public class DialogHelper {
     }
 
     public static void showCrashReportDialog(Activity activity, View view) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity);
         builder.setCancelable(true);
         builder.setTitle(R.string.warn);
         builder.setView(view);
-        builder.setHapticFeedbackEnabled(true);
         builder.setPositiveButton(R.string.safe_mode_cancel, (dialog, which) -> {
                     clearSafeModeState();
                     activity.finish();
@@ -113,7 +112,7 @@ public class DialogHelper {
 
     public static void showCrashMsgDialog(Context context, String throwClassName, String throwFileName,
                                           int throwLineNumber, String throwMethodName, String longMsg, String stackTrace) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setCancelable(false)
                 .setTitle(R.string.safe_mode_recorder_title)
                 .setMessage(
@@ -123,19 +122,17 @@ public class DialogHelper {
                         "\n[" + context.getString(R.string.safe_mode_recorder_line) + "]: " + throwLineNumber +
                         "\n[" + context.getString(R.string.safe_mode_recorder_msg) + "]: " + longMsg +
                         "\n[" + context.getString(R.string.safe_mode_recorder_st) + "]: " + stackTrace)
-                .setHapticFeedbackEnabled(true)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
 
     public static void showLogServiceWarnDialog(Context context) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setCancelable(false)
                 .setTitle(R.string.warn)
                 .setMessage(context.getResources().getString(R.string.headtip_notice_dead_logger_errcode,
                     formatLoggerStatus()))
-                .setHapticFeedbackEnabled(true)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
@@ -154,10 +151,9 @@ public class DialogHelper {
     }
 
     public static void showSafeModeDialog(Context context, String msg) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.safe_mode_later_title)
                 .setMessage(msg)
-                .setHapticFeedbackEnabled(true)
                 .setCancelable(false)
                 .setPositiveButton(R.string.safe_mode_cancel, (dialog, which) -> {
                     clearSafeModeState();
@@ -168,11 +164,10 @@ public class DialogHelper {
     }
 
     public static void showNoRootPermissionDialog(Context context) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setCancelable(false)
                 .setTitle(R.string.tip)
                 .setMessage(R.string.root)
-                .setHapticFeedbackEnabled(true)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
@@ -195,7 +190,7 @@ public class DialogHelper {
     }
 
     public static void showHomeRestartActions(Activity activity) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.hyperceiler_restart_quick)
             .setItems(new CharSequence[]{activity.getString(R.string.home_restart_launcher),
                 activity.getString(R.string.home_restart_zygote)}, (dialog, which) -> {
@@ -207,10 +202,9 @@ public class DialogHelper {
     }
 
     public static void showRestartZygoteDialog(Activity activity) {
-        new AlertDialog.Builder(activity)
+        new MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.home_restart_zygote)
             .setMessage(R.string.home_restart_zygote_confirm)
-            .setHapticFeedbackEnabled(true)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(android.R.string.ok, (dialog, which) ->
                 ThreadUtils.postOnBackgroundThread(() -> {
@@ -241,11 +235,10 @@ public class DialogHelper {
         isSystem = isSystem.replaceAll("^\\s+|\\s+$", "");
         isOther = isOther.replaceAll("^\\s+|\\s+$", "");
 
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
                 .setCancelable(false)
                 .setTitle(context.getResources().getString(R.string.soft_reboot) + " " + appLabel)
                 .setMessage(isRestartSystem ? isSystem : isOther)
-                .setHapticFeedbackEnabled(true)
                 .setPositiveButton(android.R.string.ok, (dialog, which) ->
                         doRestart(context, packageName, isRestartSystem)
                 )
@@ -274,11 +267,10 @@ public class DialogHelper {
     }
 
     public static void showAlertDialog(Context context, boolean isRestartSystem, boolean pid) {
-        new AlertDialog.Builder(context)
+        new MaterialAlertDialogBuilder(context)
             .setCancelable(false)
             .setTitle(R.string.tip)
             .setMessage(getErrorMessage(isRestartSystem, pid))
-            .setHapticFeedbackEnabled(true)
             .setPositiveButton(android.R.string.ok, null)
             .show();
     }

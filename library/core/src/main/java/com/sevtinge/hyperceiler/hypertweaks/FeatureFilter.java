@@ -12,7 +12,7 @@ import com.sevtinge.hyperceiler.features.ReentryGuard;
 import com.sevtinge.hyperceiler.prefs.RecommendPreference;
 import com.sevtinge.hyperceiler.prefs.XmlPreference;
 
-import fan.preference.PreferenceFragment;
+import androidx.preference.PreferenceFragmentCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +26,7 @@ public final class FeatureFilter {
     private FeatureFilter() {
     }
 
-    public static void apply(PreferenceFragment fragment) {
+    public static void apply(PreferenceFragmentCompat fragment) {
         Context context = fragment.getContext();
         if (context == null || fragment.getPreferenceScreen() == null) {
             return;
@@ -41,7 +41,7 @@ public final class FeatureFilter {
      * the guard stops that from nesting, and a second pass changes nothing, so it settles.
      */
     public static final class Watcher {
-        private final PreferenceFragment fragment;
+        private final PreferenceFragmentCompat fragment;
         private final ReentryGuard guard = new ReentryGuard();
         private final RecyclerView.AdapterDataObserver observer = new RecyclerView.AdapterDataObserver() {
             @Override
@@ -66,7 +66,7 @@ public final class FeatureFilter {
         };
         private RecyclerView.Adapter<?> adapter;
 
-        private Watcher(PreferenceFragment fragment) {
+        private Watcher(PreferenceFragmentCompat fragment) {
             this.fragment = fragment;
         }
 
@@ -84,7 +84,7 @@ public final class FeatureFilter {
     }
 
     /** Starts watching a fragment's list; call from {@code onViewCreated}, and {@code stop()} from {@code onDestroyView}. */
-    public static Watcher watch(PreferenceFragment fragment) {
+    public static Watcher watch(PreferenceFragmentCompat fragment) {
         Watcher watcher = new Watcher(fragment);
         RecyclerView list = fragment.getListView();
         if (list != null && list.getAdapter() != null) {

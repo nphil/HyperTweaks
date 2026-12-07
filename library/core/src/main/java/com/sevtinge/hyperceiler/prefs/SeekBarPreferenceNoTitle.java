@@ -24,7 +24,7 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class SeekBarPreferenceNoTitle extends SeekBarPreferenceCompat {
 
@@ -38,6 +38,6 @@ public class SeekBarPreferenceNoTitle extends SeekBarPreferenceCompat {
 
     public SeekBarPreferenceNoTitle(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        setLayoutResource(fan.preference.R.layout.miuix_preference_widget_seekbar_compat_no_title);
+        setLayoutResource(com.sevtinge.hyperceiler.common.R.layout.ht_preference_seekbar_no_title);
     }
 }

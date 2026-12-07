@@ -32,7 +32,7 @@ import com.sevtinge.hyperceiler.libhook.utils.api.ToastHelper;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.common.utils.ShellUtils;
 
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class SystemSettingsFragment extends DashboardFragment {
     SwitchPreference mUiMode;

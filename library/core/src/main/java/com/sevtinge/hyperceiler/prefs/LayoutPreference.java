@@ -36,9 +36,8 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.sevtinge.hyperceiler.core.R;
 
-import fan.preference.PreferenceStyle;
 
-public class LayoutPreference extends Preference implements PreferenceStyle {
+public class LayoutPreference extends Preference implements com.sevtinge.hyperceiler.common.ui.HtPreferenceAdapter.HtUncarded {
 
     private int mLayoutResId;
     private CharSequence mTtitle;
@@ -129,13 +128,4 @@ public class LayoutPreference extends Preference implements PreferenceStyle {
         frameLayout.addView(mRootView);
     }
 
-    @Override
-    public boolean isTouchAnimationEnable() {
-        return true;
-    }
-
-    @Override
-    public boolean isCardStyleEnabled() {
-        return false;
-    }
 }

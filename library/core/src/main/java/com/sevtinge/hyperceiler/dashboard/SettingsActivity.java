@@ -34,10 +34,9 @@ import com.sevtinge.hyperceiler.hooker.various.AlertDialogSettings;
 import com.sevtinge.hyperceiler.sub.MultiActionSettings;
 import com.sevtinge.hyperceiler.utils.PersistConfig;
 
-import fan.preference.PreferenceFragment;
 
 public abstract class SettingsActivity extends SettingsBaseActivity
-    implements PreferenceFragment.OnPreferenceStartFragmentCallback {
+    implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

@@ -21,7 +21,7 @@
     app:myLocation="@string/home_layout"
     app:quick_restart="com.miui.home">
     <PreferenceCategory android:title="@string/home_layout_home_title">
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_home_other_seek_points"
             android:title="@string/home_layout_seek_points"
@@ -34,7 +34,7 @@
             android:summary="@string/home_layout_unlock_grids_desc"
             android:title="@string/home_layout_unlock_grids" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_layout_unlock_grids_new"
             android:key="prefs_key_home_layout_unlock_grids_cell_x"
             android:title="@string/home_layout_unlock_grids_new_x"
@@ -45,7 +45,7 @@
             app:minValue="3"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_home_layout_unlock_grids_new"
             android:key="prefs_key_home_layout_unlock_grids_cell_y"
             android:title="@string/home_layout_unlock_grids_new_y"
@@ -69,11 +69,11 @@
             android:summary="@string/home_layout_workspace_padding_top_desc"
             android:title="@string/top_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="30"
             android:dependency="prefs_key_home_layout_workspace_padding_top_enable"
             android:key="prefs_key_home_layout_workspace_padding_top"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="150"
@@ -85,11 +85,11 @@
             android:summary="@string/home_layout_workspace_padding_bottom_desc"
             android:title="@string/bottom_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="120"
             android:dependency="prefs_key_home_layout_workspace_padding_bottom_enable"
             android:key="prefs_key_home_layout_workspace_padding_bottom"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="240"
@@ -101,11 +101,11 @@
             android:summary="@string/home_layout_workspace_padding_horizontal_desc"
             android:title="@string/horizontal_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="20"
             android:dependency="prefs_key_home_layout_workspace_padding_horizontal_enable"
             android:key="prefs_key_home_layout_workspace_padding_horizontal"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="100"
@@ -119,11 +119,11 @@
             android:summary="@string/home_layout_indicator_margin_bottom_desc"
             android:title="@string/bottom_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="70"
             android:dependency="prefs_key_home_layout_indicator_margin_bottom_enable"
             android:key="prefs_key_home_layout_indicator_margin_bottom"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValue="70"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
@@ -139,11 +139,11 @@
             android:summary="@string/home_layout_hotseats_margin_horizontal_desc"
             android:title="@string/horizontal_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="20"
             android:dependency="prefs_key_home_layout_hotseats_margin_horizontal_enable"
             android:key="prefs_key_home_layout_hotseats_margin_horizontal"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValue="20"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
@@ -158,11 +158,11 @@
             android:summary="@string/home_layout_hotseats_margin_bottom_desc"
             android:title="@string/bottom_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="70"
             android:dependency="prefs_key_home_layout_hotseats_margin_bottom_enable"
             android:key="prefs_key_home_layout_hotseats_margin_bottom"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="150"
@@ -178,11 +178,11 @@
             android:key="prefs_key_home_layout_searchbar_width_enable"
             android:title="@string/home_layout_searchbar_width" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="30"
             android:dependency="prefs_key_home_layout_searchbar_width_enable"
             android:key="prefs_key_home_layout_searchbar_width"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="400"
@@ -194,11 +194,11 @@
             android:summary="@string/home_layout_searchbar_margin_bottom_desc"
             android:title="@string/bottom_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="30"
             android:dependency="prefs_key_home_layout_searchbar_margin_bottom_enable"
             android:key="prefs_key_home_layout_searchbar_margin_bottom"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="150"
@@ -207,7 +207,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/home_folder">
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_home_folder_title_pos"
             android:title="@string/home_folder_title_pos"
@@ -225,17 +225,17 @@
             android:summary="@string/home_folder_horizontal_padding_desc"
             android:title="@string/horizontal_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="0"
             android:key="prefs_key_home_folder_horizontal_padding"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="50"
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="0"
             android:key="prefs_key_home_folder_horizontal_padding_pad_h"
             android:title="@string/horizontal"
@@ -245,7 +245,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="0"
             android:key="prefs_key_home_folder_horizontal_padding_pad_v"
             android:title="@string/vertical"
@@ -255,7 +255,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_folder_columns"
             android:title="@string/home_folder_cols_title"
             app:defaultValue="3"
@@ -272,11 +272,11 @@
             android:summary="@string/home_folder_vertical_spacing_desc"
             android:title="@string/spacing_margin" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="0"
             android:dependency="prefs_key_home_folder_vertical_spacing_enable"
             android:key="prefs_key_home_folder_vertical_spacing"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s dp"
             app:maxValue="100"
@@ -293,11 +293,11 @@
             android:summary="@string/home_layout_pad_grid_desc"
             android:title="@string/home_layout_pad_grid_title" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="8"
             android:dependency="prefs_key_home_layout_pad_grid_enable"
             android:key="prefs_key_home_layout_pad_major"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/home_layout_pad_major_title"
             app:defaultValueTitle="@string/array_default"
             app:maxValue="16"
@@ -305,11 +305,11 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="5"
             android:dependency="prefs_key_home_layout_pad_grid_enable"
             android:key="prefs_key_home_layout_pad_minor"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/home_layout_pad_minor_title"
             app:defaultValueTitle="@string/array_default"
             app:maxValue="16"
@@ -323,11 +323,11 @@
             android:summary="@string/home_layout_fold_grid_desc"
             android:title="@string/home_layout_fold_grid_title" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="8"
             android:dependency="prefs_key_home_layout_fold_grid_enable"
             android:key="prefs_key_home_layout_fold_major"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/home_layout_fold_major_title"
             app:defaultValueTitle="@string/array_default"
             app:maxValue="16"
@@ -335,11 +335,11 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="5"
             android:dependency="prefs_key_home_layout_fold_grid_enable"
             android:key="prefs_key_home_layout_fold_minor"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             android:title="@string/home_layout_fold_minor_title"
             app:defaultValueTitle="@string/array_default"
             app:maxValue="16"
@@ -353,11 +353,11 @@
             android:summary="@string/home_layout_icon_scale_desc"
             android:title="@string/home_layout_icon_scale_title" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="70"
             android:dependency="prefs_key_home_layout_icon_scale_enable"
             android:key="prefs_key_home_layout_icon_scale"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s%%"
             app:maxValue="140"

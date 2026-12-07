@@ -42,13 +42,9 @@ import com.sevtinge.hyperceiler.dashboard.SubSettings;
 import java.util.ArrayList;
 import java.util.List;
 
-import fan.animation.Folme;
-import fan.preference.FolmeAnimationController;
-import fan.preference.PreferenceExtraPadding;
-import fan.preference.PreferenceStyle;
 
 public class RecommendPreference extends Preference
-        implements FolmeAnimationController, PreferenceExtraPadding, PreferenceStyle {
+        implements com.sevtinge.hyperceiler.common.ui.HtPreferenceAdapter.HtUncarded {
 
     private Context mContext;
     private int mTopMargin;
@@ -81,7 +77,6 @@ public class RecommendPreference extends Preference
     }
 
     private void onBindView(View view) {
-        Folme.clean(view);
         view.setPadding(0, 0, 0, 0);
         view.setBackgroundColor(Color.TRANSPARENT);
         mLinearLayout = view.findViewById(R.id.line_layout);
@@ -148,26 +143,5 @@ public class RecommendPreference extends Preference
     public void setRecommendTips(String tips) {
         mRecommendTips = tips;
         notifyChanged();
-    }
-
-    @Override
-    public boolean isCardStyleEnabled() {
-        return false;
-    }
-
-    @Override
-    public boolean isTouchAnimationEnable() {
-        return false;
-    }
-
-    @Override
-    public void onPreferenceExtraPadding(PreferenceViewHolder holder, int i) {
-        View view = holder.itemView;
-        view.setPadding(
-                (int) (view.getContext().getResources().getDimension(R.dimen.miuix_preference_checkable_item_mask_padding_start) + (float) i),
-                view.getPaddingTop(),
-                (int) (view.getContext().getResources().getDimension(R.dimen.miuix_preference_checkable_item_bg_padding_end) + (float) i),
-                view.getPaddingBottom()
-        );
     }
 }

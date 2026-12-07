@@ -2,24 +2,24 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory>
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:key="prefs_key_nlfx_preset"
             android:persistent="false"
             android:title="@string/nl_ed_preset_title"
             android:summary="@string/nl_ed_preset_desc" />
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:key="prefs_key_nlfx_type"
             android:persistent="false"
             android:title="@string/nl_ed_type_title"
             android:summary="%s" />
     </PreferenceCategory>
     <PreferenceCategory android:key="prefs_key_nlfx_look" android:title="@string/nl_ed_look_category">
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:key="prefs_key_nlfx_source"
             android:persistent="false"
             android:title="@string/nl_ed_source_title"
             android:summary="%s" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_color_count"
             android:persistent="false"
             android:title="@string/nl_ed_color_count_title"
@@ -30,27 +30,27 @@
             app:minValue="2"
             app:showSeekBarValue="true"
             app:stepValue="1" />
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:key="prefs_key_nlfx_color1"
             android:persistent="false"
             android:title="@string/nl_ed_color1_title" />
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:key="prefs_key_nlfx_color2"
             android:persistent="false"
             android:title="@string/nl_ed_color2_title" />
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:key="prefs_key_nlfx_color3"
             android:persistent="false"
             android:title="@string/nl_ed_color3_title" />
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:key="prefs_key_nlfx_color4"
             android:persistent="false"
             android:title="@string/nl_ed_color4_title" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_brightness"
             android:persistent="false"
             android:title="@string/nl_ed_brightness_title"
@@ -64,7 +64,7 @@
             app:stepValue="1" />
     </PreferenceCategory>
     <PreferenceCategory android:key="prefs_key_nlfx_timing" android:title="@string/nl_ed_timing_category">
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_period"
             android:persistent="false"
             android:title="@string/nl_ed_period_title"
@@ -76,7 +76,7 @@
             app:minValue="200"
             app:showSeekBarValue="true"
             app:stepValue="100" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_on"
             android:persistent="false"
             android:title="@string/nl_ed_on_title"
@@ -87,7 +87,7 @@
             app:minValue="50"
             app:showSeekBarValue="true"
             app:stepValue="50" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_off"
             android:persistent="false"
             android:title="@string/nl_ed_off_title"
@@ -98,7 +98,7 @@
             app:minValue="0"
             app:showSeekBarValue="true"
             app:stepValue="100" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_strobe"
             android:persistent="false"
             android:title="@string/nl_ed_strobe_title"
@@ -109,14 +109,14 @@
             app:minValue="1"
             app:showSeekBarValue="true"
             app:stepValue="1" />
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:key="prefs_key_nlfx_curve"
             android:persistent="false"
             android:title="@string/nl_ed_curve_title"
             android:summary="%s"
             app:entries="@array/nl_curve_entries"
             app:entryValues="@array/nl_curve_values" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_nlfx_repeat"
             android:persistent="false"
             android:title="@string/nl_ed_repeat_title"

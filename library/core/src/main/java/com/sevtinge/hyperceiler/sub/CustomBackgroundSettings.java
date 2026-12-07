@@ -28,9 +28,8 @@ import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.SettingsPreferenceFragment;
 
-import fan.pickerwidget.color.HSLColor;
-import fan.preference.ColorPickerPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class CustomBackgroundSettings extends SettingsPreferenceFragment implements Preference.OnPreferenceChangeListener {
 
@@ -125,7 +124,7 @@ public class CustomBackgroundSettings extends SettingsPreferenceFragment impleme
         if (preference == mCustomEnabledPreference) {
             setCustomEnable((Boolean) o);
         } else if (preference == mColorPickerPreference) {
-            setBackgroundColor((HSLColor) o);
+            setBackgroundColor((Integer) o);
         } else if (preference == mCornerRadiusPreference) {
             setBackgroundCornerRadius((int) o);
         } else if (preference == mBlurEnabledPreference) {
@@ -141,9 +140,9 @@ public class CustomBackgroundSettings extends SettingsPreferenceFragment impleme
         PrefsBridge.putByApp(mCustomBackgroundEnabledKey, isCustomEnabled);
     }
 
-    private void setBackgroundColor(HSLColor value) {
-        mColorPickerPreference.setColor(value.color);
-        PrefsBridge.putByApp(mColorKey, value.color);
+    private void setBackgroundColor(int value) {
+        mColorPickerPreference.setColor(value);
+        PrefsBridge.putByApp(mColorKey, value);
     }
 
     private void setBackgroundCornerRadius(int value) {

@@ -9,7 +9,7 @@
             android:key="prefs_key_system_notification_light"
             android:title="@string/nl_master_title"
             android:summary="@string/nl_master_desc"/>
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="screen_off"
             android:dependency="prefs_key_system_notification_light"
             android:key="prefs_key_system_notification_light_when"
@@ -25,7 +25,7 @@
             android:summary="@string/nl_dnd_desc"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/nl_brightness_category">
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_notification_light"
             android:key="prefs_key_system_notification_light_brightness"
             android:title="@string/nl_brightness_title"
@@ -43,7 +43,7 @@
             android:key="prefs_key_system_notification_light_night"
             android:title="@string/nl_night_title"
             android:summary="@string/nl_night_desc"/>
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_notification_light_night"
             android:key="prefs_key_system_notification_light_night_start"
             android:title="@string/nl_night_start_title"
@@ -54,7 +54,7 @@
             app:minValue="0"
             app:showSeekBarValue="true"
             app:stepValue="1" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_notification_light_night"
             android:key="prefs_key_system_notification_light_night_end"
             android:title="@string/nl_night_end_title"
@@ -65,7 +65,7 @@
             app:minValue="0"
             app:showSeekBarValue="true"
             app:stepValue="1" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_notification_light_night"
             android:key="prefs_key_system_notification_light_night_percent"
             android:title="@string/nl_night_percent_title"
@@ -119,7 +119,7 @@
             android:key="prefs_key_system_notification_light_low"
             android:title="@string/nl_low_title"
             android:summary="@string/nl_low_desc"/>
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_notification_light_low"
             android:key="prefs_key_system_notification_light_low_level"
             android:title="@string/nl_low_level_title"

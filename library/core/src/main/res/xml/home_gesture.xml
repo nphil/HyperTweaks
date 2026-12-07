@@ -39,7 +39,7 @@
             android:summary="@string/home_navigation_predictive_progress_desc"
             android:title="@string/home_navigation_predictive_progress" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_home_gesture_back_haptic"
             android:title="@string/home_gesture_back_haptic"
@@ -51,7 +51,7 @@
             android:key="prefs_key_home_navigation_disable_full_screen_back_gesture"
             android:title="@string/home_navigation_disable_full_screen_back_gesture" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_navigation_back_area_height"
             android:title="@string/home_navigation_back_area_height"
             app:defaultValue="60"
@@ -62,7 +62,7 @@
             app:showSeekBarValue="true"
             app:stepValue="5" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_home_navigation_back_area_width"
             android:title="@string/home_navigation_back_area_width"
             app:defaultValue="100"

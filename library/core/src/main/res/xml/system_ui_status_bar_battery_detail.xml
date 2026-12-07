@@ -33,14 +33,14 @@
         android:dependency="prefs_key_system_ui_statusbar_battery_detail_enable"
         android:title="@string/settings">
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="1"
             android:key="prefs_key_system_ui_statusbar_battery_detail_content"
             android:title="@string/system_ui_statusbar_battery_detail_content_title"
             app:entries="@array/system_ui_statusbar_battery_detail_content_entries"
             app:entryValues="@array/system_ui_statusbar_battery_detail_content_values" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_system_ui_statusbar_battery_detail_temp_source"
             android:title="@string/system_ui_statusbar_battery_detail_temp_source_title"
@@ -53,7 +53,7 @@
             android:summary="@string/system_ui_statusbar_battery_detail_custom_temp_path_summary"
             android:title="@string/system_ui_statusbar_battery_detail_custom_temp_path_title" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_system_ui_statusbar_battery_detail_hide_unit"
             android:title="@string/system_ui_statusbar_battery_detail_hide_unit_title"
@@ -95,7 +95,7 @@
             android:key="prefs_key_system_ui_statusbar_battery_detail_in_charge"
             android:title="@string/system_ui_statusbar_battery_detail_in_charge_title" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_update_spacing"
             android:title="@string/system_ui_statusbar_battery_detail_update_spacing_title"
             app:defaultValue="2"
@@ -105,7 +105,7 @@
             app:minValue="1"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_font_size"
             android:title="@string/system_ui_statusbar_battery_detail_font_size_title"
             app:defaultValue="14"
@@ -121,14 +121,14 @@
             android:key="prefs_key_system_ui_statusbar_battery_detail_bold"
             android:title="@string/system_ui_statusbar_battery_detail_bold_title" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="1"
             android:key="prefs_key_system_ui_statusbar_battery_detail_align"
             android:title="@string/system_ui_statusbar_battery_detail_align_title"
             app:entries="@array/system_ui_status_bar_horizontal_align"
             app:entryValues="@array/system_ui_status_bar_horizontal_align_value" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_fixed_width"
             android:title="@string/system_ui_statusbar_battery_detail_fixed_width_title"
             app:defaultValue="10"
@@ -138,7 +138,7 @@
             app:minValue="10"
             app:stepValue="2" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_left_margin"
             android:title="@string/system_ui_statusbar_battery_detail_left_margin_title"
             app:defaultValue="4"
@@ -149,7 +149,7 @@
             app:minValue="0"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_right_margin"
             android:title="@string/system_ui_statusbar_battery_detail_right_margin_title"
             app:defaultValue="4"
@@ -160,7 +160,7 @@
             app:minValue="0"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_statusbar_battery_detail_vertical_offset"
             android:title="@string/system_ui_statusbar_battery_detail_vertical_offset_title"
             app:defaultValue="8"

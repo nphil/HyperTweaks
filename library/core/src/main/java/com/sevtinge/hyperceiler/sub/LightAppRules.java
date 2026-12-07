@@ -24,7 +24,8 @@ import com.sevtinge.hyperceiler.utils.SettingLauncherHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** One app's light rules: its own effect, and effects for single contacts and for group chats in it. */
 public class LightAppRules extends SettingsPreferenceFragment {
@@ -118,7 +119,7 @@ public class LightAppRules extends SettingsPreferenceFragment {
 
     /** Tapping a saved contact or group: edit its effect, or remove it. */
     private void askRowAction(String target, String name) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(name)
             .setItems(new CharSequence[]{getString(R.string.nl_app_edit), getString(R.string.nl_app_remove_one)}, (dialog, which) -> {
                 if (which == 0) {
@@ -132,7 +133,7 @@ public class LightAppRules extends SettingsPreferenceFragment {
     }
 
     private void addContact() {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.nl_app_add_contact_title)
             .setItems(new CharSequence[]{getString(R.string.nl_app_type_name), getString(R.string.nl_app_pick_contact)}, (dialog, which) -> {
                 if (which == 0) {
@@ -165,7 +166,7 @@ public class LightAppRules extends SettingsPreferenceFragment {
     private void askName(int titleRes, NameHandler handler) {
         View view = LayoutInflater.from(requireContext()).inflate(R.layout.edit_dialog, null);
         EditText input = view.findViewById(R.id.title);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(titleRes)
             .setView(view)
             .setPositiveButton(android.R.string.ok, (dialog, which) -> {

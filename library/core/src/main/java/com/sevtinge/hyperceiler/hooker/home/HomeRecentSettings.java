@@ -37,8 +37,8 @@ import com.sevtinge.hyperceiler.sub.SubPickerActivity;
 
 import java.util.Map;
 
-import fan.preference.DropDownPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class HomeRecentSettings extends DashboardFragment {
 

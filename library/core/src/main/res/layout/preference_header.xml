@@ -30,17 +30,16 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:minWidth="@dimen/miuix_preference_icon_minWidth"
+        android:minWidth="@dimen/ht_icon_min_width"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@android:id/icon"
-            style="@style/Widget.PreferenceIcon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginTop="@dimen/miuix_preference_item_padding_inner"
-            android:layout_marginBottom="@dimen/miuix_preference_item_padding_inner"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
             android:adjustViewBounds="true"
             android:gravity="center"
             android:importantForAccessibility="no"
@@ -51,7 +50,6 @@
     </LinearLayout>
 
     <RelativeLayout
-        style="@style/Widget.PreferenceItem"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
@@ -66,7 +64,7 @@
             android:fadingEdge="horizontal"
             android:maxLines="2"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/TextAppearance.PreferenceList" />
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
 
         <TextView
             android:id="@android:id/summary"
@@ -74,10 +72,10 @@
             android:layout_height="wrap_content"
             android:layout_below="@android:id/title"
             android:layout_alignStart="@android:id/title"
-            android:layout_marginTop="@dimen/miuix_preference_summary_margin_top"
+            android:layout_marginTop="@dimen/ht_summary_margin_top"
             android:scrollbars="none"
             android:textAlignment="viewStart"
-            android:textAppearance="@style/TextAppearance.PreferenceList.Secondary" />
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
     </RelativeLayout>
 
     <!-- Preference should place its actual preference widget here. -->
@@ -87,7 +85,7 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:gravity="center"
-        android:minWidth="@dimen/miuix_preference_widget_width"
+        android:minWidth="48dp"
         android:orientation="vertical" />
 
     <ImageView
@@ -97,6 +95,6 @@
         android:layout_gravity="center|end"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:src="@drawable/miuix_preference_icon_arrow_right" />
+        android:src="@drawable/ht_ic_chevron_end" />
 
 </LinearLayout>

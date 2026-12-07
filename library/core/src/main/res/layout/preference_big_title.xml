@@ -23,6 +23,6 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="18dp"
     android:paddingVertical="20dp"
-    android:textAppearance="@style/TextAppearance.PreferenceList"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
     android:textColor="@color/textview_black_title"
     android:textSize="24sp" />

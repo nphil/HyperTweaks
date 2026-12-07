@@ -34,9 +34,9 @@ import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.hypertweaks.SectionPane;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 
-public class SettingsBaseActivity extends AppCompatActivity implements ActivityCallback {
+public class SettingsBaseActivity extends HtActivity implements ActivityCallback {
 
     @Override
     protected void attachBaseContext(Context newBase) {

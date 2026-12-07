@@ -31,8 +31,8 @@ import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.libhook.rules.home.dock.DockWindowPolicy;
 
-import fan.preference.ColorPickerPreference;
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class HomeDockSettings extends DashboardFragment implements Preference.OnPreferenceChangeListener {
 

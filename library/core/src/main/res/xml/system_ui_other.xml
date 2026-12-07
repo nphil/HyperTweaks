@@ -30,7 +30,7 @@
             android:summary="@string/system_ui_monet_overlay_custom_desc"
             android:title="@string/system_ui_monet_overlay_custom" />
 
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:dependency="prefs_key_system_ui_monet_overlay_custom"
             android:key="prefs_key_system_ui_monet_overlay_custom_color"
@@ -54,7 +54,7 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/system_ui_others_pct_title">
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_system_ui_others_pct_style"
             android:title="@string/system_cc_showpct_style"
@@ -81,7 +81,7 @@
             android:key="prefs_key_system_showpct_title"
             android:title="@string/system_showpct_title" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:key="prefs_key_system_ui_others_showpct_top"
             android:summary="@string/system_ui_others_showpct_top_desc"
             android:title="@string/system_ui_others_showpct_top"

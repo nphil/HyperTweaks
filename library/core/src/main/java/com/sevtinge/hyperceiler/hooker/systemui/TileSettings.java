@@ -35,8 +35,8 @@ import com.sevtinge.hyperceiler.libhook.utils.api.TelephonyManager;
 import com.sevtinge.hyperceiler.libhook.utils.api.ThreadPoolManager;
 import com.sevtinge.hyperceiler.libhook.utils.hookapi.tool.AppsTool;
 
-import fan.preference.DropDownPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class TileSettings extends DashboardFragment implements Preference.OnPreferenceChangeListener {
     SwitchPreference mTaplus;

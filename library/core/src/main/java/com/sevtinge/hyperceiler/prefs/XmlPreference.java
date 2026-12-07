@@ -28,7 +28,7 @@ import androidx.annotation.Nullable;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 
-import fan.preference.TextPreference;
+import com.sevtinge.hyperceiler.common.prefs.TextPreference;
 
 public class XmlPreference extends TextPreference {
 

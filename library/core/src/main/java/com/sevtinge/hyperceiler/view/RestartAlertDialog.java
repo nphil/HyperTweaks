@@ -30,7 +30,8 @@ import com.sevtinge.hyperceiler.utils.DialogHelper;
 import java.util.Arrays;
 import java.util.List;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class RestartAlertDialog extends AlertDialog {
 

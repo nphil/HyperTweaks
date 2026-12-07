@@ -21,14 +21,14 @@
     app:myLocation="@string/system_framework_volume_title"
     app:quick_restart="system">
     <PreferenceCategory>
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_system_framework_default_volume_stream"
             android:title="@string/system_framework_default_volume_stream"
             app:entries="@array/default_volume_stream"
             app:entryValues="@array/default_volume_streame_value" />
 
-        <fan.preference.DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:key="prefs_key_system_framework_volume_disable_safe_new"
             android:title="@string/system_framework_volume_disable_safe"
@@ -46,11 +46,11 @@
             android:summary="@string/system_framework_volume_media_steps_desc"
             android:title="@string/system_framework_volume_media_steps" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="15"
             android:dependency="prefs_key_system_framework_volume_media_steps_enable"
             android:key="prefs_key_system_framework_volume_media_steps"
-            android:layout="@layout/miuix_preference_widget_seekbar_compat_no_title"
+            android:layout="@layout/ht_preference_seekbar_no_title"
             app:defaultValueTitle="@string/array_default"
             app:format="%s"
             app:maxValue="29"
@@ -58,7 +58,7 @@
             app:showSeekBarValue="true"
             app:stepValue="1" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:defaultValue="0"
             android:key="prefs_key_system_framework_volume_steps"
             android:title="@string/system_framework_volume_steps"

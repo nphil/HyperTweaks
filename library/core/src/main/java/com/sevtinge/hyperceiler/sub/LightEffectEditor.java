@@ -26,11 +26,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
 
-import fan.appcompat.app.AlertDialog;
-import fan.pickerwidget.color.HSLColor;
-import fan.preference.ColorPickerPreference;
-import fan.preference.DropDownPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 /**
  * The effect editor: one effect (for all notifications, an app, a contact, a group chat or a battery
@@ -343,7 +343,7 @@ public class LightEffectEditor extends SettingsPreferenceFragment implements Pre
         } else {
             for (int i = 0; i < 4; i++) {
                 if (preference == colors[i]) {
-                    cols[i] = ((HSLColor) value).color & 0xFFFFFF;
+                    cols[i] = ((Integer) value) & 0xFFFFFF;
                     b.colors(Arrays.copyOf(cols, count));
                 }
             }
@@ -378,7 +378,7 @@ public class LightEffectEditor extends SettingsPreferenceFragment implements Pre
         View view = LayoutInflater.from(requireContext()).inflate(R.layout.edit_dialog, null);
         EditText input = view.findViewById(R.id.title);
         input.setHint(R.string.nl_ed_save_hint);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.nl_ed_save_title)
             .setView(view)
             .setPositiveButton(android.R.string.ok, (dialog, which) -> {
@@ -402,7 +402,7 @@ public class LightEffectEditor extends SettingsPreferenceFragment implements Pre
         if (names.length == 0) {
             return;
         }
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.nl_ed_delete_title)
             .setItems(names, (dialog, which) -> {
                 saved.remove(names[which]);

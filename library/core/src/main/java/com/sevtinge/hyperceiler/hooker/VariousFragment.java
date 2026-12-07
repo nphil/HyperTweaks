@@ -40,8 +40,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import fan.preference.DropDownPreference;
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class VariousFragment extends DashboardFragment {
     private static final String PREF_IME_STYLE = "prefs_key_various_unlock_ime_style";

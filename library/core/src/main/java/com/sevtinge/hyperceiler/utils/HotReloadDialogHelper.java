@@ -32,7 +32,8 @@ import java.util.List;
 
 import io.github.libxposed.service.HookedTarget;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** API 102 的 scope 应用多选与重载结果 Toast。 */
 public final class HotReloadDialogHelper {
@@ -48,7 +49,7 @@ public final class HotReloadDialogHelper {
     public static void showScopedAppPicker(@NonNull Activity activity,
                                            @Nullable String preferredPackage) {
         if (!HotReloadManager.isHotReloadAvailable()) {
-            new AlertDialog.Builder(activity)
+            new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.settings_hot_reload)
                 .setMessage(R.string.settings_hot_reload_unsupported)
                 .setPositiveButton(android.R.string.ok, null)
@@ -68,7 +69,7 @@ public final class HotReloadDialogHelper {
             return;
         }
         if (apps.isEmpty()) {
-            new AlertDialog.Builder(activity)
+            new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.settings_hot_reload)
                 .setMessage(R.string.settings_hot_reload_no_scoped_apps)
                 .setPositiveButton(android.R.string.ok, null)
@@ -85,7 +86,7 @@ public final class HotReloadDialogHelper {
             selected[i] = app.isPreferred();
         }
 
-        AlertDialog picker = new AlertDialog.Builder(activity)
+        AlertDialog picker = new MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.settings_hot_reload_pick_apps)
             .setMessage(R.string.settings_hot_reload_pick_apps_subtitle)
             .setMultiChoiceItems(labels, selected, (dialog, which, checked) -> selected[which] = checked)

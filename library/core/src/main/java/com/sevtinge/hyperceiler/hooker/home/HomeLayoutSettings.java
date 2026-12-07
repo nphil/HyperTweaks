@@ -30,7 +30,7 @@ import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 
 import java.util.function.BiConsumer;
 
-import fan.preference.SeekBarPreferenceCompat;
+import com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat;
 
 public class HomeLayoutSettings extends DashboardFragment {
 

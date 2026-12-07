@@ -23,7 +23,7 @@ import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.common.utils.ShellUtils;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class VolumeSettings extends DashboardFragment {
 

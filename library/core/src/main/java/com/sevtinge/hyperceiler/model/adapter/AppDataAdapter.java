@@ -25,9 +25,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fan.recyclerview.card.CardGroupAdapter;
+import com.sevtinge.hyperceiler.common.ui.HtCardGroupAdapter;
 
-public class AppDataAdapter extends CardGroupAdapter<AppViewHolder> {
+public class AppDataAdapter extends HtCardGroupAdapter<AppViewHolder> {
 
     private final String TAG = "AppDataAdapter";
 
@@ -54,7 +54,6 @@ public class AppDataAdapter extends CardGroupAdapter<AppViewHolder> {
             R.layout.item_app_list, parent, false));
     }
 
-    @Override
     public void setHasStableIds() {
 
     }

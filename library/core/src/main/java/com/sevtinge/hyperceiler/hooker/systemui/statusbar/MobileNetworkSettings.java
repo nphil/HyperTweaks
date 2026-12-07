@@ -27,7 +27,7 @@ import androidx.preference.SwitchPreference;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.dashboard.DashboardFragment;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class MobileNetworkSettings extends DashboardFragment {
 

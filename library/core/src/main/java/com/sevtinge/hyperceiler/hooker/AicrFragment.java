@@ -34,7 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 /**
  * AI 复制直达浏览器替换的偏好页。运行时枚举可用浏览器并把选择写入 {@code prefs_key_aicr_browser}，
