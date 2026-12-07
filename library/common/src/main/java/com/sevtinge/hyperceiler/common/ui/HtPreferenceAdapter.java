@@ -51,7 +51,8 @@ public class HtPreferenceAdapter extends PreferenceGroupAdapter {
         if (!(frame instanceof android.view.ViewGroup group)) return;
         boolean opens = preference.getFragment() != null
             || (preference instanceof androidx.preference.PreferenceScreen)
-            || (preference.getIntent() != null && !(preference instanceof androidx.preference.TwoStatePreference));
+            || ((preference.getIntent() != null || preference.getOnPreferenceClickListener() != null)
+                && !(preference instanceof androidx.preference.TwoStatePreference));
         android.view.View mark = group.findViewWithTag("ht_chevron");
         if (opens && (group.getChildCount() == 0 || mark != null)) {
             if (mark == null) {

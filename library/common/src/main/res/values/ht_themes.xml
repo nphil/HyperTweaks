@@ -3,6 +3,8 @@
      palette (wallpaper, or ColorBlendr's palette when it has replaced it), so the app follows both. -->
 <resources>
     <style name="Theme.Ht" parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar">
+        <item name="colorSecondaryContainer">?attr/colorPrimaryContainer</item>
+        <item name="colorOnSecondaryContainer">?attr/colorOnPrimaryContainer</item>
         <item name="preferenceItemBackground">@android:color/transparent</item>
         <item name="preferenceCategoryBackground">@android:color/transparent</item>
         <item name="preferenceItemPaddingStart">@dimen/ht_row_pad_h</item>

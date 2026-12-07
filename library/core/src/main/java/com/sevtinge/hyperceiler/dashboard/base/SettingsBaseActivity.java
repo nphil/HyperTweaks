@@ -78,6 +78,7 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
                         ? savedInstanceState.getString(STATE_SECTION, sectionId) : sectionId;
                     SectionPane.remember(this, mSelectedSection);
                     SectionPane.attach(sections, mSelectedSection, this::showSection);
+                    if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(false);
                     if (!sectionId.equals(mSelectedSection)) {
                         showSection(mSelectedSection);
                         return;
