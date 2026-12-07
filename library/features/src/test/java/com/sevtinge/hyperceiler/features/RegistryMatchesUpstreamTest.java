@@ -189,6 +189,7 @@ public class RegistryMatchesUpstreamTest {
             "system_framework_core_patch_downgr",
             "system_framework_disable_verification_agent",
             "system_framework_guided_access_tile",
+            "system_luxramp_learn",
             "system_ui_control_center_media_control_progress_color_from_media",
             "system_ui_island_media_control_progress_color_from_media"));
         assertEquals(expected, hooks.defaultOn());
