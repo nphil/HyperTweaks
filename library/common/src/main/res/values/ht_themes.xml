@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: the app theme is Material 3 Expressive with dynamic colour: roles come from the system
+     palette (wallpaper, or ColorBlendr's palette when it has replaced it), so the app follows both. -->
+<resources>
+    <style name="Theme.Ht" parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar">
+        <item name="preferenceItemBackground">@android:color/transparent</item>
+        <item name="preferenceCategoryBackground">@android:color/transparent</item>
+        <item name="preferenceItemPaddingStart">@dimen/ht_row_pad_h</item>
+        <item name="preferenceItemPaddingEnd">@dimen/ht_row_pad_h</item>
+        <item name="actionBarTitleColor">?attr/colorOnSurface</item>
+        <item name="android:windowBackground">?attr/colorSurfaceContainer</item>
+        <item name="android:colorBackground">?attr/colorSurfaceContainer</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Ht</item>
+        <item name="android:listDivider">@null</item>
+    </style>
+
+    <style name="Preference.Ht" parent="Preference.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="singleLineTitle">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.Category.Ht" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/ht_preference_category</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.SwitchPreference.Ht" parent="Preference.SwitchPreference.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="android:widgetLayout">@layout/ht_widget_switch</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.SwitchPreferenceCompat.Ht" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="android:widgetLayout">@layout/ht_widget_switch</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.CheckBoxPreference.Ht" parent="Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="android:widgetLayout">@layout/ht_widget_checkbox</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.DialogPreference.Ht" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.DialogPreference.EditTextPreference.Ht" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.DropDown.Ht" parent="Preference.DropDown.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="iconSpaceReserved">false</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+    <style name="Preference.Information.Ht" parent="Preference.Information.Material">
+        <item name="android:layout">@layout/ht_preference</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.Ht" parent="PreferenceThemeOverlay.v14.Material">
+        <item name="preferenceStyle">@style/Preference.Ht</item>
+        <item name="preferenceInformationStyle">@style/Preference.Information.Ht</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Category.Ht</item>
+        <item name="switchPreferenceStyle">@style/Preference.SwitchPreference.Ht</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.SwitchPreferenceCompat.Ht</item>
+        <item name="checkBoxPreferenceStyle">@style/Preference.CheckBoxPreference.Ht</item>
+        <item name="dialogPreferenceStyle">@style/Preference.DialogPreference.Ht</item>
+        <item name="editTextPreferenceStyle">@style/Preference.DialogPreference.EditTextPreference.Ht</item>
+        <item name="dropdownPreferenceStyle">@style/Preference.DropDown.Ht</item>
+    </style>
+    <style name="TextAppearance.PreferenceCategory" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+</resources>

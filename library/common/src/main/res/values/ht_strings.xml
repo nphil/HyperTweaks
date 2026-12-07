@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ht_seekbar_range_hint">Range: %1$s to %2$s, default: %3$s</string>
+    <string name="ht_seekbar_invalid">That number is not valid. Check it and try again.</string>
+    <string name="ht_color_custom">Custom colour</string>
+    <string name="ht_color_hue">Hue</string>
+    <string name="ht_color_saturation">Saturation</string>
+    <string name="ht_color_lightness">Lightness</string>
+    <string name="ht_color_alpha">Opacity</string>
+    <string name="ht_color_hex">Hex colour (#AARRGGBB)</string>
+    <string name="ht_back">Back</string>
+    <string name="ht_search">Search</string>
+</resources>

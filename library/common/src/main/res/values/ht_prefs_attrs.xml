@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same attribute names the preference XML has always used (app:minValue, ...). -->
+    <declare-styleable name="SeekBarPreferenceCompat">
+        <attr name="minValue" format="integer" />
+        <attr name="maxValue" format="integer" />
+        <attr name="stepValue" format="integer" />
+        <attr name="defaultValue" />
+        <attr name="negativeShift" format="integer" />
+        <attr name="dividerValue" format="integer" />
+        <attr name="showplus" format="boolean" />
+        <attr name="showSeekBarValue" format="boolean" />
+        <attr name="format" format="string" />
+        <attr name="note" format="string" />
+        <attr name="defaultValueTitle" format="string" />
+    </declare-styleable>
+    <declare-styleable name="HtHeaderLayout">
+        <attr name="headerView" format="reference" />
+        <attr name="stickyView" format="reference" />
+        <attr name="scrollableView" format="reference" />
+    </declare-styleable>
+    <!-- The old title colour attribute is still read by a few shared icons. -->
+    <attr name="actionBarTitleColor" format="color" />
+    <attr name="preferenceItemBackground" format="reference" />
+    <attr name="preferenceCategoryBackground" format="reference" />
+    <attr name="preferenceItemPaddingStart" format="dimension" />
+    <attr name="preferenceItemPaddingEnd" format="dimension" />
+</resources>

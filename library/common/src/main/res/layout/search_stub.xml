@@ -1,45 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Search pill (settings-ref: 40 dp radius, Lowest fill, 1 dp OutlineVariant stroke). -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/search_panel"
-    style="@style/Widget.SearchActionMode.Input"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/miuix_appcompat_search_mode_bg_padding">
+    android:layout_height="56dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLowest"
+    app:cardCornerRadius="28dp"
+    app:cardElevation="0dp"
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
-    <RelativeLayout
+    <LinearLayout
         android:id="@android:id/inputArea"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/miuix_appcompat_searchbar_bg_height"
-        android:background="?attr/searchModeEditTextBackground">
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/search_container"
-            android:layout_width="match_parent"
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="16dp"
+            android:src="@drawable/ht_ic_search"
+            android:importantForAccessibility="no" />
+
+        <com.sevtinge.hyperceiler.common.widget.SearchEditText
+            android:id="@android:id/input"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:paddingStart="@dimen/miuix_appcompat_edit_text_search_bg_icon_padding_start"
-                android:paddingEnd="@dimen/miuix_appcompat_edit_text_search_bg_icon_padding_end"
-                android:scaleType="centerInside"
-                android:src="?attr/searchModeEditTextIcon" />
-
-            <com.sevtinge.hyperceiler.common.widget.SearchEditText
-                android:id="@android:id/input"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1.0"
-                android:background="@null"
-                android:drawableEnd="?attr/clearableEditTextIcon"
-                android:gravity="center_vertical"
-                android:paddingStart="0dp"
-                android:scrollbars="none"
-                android:textColorHint="?attr/searchActionModeEditTextHintColor"
-                android:textDirection="locale"
-                android:textSize="@dimen/miuix_appcompat_search_edit_text_size" />
-        </LinearLayout>
-    </RelativeLayout>
-</FrameLayout>
+            android:layout_weight="1"
+            android:background="@null"
+            android:gravity="center_vertical"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

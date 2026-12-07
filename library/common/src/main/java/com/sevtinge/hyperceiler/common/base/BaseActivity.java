@@ -15,9 +15,9 @@ import androidx.annotation.Nullable;
 import com.sevtinge.hyperceiler.common.R;
 import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 
-public abstract class BaseActivity extends AppCompatActivity {
+public abstract class BaseActivity extends HtActivity {
 
     protected FrameLayout mContent;
 

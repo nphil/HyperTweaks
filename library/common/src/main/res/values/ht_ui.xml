@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pixel Settings large app bar (settings-ref section 1, top app bar) -->
+    <dimen name="ht_app_bar_expanded_height">179dp</dimen>
+    <dimen name="ht_title_margin">24dp</dimen>
+    <dimen name="ht_title_margin_bottom">32dp</dimen>
+
+    <!-- Grouped rows (settings-ref section 3) -->
+    <dimen name="ht_row_min_height">72dp</dimen>
+    <dimen name="ht_row_pad_h">16dp</dimen>
+    <dimen name="ht_row_pad_v">16dp</dimen>
+    <dimen name="ht_row_gap">2dp</dimen>
+    <dimen name="ht_page_margin">16dp</dimen>
+    <dimen name="ht_corner_outer">20dp</dimen>
+    <dimen name="ht_corner_inner">4dp</dimen>
+    <dimen name="ht_icon_slot">40dp</dimen>
+
+    <style name="TextAppearance.Ht.LargeTitle" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">36sp</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+    <style name="TextAppearance.Ht.CollapsedTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textFontWeight">500</item>
+    </style>
+    <style name="Widget.Ht.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="TextAppearance.Ht.RowTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+    <style name="TextAppearance.Ht.RowSummary" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+    <style name="TextAppearance.Ht.CategoryTitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+    <dimen name="ht_edit_pad_h">16dp</dimen>
+    <dimen name="ht_icon_min_width">40dp</dimen>
+    <dimen name="ht_summary_margin_top">2dp</dimen>
+    <dimen name="ht_icon_pad_end">16dp</dimen>
+    <dimen name="ht_text_normal">16sp</dimen>
+    <dimen name="ht_text_secondary">14sp</dimen>
+    <dimen name="ht_dialog_btn_margin_h">24dp</dimen>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: Material 3 Expressive page frame: transparent large top app bar (title 36 sp, collapses to 22 sp),
+     page body below it. Used through HtScaffoldLayout. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/ht_app_bar"
+        style="?attr/appBarLayoutStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:fitsSystemWindows="true"
+        app:liftOnScroll="false">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:id="@+id/ht_collapsing"
+            style="?attr/collapsingToolbarLayoutLargeStyle"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ht_app_bar_expanded_height"
+            android:fitsSystemWindows="true"
+            app:contentScrim="?attr/colorSurfaceContainer"
+            app:statusBarScrim="?attr/colorSurfaceContainer"
+            app:expandedTitleMarginStart="@dimen/ht_title_margin"
+            app:expandedTitleMarginEnd="@dimen/ht_title_margin"
+            app:expandedTitleMarginBottom="@dimen/ht_title_margin_bottom"
+            app:collapsedTitleGravity="start|center_vertical"
+            app:expandedTitleTextAppearance="@style/TextAppearance.Ht.LargeTitle"
+            app:collapsedTitleTextAppearance="@style/TextAppearance.Ht.CollapsedTitle"
+            app:maxLines="3"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/ht_toolbar"
+                style="@style/Widget.Ht.Toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:layout_collapseMode="pin" />
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <FrameLayout
+        android:id="@+id/ht_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+</merge>

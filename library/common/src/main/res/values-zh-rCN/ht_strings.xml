@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ht_seekbar_range_hint">范围: %1$s ~ %2$s, 默认值: %3$s</string>
+    <string name="ht_seekbar_invalid">非法数值，请检查后重新输入</string>
+    <string name="ht_color_custom">自定义颜色</string>
+    <string name="ht_color_hue">色相</string>
+    <string name="ht_color_saturation">饱和度</string>
+    <string name="ht_color_lightness">亮度</string>
+    <string name="ht_color_alpha">不透明度</string>
+    <string name="ht_color_hex">十六进制颜色 (#AARRGGBB)</string>
+    <string name="ht_back">返回</string>
+    <string name="ht_search">搜索</string>
+</resources>

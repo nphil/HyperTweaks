@@ -53,7 +53,18 @@ java {
 }
 
 dependencies {
-    api(libs.bundles.miuix)
+    // HYPERTWEAKS: Material 3 Expressive UI on stock AndroidX. Only the Miuix helpers that are not UI stay (core/theme).
+    api(libs.material)
+    api(libs.appcompat)
+    api(libs.preference)
+    api(libs.recyclerview)
+    api(libs.fragment)
+    api(libs.viewpager2)
+    api(libs.swiperefreshlayout)
+    api(libs.coordinatorlayout)
+    api(libs.constraintlayout)
+    api(libs.miuix.core)
+    api(libs.miuix.theme)
     // libxposed API 102
     compileOnlyApi(libs.libxposed.api)
 }
