@@ -11,7 +11,7 @@
             android:summary="@string/lr_master_desc"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/lr_tune_category">
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_luxramp"
             android:key="prefs_key_system_luxramp_offset"
             android:title="@string/lr_offset_title"
@@ -22,7 +22,7 @@
             app:minValue="-1000"
             app:showSeekBarValue="true"
             app:stepValue="10" />
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_luxramp"
             android:key="prefs_key_system_luxramp_floor"
             android:title="@string/lr_floor_title"
@@ -41,7 +41,7 @@
             android:key="prefs_key_system_luxramp_tone"
             android:title="@string/lr_tone_title"
             android:summary="@string/lr_tone_desc"/>
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:dependency="prefs_key_system_luxramp_tone"
             android:key="prefs_key_system_luxramp_tone_strength"
             android:title="@string/lr_tone_strength_title"
