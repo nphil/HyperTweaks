@@ -35,7 +35,7 @@ public final class InfraKeys {
         }
         // LuxRamp: the groups that hold its live readout and curve cards, their slot rows, and the reset row store nothing
         if (k.equals("system_luxramp_live_group") || k.equals("system_luxramp_curve_group") || k.equals("system_luxramp_live_slot")
-            || k.equals("system_luxramp_curve_slot") || k.equals("system_luxramp_reset")) {
+            || k.equals("system_luxramp_curve_slot") || k.equals("system_luxramp_live_card") || k.equals("system_luxramp_curve_card") || k.equals("system_luxramp_reset")) {
             return "system_luxramp";
         }
         return null;

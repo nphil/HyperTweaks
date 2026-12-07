@@ -31,13 +31,13 @@ public class LuxRampSettings extends DashboardFragment {
         // a category with no rows is hidden by the preference screen, so each holds a slot row that the custom card replaces
         if (liveGroup != null) {
             live = new LuxLiveView(requireContext());
-            liveGroup.addPreference(new LayoutPreference(requireContext(), live));
+            liveGroup.addPreference(card("live_card", live));
             removeSlot(liveGroup, PREFIX + "live_slot");
         }
         if (curveGroup != null) {
             chart = new LuxChartView(requireContext());
             chart.setOnChange(this::syncSeekBars);
-            curveGroup.addPreference(new LayoutPreference(requireContext(), chart));
+            curveGroup.addPreference(card("curve_card", chart));
             removeSlot(curveGroup, PREFIX + "curve_slot");
         }
         Preference reset = findPreference(PREFIX + "reset");
@@ -49,6 +49,13 @@ public class LuxRampSettings extends DashboardFragment {
                 return true;
             });
         }
+    }
+
+    /** A card needs a key the feature owns, or the registry filter hides keyless rows that have no keyed neighbour. */
+    private LayoutPreference card(String key, android.view.View view) {
+        LayoutPreference p = new LayoutPreference(requireContext(), view);
+        p.setKey(PREFIX + key);
+        return p;
     }
 
     private static void removeSlot(PreferenceGroup group, String key) {
