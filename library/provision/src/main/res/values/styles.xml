@@ -49,15 +49,8 @@
     </style>
 
     <style name="ProvisionListSecondaryTextStyle">
-        <item name="android:textSize">@dimen/miuix_appcompat_secondary_text_size</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">?attr/textColorListSecondary</item>
-    </style>
-
-
-    <style name="BottomSheetModalStyle">
-        <item name="android:background">@color/miuix_color_black_solid_10</item>
-        <item name="contentHeightMatchParent">true</item>
-        <item name="miuixPaddingBottomSystemWindowInsets">false</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 </resources>

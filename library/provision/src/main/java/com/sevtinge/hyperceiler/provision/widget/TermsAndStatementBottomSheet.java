@@ -30,13 +30,13 @@ import com.sevtinge.hyperceiler.provision.R;
 
 import fan.provision.OobeUtils;
 
-import fan.bottomsheet.BottomSheetBehavior;
-import fan.bottomsheet.BottomSheetModal;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class TermsAndStatementBottomSheet {
 
     static FragmentActivity mActivity;
-    BottomSheetModal mBottomSheet;
+    BottomSheetDialog mBottomSheet;
 
     @SuppressLint("StaticFieldLeak")
     static ProgressBar mProgressBar;
@@ -46,19 +46,13 @@ public class TermsAndStatementBottomSheet {
 
     public TermsAndStatementBottomSheet(FragmentActivity activity) {
         mActivity = activity;
-        mBottomSheet = new BottomSheetModal(activity);
-        mBottomSheet.setDragHandleViewEnabled(true);
+        mBottomSheet = new BottomSheetDialog(activity);
+        mBottomSheet.setContentView(R.layout.fragment_bottom_sheet_web);
         BottomSheetBehavior<FrameLayout> behavior = mBottomSheet.getBehavior();
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-        behavior.setForceFullHeight(true);
-        behavior.setModeConfig(0);
         behavior.setDraggable(true);
-        behavior.setSkipHalfExpanded(true);
         behavior.setSkipCollapsed(true);
-        behavior.setFixedHeightRatioEnabled(false);
-
-        mBottomSheet.setContentView(R.layout.fragment_bottom_sheet_web);
-        View rootView = mBottomSheet.getRootView();
+        View rootView = mBottomSheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
         mProgressBar = rootView.findViewById(R.id.progress_bar);
         mMarkdownView = rootView.findViewById(R.id.markdown);
         verificationCodeTip = rootView.findViewById(R.id.verification_code_tip);

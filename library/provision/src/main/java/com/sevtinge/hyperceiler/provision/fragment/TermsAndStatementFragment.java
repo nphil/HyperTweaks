@@ -48,7 +48,8 @@ import com.sevtinge.hyperceiler.provision.widget.SimpleTextWatcher;
 
 import java.util.List;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import fan.provision.OobeUtils;
 
 public class TermsAndStatementFragment extends BaseFragment {
@@ -80,7 +81,7 @@ public class TermsAndStatementFragment extends BaseFragment {
 
         mPrivacyView = view.findViewById(R.id.privacy);
         mPrivacyView.setText(enhanceTermsTitle());
-        mPrivacyView.setMovementMethod(fan.androidbase.widget.LinkMovementMethod.getInstance());
+        mPrivacyView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         mPrivacyView.setLinksClickable(true);
 
         mAgreeCheckBox = view.findViewById(R.id.checkbox_agree);

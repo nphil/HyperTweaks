@@ -10,14 +10,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import fan.bottomsheet.BottomSheetBehavior;
-import fan.bottomsheet.BottomSheetModal;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class WebFragment extends Fragment {
 
-    public BottomSheetModal mBottomSheetModal;
+    public BottomSheetDialog mBottomSheetModal;
 
-    public void setBottomSheetModal(BottomSheetModal bottomSheetModal) {
+    public void setBottomSheetModal(BottomSheetDialog bottomSheetModal) {
         mBottomSheetModal = bottomSheetModal;
     }
 

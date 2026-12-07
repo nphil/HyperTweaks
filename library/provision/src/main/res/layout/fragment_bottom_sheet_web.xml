@@ -41,11 +41,11 @@
 
     </LinearLayout>
 
-    <fan.androidbase.widget.ProgressBar
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progress_bar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        style="@style/Widget.ProgressBar.DayNight"/>
+        android:indeterminate="true"/>
 
 </FrameLayout>

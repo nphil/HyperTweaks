@@ -36,10 +36,17 @@ import com.sevtinge.hyperceiler.common.utils.AppSettingsStore;
 import com.sevtinge.hyperceiler.common.utils.PrefsConfigurator;
 import com.sevtinge.hyperceiler.provision.R;
 
-import fan.preference.DropDownPreference;
-import fan.preference.PreferenceFragment;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
+import androidx.preference.PreferenceFragmentCompat;
+import com.sevtinge.hyperceiler.common.ui.HtPreferenceAdapter;
 
-public class BasicSettingsFragment extends PreferenceFragment {
+public class BasicSettingsFragment extends PreferenceFragmentCompat {
+
+    @Override
+    protected RecyclerView.Adapter onCreateAdapter(androidx.preference.PreferenceScreen preferenceScreen) {
+        return new HtPreferenceAdapter(preferenceScreen);
+    }
+
 
     private static final String SCOPE_PICKER_CLASS_NAME = "com.sevtinge.hyperceiler.sub.ScopePickerActivity";
     private static final String SCOPE_PICKER_EXTRA_INITIALIZATION_MODE = "initialization_mode";

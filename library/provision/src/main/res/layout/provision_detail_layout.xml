@@ -46,4 +46,28 @@
     <include layout="@layout/provision_anim_display_layout" />
 
     <include layout="@layout/provision_fragment_content" />
+
+    <LinearLayout
+        android:id="@+id/provision_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/provision_btn_primary"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:maxWidth="480dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/provision_btn_secondary"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:maxWidth="480dp" />
+    </LinearLayout>
 </LinearLayout>

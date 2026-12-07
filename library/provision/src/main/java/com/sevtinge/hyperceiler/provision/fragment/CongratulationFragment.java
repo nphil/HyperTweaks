@@ -38,13 +38,7 @@ import com.sevtinge.hyperceiler.provision.renderengine.RenderViewLayout;
 import com.sevtinge.hyperceiler.provision.utils.IOnFocusListener;
 import com.sevtinge.hyperceiler.provision.utils.Utils;
 
-import fan.animation.Folme;
-import fan.animation.FolmeEase;
-import fan.animation.IStateStyle;
-import fan.animation.base.AnimConfig;
-import fan.animation.controller.AnimState;
-import fan.animation.listener.TransitionListener;
-import fan.animation.property.ViewProperty;
+import com.sevtinge.hyperceiler.provision.utils.AnimHelper;
 import fan.core.utils.MiuiBlurUtils;
 import fan.internal.utils.LiteUtils;
 import fan.provision.OobeUtils;
@@ -111,7 +105,6 @@ public class CongratulationFragment extends BaseFragment implements IOnFocusList
         }
         mNextView.setVisibility(View.GONE);
         mNextView.setEnabled(false);
-        Folme.use(mNextView).touch().setScale(1.0f).handleTouchOf(this.mNextView);
         mNextView.setOnClickListener(v -> {
             startHome();
             startPageAnim();
@@ -229,18 +222,7 @@ public class CongratulationFragment extends BaseFragment implements IOnFocusList
     private void startLogoAnim(View view) {
         if (view == null || view.getVisibility() == View.VISIBLE) return;
         view.setVisibility(View.VISIBLE);
-        AnimState animState = new AnimState("start");
-        AnimState alphaState = animState.add(ViewProperty.ALPHA, 0.0d);
-        AnimState translationYState = alphaState.add(ViewProperty.TRANSLATION_Y, 100.0d);
-
-        AnimState animState2 = new AnimState("end");
-        AnimState alphaState2 = animState2.add(ViewProperty.ALPHA, 1.0d);
-        AnimState translationYState2 = alphaState2.add(ViewProperty.TRANSLATION_Y, 0.0d);
-
-        AnimConfig config = new AnimConfig();
-        config.setEase(FolmeEase.quartOut(1500L));
-
-        Folme.use(view).state().setTo(translationYState).to(translationYState2, config);
+        AnimHelper.rise(view, 100.0f * getResources().getDisplayMetrics().density, 1500L, 0L, null);
     }
 
     private void startBtnAnim(View view) {
@@ -252,39 +234,16 @@ public class CongratulationFragment extends BaseFragment implements IOnFocusList
         }, 2000L);
         if (view.getVisibility() == View.VISIBLE) return;
         view.setVisibility(View.VISIBLE);
-        AnimConfig delay = new AnimConfig().setEase(FolmeEase.sinOut(450L)).setDelay(1000L);
-        delay.addListeners(new TransitionListener() {
-            @Override
-            public void onComplete(Object toTag) {
-                super.onComplete(toTag);
-                view.setEnabled(true);
-                ModuleLog.d("ProvisionCongratulationActivity", "onComplete: mNextView setEnabled");
-            }
-        });
-        IStateStyle state = Folme.use(view).state();
-        ViewProperty viewProperty = ViewProperty.ALPHA;
-        state.setTo(viewProperty, Float.valueOf(0.0f)).to(viewProperty, Float.valueOf(1.0f), delay);
+        view.setAlpha(0.0f);
+        view.animate().alpha(1.0f).setDuration(450L).setStartDelay(1000L).withEndAction(() -> {
+            view.setEnabled(true);
+            ModuleLog.d("ProvisionCongratulationActivity", "onComplete: mNextView setEnabled");
+        }).start();
     }
 
     private void startPageAnim() {
-        AnimState animState = new AnimState("start");
-        ViewProperty viewProperty = ViewProperty.ALPHA;
-        AnimState add = animState.add(viewProperty, 1.0d);
-        ViewProperty viewProperty2 = ViewProperty.SCALE_X;
-        AnimState add2 = add.add(viewProperty2, 1.0d);
-        ViewProperty viewProperty3 = ViewProperty.SCALE_Y;
-        AnimState add3 = add2.add(viewProperty3, 1.0d);
-        AnimState add4 = new AnimState("end").add(viewProperty, 0.0d).add(viewProperty2, 0.8d).add(viewProperty3, 0.8d);
-        AnimConfig animConfig = new AnimConfig();
-        animConfig.setSpecial(viewProperty2, FolmeEase.spring(1.0f, 0.36f));
-        animConfig.setSpecial(viewProperty3, FolmeEase.spring(1.0f, 0.36f));
-        animConfig.setSpecial(viewProperty, FolmeEase.sinOut(360L));
-        if (mLogoImageWrapper != null) {
-            Folme.use(mLogoImageWrapper).state().setTo(add3).to(add4, animConfig);
-        }
-        if (mNextView != null) {
-            Folme.use(mNextView).state().setTo(add3).to(add4, animConfig);
-        }
+        AnimHelper.leave(mLogoImageWrapper);
+        AnimHelper.leave(mNextView);
     }
 
     @Override

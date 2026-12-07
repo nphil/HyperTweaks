@@ -27,10 +27,8 @@ import com.sevtinge.hyperceiler.provision.utils.IOnFocusListener;
 import com.sevtinge.hyperceiler.provision.utils.Utils;
 import com.sevtinge.hyperceiler.provision.utils.ViewUtils;
 
-import fan.animation.listener.TransitionListener;
 import fan.core.utils.MiuiBlurUtils;
 import fan.provision.OobeUtils;
-import fan.transition.ActivityOptionsHelper;
 
 public class StartupFragment extends BaseFragment implements IOnFocusListener {
 
@@ -252,13 +250,9 @@ public class StartupFragment extends BaseFragment implements IOnFocusListener {
                 }
                 if (mNextLayout != null) {
                     mNextLayout.setVisibility(View.VISIBLE);
-                    AnimHelper.startPageBtnAnim(mNextLayout, new TransitionListener() {
-                        @Override
-                        public void onComplete(Object obj) {
-                            super.onComplete(obj);
-                            restoreNextButtonState();
-                            AndroidLog.d(TAG, "onComplete: mNextLayout restored");
-                        }
+                    AnimHelper.startPageBtnAnim(mNextLayout, () -> {
+                        restoreNextButtonState();
+                        AndroidLog.d(TAG, "onComplete: mNextLayout restored");
                     });
                 }
                 resetFirstStart();
@@ -405,21 +399,14 @@ public class StartupFragment extends BaseFragment implements IOnFocusListener {
             return null;
         }
         View nextLayout = mNextLayout;
-        ActivityOptions activityOptionsMakeScaleUpAnim = ActivityOptionsHelper.makeScaleUpAnim(
+        ActivityOptions activityOptionsMakeScaleUpAnim = ActivityOptions.makeScaleUpAnimation(
             animationContext.nextView,
-            bitmap,
-            animationContext.locationX,
-            animationContext.locationY,
+            0,
+            0,
             animationContext.width,
-            animationContext.foregroundColor,
-            1.0f,
-            mMainHandler,
-            buildExitStartedCallback(nextLayout),
-            buildExitFinishCallback(nextLayout),
-            null,
-            null,
-            102
+            animationContext.nextView.getHeight()
         );
+        buildExitStartedCallback(nextLayout).run();
         if (activityOptionsMakeScaleUpAnim == null) {
             return null;
         }

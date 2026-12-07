@@ -43,14 +43,13 @@ import androidx.annotation.NonNull;
 
 import com.sevtinge.hyperceiler.provision.R;
 
-import fan.appcompat.app.AppCompatActivity;
-import fan.appcompat.app.GroupButtonsConfig;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 import fan.core.utils.EnvStateManager;
 import fan.internal.utils.ViewUtils;
 import fan.os.Build;
 import fan.provision.ProvisionAnimHelper.AnimListener;
 
-public abstract class ProvisionBaseActivity extends AppCompatActivity
+public abstract class ProvisionBaseActivity extends HtActivity
         implements AnimListener {
 
     private static final String TAG = "ProvisionBaseActivity";
@@ -88,7 +87,6 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
     protected ProvisionAnimHelper mProvisionAnimHelper;
 
     private MediaPlayer mMediaPlayer;
-    private GroupButtonsConfig mConfig;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final View.OnClickListener mNextClickListener = v -> {
         if (OobeUtils.needFastAnimation()) {
@@ -189,8 +187,6 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setExtraHorizontalPaddingEnable(true);
-        setExtraPaddingApplyToContentEnable(false);
         setupView();
     }
 
@@ -199,14 +195,23 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
         setContentView(R.layout.provision_detail_layout);
 
         mProvisionLyt = findViewById(R.id.provision_lyt);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(mProvisionLyt, (v, windowInsets) -> {
+            androidx.core.graphics.Insets bars = windowInsets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, 0);
+            onContentInsetChanged(new Rect(bars.left, bars.top, bars.right, bars.bottom));
+            onExtraPaddingChanged(0);
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
         mProvisionContainer = findViewById(R.id.provision_container);
 
         mNewBackBtn = findViewById(R.id.back_icon);
 
-        mConfig = getConfig();
-        addGroupButtons(mConfig);
-        mConfirmButton = mConfig.getPrimaryButton();
-        mSkipButton = mConfig.getSecondaryButton();
+        mConfirmButton = findViewById(R.id.provision_btn_primary);
+        mSkipButton = findViewById(R.id.provision_btn_secondary);
+        mConfirmButton.setText(R.string.provision_next);
+        mSkipButton.setText(R.string.provision_skip_underline);
 
         mConfirmButton.setVisibility(hasNavigationButton() ? View.VISIBLE : View.GONE);
         mConfirmButton.setLongClickable(needLongClickEvent());
@@ -311,9 +316,7 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
         setSubTitle(getText(titleId));
     }
 
-    @Override
     public void onContentInsetChanged(Rect contentInset) {
-        super.onContentInsetChanged(contentInset);
         int bottom;
         if (isNeedAdaptImageStyle() && OobeUtils.isPortOrientation(this)) {
             bottom = contentInset.bottom + getResources().getDimensionPixelSize(
@@ -324,9 +327,7 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
         ViewUtils.resetPaddingBottom(mProvisionContainer, bottom);
     }
 
-    @Override
     public void onExtraPaddingChanged(int extraHorizontalPadding) {
-        super.onExtraPaddingChanged(extraHorizontalPadding);
         adaptPadContainerExtraPadding(extraHorizontalPadding);
     }
 
@@ -528,11 +529,9 @@ public abstract class ProvisionBaseActivity extends AppCompatActivity
         }
     }
 
-    protected GroupButtonsConfig getConfig() {
-        return GroupButtonsConfig.createBuilder()
-            .setButton(0, getText(R.string.provision_next))
-            .setButton(1, getText(R.string.provision_skip_underline), null, null, true, false)
-            .build();
+    @Override
+    protected boolean useScaffold() {
+        return false;
     }
 
     public boolean isNeedAdaptImageStyle() {

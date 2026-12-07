@@ -27,9 +27,9 @@ import androidx.fragment.app.FragmentManager;
 
 import com.sevtinge.hyperceiler.provision.utils.IOnFocusListener;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 
-public abstract class ProvisionDetailActivity extends AppCompatActivity {
+public abstract class ProvisionDetailActivity extends HtActivity {
 
     protected Fragment mFragment;
     protected FragmentManager mFragmentManager;

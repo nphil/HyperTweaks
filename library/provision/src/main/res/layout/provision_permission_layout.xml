@@ -24,7 +24,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/miuix_theme_padding_horizontal_common">
+        android:paddingHorizontal="@dimen/ht_page_margin">
 
         <com.sevtinge.hyperceiler.provision.widget.PermissionItemView
             android:id="@+id/network"
@@ -35,7 +35,7 @@
             style="@style/ProvisionListSecondaryTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/miuix_theme_content_padding_horizontal_common"
+            android:paddingHorizontal="@dimen/ht_page_margin"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
             android:text="@string/provision_set_permission_later"

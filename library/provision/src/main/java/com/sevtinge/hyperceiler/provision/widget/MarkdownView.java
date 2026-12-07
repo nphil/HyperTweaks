@@ -42,7 +42,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import fan.internal.utils.AttributeResolver;
+import com.google.android.material.color.MaterialColors;
 
 public class MarkdownView extends TextView {
 
@@ -69,8 +69,8 @@ public class MarkdownView extends TextView {
 
     public MarkdownView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        COLOR_TITLE = AttributeResolver.resolveColor(context, fan.appcompat.R.attr.textColorList);
-        COLOR_TEXT = AttributeResolver.resolveColor(context, fan.appcompat.R.attr.textColorListSecondary);
+        COLOR_TITLE = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, 0);
+        COLOR_TEXT = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0);
         init();
     }
 

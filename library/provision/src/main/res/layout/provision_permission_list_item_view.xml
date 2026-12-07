@@ -22,8 +22,8 @@
     android:layout_height="@dimen/provision_list_item_height"
     android:background="@drawable/provision_list_item_background"
     android:layoutDirection="locale"
-    android:paddingStart="@dimen/miuix_theme_content_padding_horizontal_common"
-    android:paddingEnd="@dimen/miuix_theme_content_padding_horizontal_common"
+    android:paddingStart="@dimen/ht_page_margin"
+    android:paddingEnd="@dimen/ht_page_margin"
     android:textAlignment="viewStart">
 
     <TextView
@@ -34,7 +34,7 @@
         android:layout_centerVertical="true"
         android:clickable="false"
         android:focusable="false"
-        android:textAppearance="@style/TextAppearance.PreferenceList" />
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
 
     <ImageView
         android:id="@+id/item_icon"
