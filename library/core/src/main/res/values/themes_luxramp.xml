@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Put on the LuxRamp page's context so its views resolve ?attr/lr*; the colours follow light and dark. -->
+    <style name="ThemeOverlay.LuxRamp" parent="">
+        <item name="lrPrimary">@color/lr_primary</item>
+        <item name="lrOnPrimary">@color/lr_on_primary</item>
+        <item name="lrPrimaryContainer">@color/lr_primary_container</item>
+        <item name="lrOnPrimaryContainer">@color/lr_on_primary_container</item>
+        <item name="lrSurfaceContainer">@color/lr_surface_container</item>
+        <item name="lrSurfaceContainerHighest">@color/lr_surface_container_highest</item>
+        <item name="lrOnSurface">@color/lr_on_surface</item>
+        <item name="lrOnSurfaceVariant">@color/lr_on_surface_variant</item>
+        <item name="lrOutlineVariant">@color/lr_outline_variant</item>
+        <item name="lrLux">@color/lr_ramp_lux</item>
+        <item name="lrBrightness">@color/lr_ramp_brightness</item>
+        <item name="lrTarget">@color/lr_ramp_target</item>
+        <item name="lrStock">@color/lr_ramp_stock</item>
+        <item name="lrModified">@color/lr_ramp_modified</item>
+        <item name="lrActive">@color/lr_ramp_active</item>
+        <item name="lrIdle">@color/lr_ramp_idle</item>
+        <item name="lrWarning">@color/lr_ramp_warning</item>
+        <item name="lrCornerSmall">@dimen/lr_corner_small</item>
+        <item name="lrCornerMedium">@dimen/lr_corner_medium</item>
+        <item name="lrCornerLarge">@dimen/lr_corner_large</item>
+        <item name="lrTextTitleMedium">@style/TextAppearance.LuxRamp.TitleMedium</item>
+        <item name="lrTextBodyLarge">@style/TextAppearance.LuxRamp.BodyLarge</item>
+        <item name="lrTextBodySmall">@style/TextAppearance.LuxRamp.BodySmall</item>
+        <item name="lrTextLabelLarge">@style/TextAppearance.LuxRamp.LabelLarge</item>
+        <item name="lrTextLabelMedium">@style/TextAppearance.LuxRamp.LabelMedium</item>
+        <item name="lrTextLabelSmall">@style/TextAppearance.LuxRamp.LabelSmall</item>
+        <item name="lrTextMono">@style/TextAppearance.LuxRamp.Mono</item>
+        <item name="lrTextMonoDisplay">@style/TextAppearance.LuxRamp.MonoDisplay</item>
+        <item name="lrTextMonoReadout">@style/TextAppearance.LuxRamp.MonoReadout</item>
+    </style>
+
+    <style name="TextAppearance.LuxRamp" parent="">
+        <item name="android:textColor">?attr/lrOnSurface</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.TitleMedium">
+        <item name="android:textSize">@dimen/lr_text_title_medium</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:lineSpacingExtra">2sp</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.BodyLarge">
+        <item name="android:textSize">@dimen/lr_text_body_large</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.BodySmall">
+        <item name="android:textSize">@dimen/lr_text_body_small</item>
+        <item name="android:textColor">?attr/lrOnSurfaceVariant</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.LabelLarge">
+        <item name="android:textSize">@dimen/lr_text_label_large</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.LabelMedium">
+        <item name="android:textSize">@dimen/lr_text_label_medium</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.LabelSmall">
+        <item name="android:textSize">@dimen/lr_text_label_small</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.Mono">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/lr_text_mono</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.MonoDisplay">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/lr_text_mono_display</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+    <style name="TextAppearance.LuxRamp.MonoReadout">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">@dimen/lr_text_mono_readout</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+</resources>

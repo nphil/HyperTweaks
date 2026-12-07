@@ -1,23 +1,91 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lr_title">LuxRamp</string>
-    <string name="lr_master_title">LuxRamp auto-brightness</string>
+
+    <!-- Rows kept for the feature registry; the page itself is drawn by LuxRampPage -->
+    <string name="lr_master_title">Automatic brightness</string>
     <string name="lr_master_desc">Your own lux-to-brightness curve, much dimmer lows, and Xiaomi\'s sunlight level when the curve asks for it. Off means exactly Xiaomi\'s curve. Needs a restart after switching on.</string>
-    <string name="lr_live_category">Live</string>
-    <string name="lr_live_idle">Waiting for the first reading…</string>
-    <string name="lr_live_format">%1$s lux  ·  %2$s nits  ·  backlight %3$s  ·  picture %4$s%%</string>
-    <string name="lr_curve_category">Curve</string>
-    <string name="lr_curve_hint">Drag the curve up or down to make auto-brightness brighter or dimmer. Dotted line: Xiaomi\'s stock curve. Top band: sunlight.</string>
     <string name="lr_tune_category">Tune</string>
-    <string name="lr_offset_title">Brightness taste</string>
-    <string name="lr_offset_desc">Shifts the whole curve. 0 is Xiaomi\'s curve.</string>
-    <string name="lr_floor_title">Dimmest light (0.01 nit steps, 200 = 2.0)</string>
-    <string name="lr_floor_desc">The lowest brightness, for the slider and for auto-brightness at night. Below 1.1 nits the picture itself is darkened. 2.0 is Xiaomi\'s minimum.</string>
-    <string name="lr_reset_title">Reset the curve</string>
-    <string name="lr_reset_desc">Back to Xiaomi\'s curve and minimum.</string>
+    <string name="lr_offset_title">Offset</string>
+    <string name="lr_offset_desc">Your overall preference. Higher is brighter everywhere, and it lifts dim rooms the most.</string>
+    <string name="lr_floor_title">Dimmest light</string>
+    <string name="lr_floor_desc">The lowest brightness the screen is allowed to reach.</string>
     <string name="lr_tone_category">Ambient colour</string>
-    <string name="lr_tone_title">Ambient colour temperature</string>
-    <string name="lr_tone_desc">Warms or cools the picture toward the room\'s light, slowly and smoothly, using the colour light sensor. Replaces Xiaomi\'s True Tone while on.</string>
+    <string name="lr_tone_title">Ambient colour</string>
+    <string name="lr_tone_desc">Warms or cools the picture toward the room\'s light.</string>
     <string name="lr_tone_strength_title">Strength</string>
     <string name="lr_tone_strength_desc">How far the picture follows the room\'s light.</string>
+
+    <!-- Master -->
+    <string name="lr_master_state_on">Brightness follows your curve</string>
+    <string name="lr_master_state_off">Using Xiaomi\'s stock curve</string>
+    <string name="lr_master_explainer">Replaces Xiaomi\'s lux-to-brightness curve with your own: much dimmer lows, and Xiaomi\'s sunlight level when the curve asks for it. Switch off and the tablet behaves exactly as Xiaomi made it. Restart the system after switching on.</string>
+
+    <!-- Live -->
+    <string name="lr_live_title">Live</string>
+    <string name="lr_live_subtitle">What the loop is seeing and doing</string>
+    <string name="lr_live_panel_label">Panel now</string>
+    <string name="lr_live_ambient_label">Ambient</string>
+    <string name="lr_live_value_percent">%1$d%%</string>
+    <string name="lr_live_value_lux">%1$d lx</string>
+    <string name="lr_live_value_lux_fine">%1$.1f lx</string>
+    <string name="lr_live_target_caption">Heading for %1$d%%</string>
+    <string name="lr_live_state_ramping">Ramping</string>
+    <string name="lr_live_state_settled">Settled</string>
+    <string name="lr_live_state_held">Your change</string>
+    <string name="lr_live_legend_lux">Ambient light</string>
+    <string name="lr_live_legend_brightness">Panel brightness</string>
+    <string name="lr_live_waiting">Waiting for the first readings. The numbers appear when the light or the brightness changes.</string>
+
+    <!-- Learn -->
+    <string name="lr_learn_title">Learning</string>
+    <string name="lr_learn_subtitle">The curve follows what you adjust</string>
+    <string name="lr_learn_switch">Learn from my changes</string>
+    <string name="lr_learn_switch_on">Each slider move in automatic mode teaches the curve.</string>
+    <string name="lr_learn_switch_off">The curve stays as tuned below.</string>
+    <string name="lr_learn_state_paused">Paused</string>
+    <string name="lr_learn_none">Nothing learned yet. Move the brightness slider when the screen is too bright or too dim and the curve will follow.</string>
+    <string name="lr_learn_summary_brighter">At ~%1$s lux you prefer about %2$d%% brighter</string>
+    <string name="lr_learn_summary_dimmer">At ~%1$s lux you prefer about %2$d%% dimmer</string>
+    <string name="lr_learn_counts">%1$d used · %2$d ignored</string>
+    <string name="lr_learn_pause">Pause</string>
+    <string name="lr_learn_resume">Resume</string>
+    <string name="lr_learn_undo">Undo last</string>
+    <string name="lr_learn_reset">Reset all</string>
+    <string name="lr_learn_reset_confirm">Tap again to reset</string>
+    <string name="lr_learn_legend_used">Used</string>
+    <string name="lr_learn_legend_ignored">Ignored</string>
+    <string name="lr_learn_explainer">A move counts after about five seconds of stillness. Ignored on purpose: a jump over three times from the curve, a move reversed within a minute, and a move while the light was changing fast. The same change three times in a week is trusted. While this is on, Android\'s own brightness learning is switched off so the two never fight.</string>
+
+    <!-- Tune -->
+    <string name="lr_tune_title">Tuning</string>
+    <string name="lr_tune_reset">Reset to defaults</string>
+    <string name="lr_tune_group_preference">Preference</string>
+    <string name="lr_tune_group_preference_desc">Where the whole curve sits, for eyes that are not average.</string>
+    <string name="lr_tune_offset_title">Offset</string>
+    <string name="lr_tune_offset_desc">Your overall preference. Higher is brighter everywhere, and it lifts dim rooms the most.</string>
+    <string name="lr_tune_offset_value">%1$s</string>
+    <string name="lr_tune_floor_title">Dimmest light</string>
+    <string name="lr_tune_floor_desc">The lowest brightness the screen reaches, for the slider and for automatic brightness at night. Below 1.1 nits the picture itself is darkened. 2.0 is Xiaomi\'s minimum.</string>
+    <string name="lr_tune_floor_value">%1$s nits</string>
+    <string name="lr_tune_tone_title">Ambient colour</string>
+    <string name="lr_tune_tone_desc">Warms or cools the picture toward the room\'s light, slowly and smoothly, using the colour light sensor. Replaces Xiaomi\'s True Tone while on.</string>
+    <string name="lr_tune_tone_strength_title">Strength</string>
+    <string name="lr_tune_tone_strength_value">%1$d%%</string>
+
+    <!-- Curve -->
+    <string name="lr_curve_title">Your curve versus stock</string>
+    <string name="lr_curve_subtitle">How bright the screen goes at each light level</string>
+    <string name="lr_curve_reset">Reset</string>
+    <string name="lr_curve_legend_stock">Stock</string>
+    <string name="lr_curve_legend_yours">Yours</string>
+    <string name="lr_curve_offset">Offset %1$s</string>
+    <string name="lr_curve_explainer_drag">Drag up or down on the chart to move your whole curve. Drag sideways to read it.</string>
+    <string name="lr_curve_explainer_learned">Dots are the moves the app learned from; grey rings were ignored.</string>
+    <string name="lr_curve_chart_description">Curve chart: brightness against ambient light, stock and yours</string>
+    <string name="lr_curve_axis_min">0 lx</string>
+    <string name="lr_curve_axis_max">60k lx</string>
+    <string name="lr_curve_axis_normal_top">Normal max</string>
+    <string name="lr_curve_readout_lux">%1$s lx</string>
+    <string name="lr_curve_readout_values">stock %1$s%%, yours %2$s%% (%3$s%%)</string>
 </resources>

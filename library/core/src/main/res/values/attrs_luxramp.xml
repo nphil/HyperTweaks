@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LuxRamp section: every colour, shape and text style its views use comes from these theme attributes (see ThemeOverlay.LuxRamp). -->
+<resources>
+    <attr name="lrPrimary" format="color" />
+    <attr name="lrOnPrimary" format="color" />
+    <attr name="lrPrimaryContainer" format="color" />
+    <attr name="lrOnPrimaryContainer" format="color" />
+    <attr name="lrSurfaceContainer" format="color" />
+    <attr name="lrSurfaceContainerHighest" format="color" />
+    <attr name="lrOnSurface" format="color" />
+    <attr name="lrOnSurfaceVariant" format="color" />
+    <attr name="lrOutlineVariant" format="color" />
+    <!-- Colours that carry meaning, the same on every palette; they vary only between light and dark. -->
+    <attr name="lrLux" format="color" />
+    <attr name="lrBrightness" format="color" />
+    <attr name="lrTarget" format="color" />
+    <attr name="lrStock" format="color" />
+    <attr name="lrModified" format="color" />
+    <attr name="lrActive" format="color" />
+    <attr name="lrIdle" format="color" />
+    <attr name="lrWarning" format="color" />
+
+    <attr name="lrCornerSmall" format="dimension" />
+    <attr name="lrCornerMedium" format="dimension" />
+    <attr name="lrCornerLarge" format="dimension" />
+
+    <attr name="lrTextTitleMedium" format="reference" />
+    <attr name="lrTextBodyLarge" format="reference" />
+    <attr name="lrTextBodySmall" format="reference" />
+    <attr name="lrTextLabelLarge" format="reference" />
+    <attr name="lrTextLabelMedium" format="reference" />
+    <attr name="lrTextLabelSmall" format="reference" />
+    <attr name="lrTextMono" format="reference" />
+    <attr name="lrTextMonoDisplay" format="reference" />
+    <attr name="lrTextMonoReadout" format="reference" />
+</resources>

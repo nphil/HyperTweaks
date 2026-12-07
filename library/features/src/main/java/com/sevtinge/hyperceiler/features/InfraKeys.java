@@ -20,7 +20,13 @@ public final class InfraKeys {
             // hook reads. They are not switches on the screen, so the registry must not reset them as unlisted.
             || k.equals("system_notification_light_rules")
             || k.equals("system_notification_light_preview")
-            || k.startsWith("system_notification_light_fx_");
+            || k.startsWith("system_notification_light_fx_")
+            // LuxRamp learning: the switch, the pause and the undo / reset requests are written by the LuxRamp page, not by rows
+            // on the screen; the engine reads them.
+            || k.equals("system_luxramp_learn")
+            || k.equals("system_luxramp_learn_pause")
+            || k.equals("system_luxramp_learn_undo")
+            || k.equals("system_luxramp_learn_reset");
     }
 
     /**
@@ -33,9 +39,8 @@ public final class InfraKeys {
             || k.equals("system_notification_light_test")) {
             return "system_notification_light";
         }
-        // LuxRamp: the groups that hold its live readout and curve cards, their slot rows, and the reset row store nothing
-        if (k.equals("system_luxramp_live_group") || k.equals("system_luxramp_curve_group") || k.equals("system_luxramp_live_slot")
-            || k.equals("system_luxramp_curve_slot") || k.equals("system_luxramp_live_card") || k.equals("system_luxramp_curve_card") || k.equals("system_luxramp_reset")) {
+        // LuxRamp: the one row that hosts its whole page stores nothing
+        if (k.equals("system_luxramp_page")) {
             return "system_luxramp";
         }
         return null;

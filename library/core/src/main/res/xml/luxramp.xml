@@ -10,16 +10,6 @@
             android:title="@string/lr_master_title"
             android:summary="@string/lr_master_desc"/>
     </PreferenceCategory>
-    <PreferenceCategory
-        android:key="prefs_key_system_luxramp_live_group"
-        android:title="@string/lr_live_category">
-        <Preference android:key="prefs_key_system_luxramp_live_slot" />
-    </PreferenceCategory>
-    <PreferenceCategory
-        android:key="prefs_key_system_luxramp_curve_group"
-        android:title="@string/lr_curve_category">
-        <Preference android:key="prefs_key_system_luxramp_curve_slot" />
-    </PreferenceCategory>
     <PreferenceCategory android:title="@string/lr_tune_category">
         <SeekBarPreferenceCompat
             android:dependency="prefs_key_system_luxramp"
@@ -43,10 +33,6 @@
             app:minValue="5"
             app:showSeekBarValue="true"
             app:stepValue="5" />
-        <Preference
-            android:key="prefs_key_system_luxramp_reset"
-            android:title="@string/lr_reset_title"
-            android:summary="@string/lr_reset_desc"/>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/lr_tone_category">
         <SwitchPreference

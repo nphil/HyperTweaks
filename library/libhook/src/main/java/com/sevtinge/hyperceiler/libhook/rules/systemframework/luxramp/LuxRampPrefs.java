@@ -22,25 +22,46 @@ final class LuxRampPrefs {
     /** Brighter-sunlight on/off is the curve itself; this key switches the ambient colour mode. */
     static final String TONE = "system_luxramp_tone";
     static final String TONE_STRENGTH = "system_luxramp_tone_strength";
+    /** Smart learning from slider moves (default on). */
+    static final String LEARN = "system_luxramp_learn";
+    static final String LEARN_PAUSE = "system_luxramp_learn_pause";
+    /** Counters the app bumps to ask for "undo last" / "reset all"; the engine remembers the last one it did. */
+    static final String LEARN_UNDO = "system_luxramp_learn_undo";
+    static final String LEARN_RESET = "system_luxramp_learn_reset";
 
     private static final String TAG = "HyperTweaks";
     private static final String PREFIX = "prefs_key_";
 
     /** An immutable set of settings. */
     static final class Config {
-        static final Config OFF = new Config(false, 0f, DimMap.STOCK_FLOOR_NITS, false, 50);
+        static final Config OFF = new Config(false, 0f, DimMap.STOCK_FLOOR_NITS, false, 50, false, false, 0, 0);
         final boolean on;
         final float offset;
         final float floorNits;
         final boolean tone;
         final int toneStrength;
+        /** Learning is switched on (paused or not): Android's and Xiaomi's own per-user learning is bypassed. */
+        final boolean learn;
+        final boolean paused;
+        final int undoCmd;
+        final int resetCmd;
 
-        Config(boolean on, float offset, float floorNits, boolean tone, int toneStrength) {
+        Config(boolean on, float offset, float floorNits, boolean tone, int toneStrength, boolean learn, boolean paused,
+               int undoCmd, int resetCmd) {
             this.on = on;
             this.offset = LuxCurve.clampOffset(offset);
             this.floorNits = DimMap.clampFloor(floorNits);
             this.tone = tone;
             this.toneStrength = Math.max(0, Math.min(100, toneStrength));
+            this.learn = on && learn;
+            this.paused = paused;
+            this.undoCmd = undoCmd;
+            this.resetCmd = resetCmd;
+        }
+
+        /** Whether moves of the slider are recorded right now. */
+        boolean learning() {
+            return learn && !paused;
         }
 
         /** Whether the curve hook has nothing to change (stock exactly). */
@@ -83,7 +104,11 @@ final class LuxRampPrefs {
         float floor = integer(context, FLOOR, PrefsBridge.getInt("system_luxramp_floor", 200)) / 100f;
         boolean tone = bool(context, TONE, PrefsBridge.getBoolean("system_luxramp_tone", false));
         int strength = integer(context, TONE_STRENGTH, PrefsBridge.getInt("system_luxramp_tone_strength", 50));
-        config = new Config(on, offset, floor, tone, strength);
+        boolean learn = bool(context, LEARN, PrefsBridge.getBoolean("system_luxramp_learn", true));
+        boolean paused = bool(context, LEARN_PAUSE, PrefsBridge.getBoolean("system_luxramp_learn_pause", false));
+        int undo = integer(context, LEARN_UNDO, PrefsBridge.getInt("system_luxramp_learn_undo", 0));
+        int reset = integer(context, LEARN_RESET, PrefsBridge.getInt("system_luxramp_learn_reset", 0));
+        config = new Config(on, offset, floor, tone, strength, learn, paused, undo, reset);
     }
 
     private static boolean bool(Context context, String key, boolean def) {

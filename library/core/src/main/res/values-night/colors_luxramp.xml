@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LuxRamp section palette: Material You tones for the surfaces, fixed meaning colours for the curves and states. -->
+<resources>
+    <color name="lr_primary">@android:color/system_accent1_200</color>
+    <color name="lr_on_primary">@android:color/system_accent1_800</color>
+    <color name="lr_primary_container">@android:color/system_accent1_700</color>
+    <color name="lr_on_primary_container">@android:color/system_accent1_100</color>
+    <color name="lr_surface_container">@android:color/system_neutral1_800</color>
+    <color name="lr_surface_container_highest">@android:color/system_neutral1_700</color>
+    <color name="lr_on_surface">@android:color/system_neutral1_100</color>
+    <color name="lr_on_surface_variant">@android:color/system_neutral2_200</color>
+    <color name="lr_outline_variant">@android:color/system_neutral2_700</color>
+    <color name="lr_ramp_lux">#FFFFC46B</color>
+    <color name="lr_ramp_brightness">#FF7FD8FF</color>
+    <color name="lr_ramp_target">#FFC4A6FF</color>
+    <color name="lr_ramp_stock">#FF8E8A97</color>
+    <color name="lr_ramp_modified">#FF7FD8FF</color>
+    <color name="lr_ramp_active">#FF6FE0A2</color>
+    <color name="lr_ramp_idle">#FFAFAAB8</color>
+    <color name="lr_ramp_warning">#FFFFA062</color>
+</resources>

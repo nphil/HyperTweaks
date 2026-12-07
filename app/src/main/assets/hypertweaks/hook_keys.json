@@ -455,6 +455,8 @@
   "system_framework_volume_first_press",
   "system_framework_volume_media_steps_enable",
   "system_luxramp",
+  "system_luxramp_learn",
+  "system_luxramp_learn_pause",
   "system_luxramp_tone",
   "system_notification_light",
   "system_notification_light_ambient",
@@ -842,6 +844,8 @@
   "system_framework_volume_media_steps",
   "system_framework_volume_steps",
   "system_luxramp_floor",
+  "system_luxramp_learn_reset",
+  "system_luxramp_learn_undo",
   "system_luxramp_offset",
   "system_luxramp_tone_strength",
   "system_notification_light_brightness",
@@ -1051,6 +1055,7 @@
   "system_framework_core_patch_downgr",
   "system_framework_disable_verification_agent",
   "system_framework_guided_access_tile",
+  "system_luxramp_learn",
   "system_ui_control_center_media_control_progress_color_from_media",
   "system_ui_island_media_control_progress_color_from_media"
  ]

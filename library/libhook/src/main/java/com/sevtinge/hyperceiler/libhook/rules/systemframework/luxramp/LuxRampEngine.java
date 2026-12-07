@@ -21,7 +21,7 @@ import com.sevtinge.hyperceiler.features.luxramp.ToneSmoother;
  */
 final class LuxRampEngine {
     private static final String TAG = "HyperTweaks";
-    /** Settings.System key the app reads for its live card: "lux|nits|raw|scale". */
+    /** Settings.System key the app reads for its live card: "lux|target nits|raw|scale|panel nits|held (0/1)". */
     static final String LIVE_KEY = "hypertweaks_luxramp_live";
     /** Our own level in DisplayTransformManager (between saturation 150 and grayscale 200). */
     private static final int LEVEL = 160;
@@ -48,6 +48,8 @@ final class LuxRampEngine {
     private volatile float liveLux = Float.NaN;
     private volatile float liveNits = Float.NaN;
     private volatile int liveRaw = -1;
+    private volatile float livePanel = Float.NaN;
+    private final LuxRampLearner learner;
     private long lastLive;
 
     // ambient colour (engine thread, except the volatile readings)
@@ -92,7 +94,12 @@ final class LuxRampEngine {
         HandlerThread thread = new HandlerThread("HyperTweaks-luxramp");
         thread.start();
         this.handler = new Handler(thread.getLooper());
+        this.learner = new LuxRampLearner(context, handler);
         LuxRampPrefs.listen(context, handler, this::onConfigChanged);
+    }
+
+    LuxRampLearner learner() {
+        return learner;
     }
 
     /** The engine, started on first use; null while system_server has no system context yet. */
@@ -149,11 +156,18 @@ final class LuxRampEngine {
         publishSoon();
     }
 
+    /** What the panel is lit to right now, in nits (the animated value on its way to the target). */
+    void notePanel(float nits) {
+        livePanel = nits;
+        publishSoon();
+    }
+
     private void onConfigChanged() {
         LuxRampPrefs.Config c = LuxRampPrefs.get();
         if (!c.on) {
             wantScale = 1f;
         }
+        learner.onConfig();
         if (c.on && c.tone) {
             startTone();
         } else {
@@ -297,7 +311,7 @@ final class LuxRampEngine {
         }
         lastLive = SystemClock.uptimeMillis();
         try {
-            String v = liveLux + "|" + liveNits + "|" + liveRaw + "|" + wantScale;
+            String v = liveLux + "|" + liveNits + "|" + liveRaw + "|" + wantScale + "|" + livePanel + "|" + (learner.held() ? 1 : 0);
             Settings.System.putString(context.getContentResolver(), LIVE_KEY, v);
         } catch (Throwable t) {
             Log.w(TAG, "luxramp: live readout failed: " + t);
