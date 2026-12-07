@@ -27,10 +27,10 @@ import androidx.annotation.Nullable;
 import com.sevtinge.hyperceiler.home.safemode.AppCrashStore;
 import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 import fan.provision.OobeUtils;
 
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends HtActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {

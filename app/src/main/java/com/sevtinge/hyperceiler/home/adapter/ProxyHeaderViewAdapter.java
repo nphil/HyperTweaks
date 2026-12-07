@@ -9,9 +9,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.HashMap;
 import java.util.Map;
 
-import fan.recyclerview.card.CardGroupAdapter;
+import com.sevtinge.hyperceiler.common.ui.HtCardGroupAdapter;
 
-public class ProxyHeaderViewAdapter extends CardGroupAdapter {
+public class ProxyHeaderViewAdapter extends HtCardGroupAdapter {
 
     private static final int VIEW_TYPE_REMOVABLE_HEADER = 256;
     private static final int VIEW_TYPE_DEFERRED_HEADER = 512;
@@ -88,7 +88,6 @@ public class ProxyHeaderViewAdapter extends CardGroupAdapter {
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        super.onBindViewHolder(holder, position);
         if (holder instanceof FixedViewHolder) {
             ((FixedViewHolder) holder).onBind();
         } else {

@@ -37,16 +37,14 @@ import com.sevtinge.hyperceiler.utils.PersistConfig;
 import com.sevtinge.hyperceiler.utils.XposedActivateHelper;
 
 
-import fan.appcompat.app.AppCompatActivity;
-import fan.preference.PreferenceFragment;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 import fan.provider.Settings;
 import fan.provision.OobeUtils;
-import fan.viewpager.widget.ViewPager;
-import fan.viewpager2.widget.ViewPager2;
+import androidx.viewpager.widget.ViewPager;
 
-public class HomePageActivity extends AppCompatActivity
+public class HomePageActivity extends HtActivity
     implements ActivityCallback, IResult,
-    PreferenceFragment.OnPreferenceStartFragmentCallback {
+    PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     private static final String STATE_CURRENT_PAGE = "home_current_page";
 
@@ -177,14 +175,6 @@ public class HomePageActivity extends AppCompatActivity
             return true;
         }
         return false;
-    }
-
-    public class ViewPagerChangeListener extends ViewPager2.OnPageChangeCallback {
-        @Override
-        public void onPageSelected(int position) {
-            super.onPageSelected(position);
-            mSwitchManager.setSelectedPosition(position, true);
-        }
     }
 
     @Override

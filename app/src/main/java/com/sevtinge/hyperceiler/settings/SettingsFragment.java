@@ -62,9 +62,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import fan.internal.utils.ViewUtils;
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 import fan.provision.OobeUtils;
 
 public class SettingsFragment extends BasePreferenceFragment
@@ -380,19 +381,6 @@ public class SettingsFragment extends BasePreferenceFragment
         mIconModeValue.setVisible(mode != 0);
     }
 
-    @Override
-    public void onContentInsetChanged(Rect rect) {
-        super.onContentInsetChanged(rect);
-        if (getListView() != null) {
-            ViewUtils.RelativePadding relativePadding = new ViewUtils.RelativePadding(getListView());
-            boolean isLayoutRtl = ViewUtils.isLayoutRtl(getListView());
-            relativePadding.start += isLayoutRtl ? rect.right : rect.left;
-            relativePadding.end += isLayoutRtl ? rect.left : rect.right;
-            relativePadding.bottom = rect.top;
-            relativePadding.applyToView(getListView());
-        }
-    }
-
     private void processBackup(Uri uri) {
         try {
             BackupUtils.handleCreateDocument(requireContext(), uri);
@@ -511,7 +499,7 @@ public class SettingsFragment extends BasePreferenceFragment
 
     private void showScopeAuthorizationNotice(Set<String> newlyAddedScopes, Runnable onConfirmed) {
         String scopeList = TextUtils.join("、", newlyAddedScopes);
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(com.sevtinge.hyperceiler.core.R.string.rest_scope_authorize_title)
             .setMessage(getString(com.sevtinge.hyperceiler.core.R.string.rest_scope_authorize_notice, scopeList))
             .setPositiveButton(android.R.string.ok, (dialog, which) -> onConfirmed.run())
@@ -523,7 +511,7 @@ public class SettingsFragment extends BasePreferenceFragment
     }
 
     private void showDialog(String title, String message, android.content.DialogInterface.OnClickListener onClickListener) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, onClickListener)

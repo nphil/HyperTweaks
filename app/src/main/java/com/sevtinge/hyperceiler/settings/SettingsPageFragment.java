@@ -10,14 +10,13 @@ import androidx.annotation.Nullable;
 
 import com.sevtinge.hyperceiler.R;
 
-import fan.appcompat.app.Fragment;
+import com.sevtinge.hyperceiler.common.ui.HtFragment;
 
-public class SettingsPageFragment extends Fragment {
+public class SettingsPageFragment extends HtFragment {
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setThemeRes(R.style.NavigatorContentTheme);
     }
 
     @Override

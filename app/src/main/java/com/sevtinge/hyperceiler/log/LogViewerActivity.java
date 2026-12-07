@@ -49,11 +49,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import fan.appcompat.widget.HyperPopupMenu;
-import fan.miuixbase.widget.FilterSortTabView;
-import fan.miuixbase.widget.FilterSortView2;
-import fan.nestedheader.widget.NestedHeaderLayout;
-import fan.viewpager.widget.ViewPager;
+import androidx.appcompat.widget.PopupMenu;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.sevtinge.hyperceiler.common.ui.HtHeaderLayout;
+import androidx.viewpager.widget.ViewPager;
 
 public class LogViewerActivity extends BaseActivity {
 
@@ -63,11 +63,11 @@ public class LogViewerActivity extends BaseActivity {
     private ViewPager mViewPager;
     private LogPagerAdapter mPagerAdapter;
 
-    private NestedHeaderLayout mNestedHeaderLayout;
+    private HtHeaderLayout mNestedHeaderLayout;
     private SearchEditText mSearchEditText;
-    private FilterSortView2 mLogType;
-    private FilterSortTabView mLogTypeApp;
-    private FilterSortTabView mLogTypeXposed;
+    private MaterialButtonToggleGroup mLogType;
+    private MaterialButton mLogTypeApp;
+    private MaterialButton mLogTypeXposed;
 
     private int mCurrentType = 0;
 
@@ -129,8 +129,6 @@ public class LogViewerActivity extends BaseActivity {
 
         mSearchEditText = findViewById(android.R.id.input);
 
-        mNestedHeaderLayout.setEnableBlur(false);
-        registerCoordinateScrollView(mNestedHeaderLayout);
 
         mSearchEditText.setHint(R.string.log_search_hint);
 
@@ -144,9 +142,13 @@ public class LogViewerActivity extends BaseActivity {
         onTabChanged(mCurrentType);
     }
 
+    private void selectLogType(int position) {
+        mLogType.check(position == 0 ? R.id.log_type_app : R.id.log_type_xposed);
+    }
+
     private void setupTab() {
 
-        mLogType.setFilteredTab(mCurrentType);
+        selectLogType(mCurrentType);
 
         mLogTypeApp.setOnClickListener(v -> handleTabClick(0));
 
@@ -183,7 +185,7 @@ public class LogViewerActivity extends BaseActivity {
             }
             return;
         }
-        mViewPager.setCurrentItem(position, mViewPager.isDraggable());
+        mViewPager.setCurrentItem(position, true);
     }
 
     private boolean hasActiveFilters() {
@@ -197,7 +199,7 @@ public class LogViewerActivity extends BaseActivity {
         mCurrentType = position;
         String module = (position == 0) ? "App" : "Xposed";
         mSelectedTagPos = 0;
-        mLogType.setFilteredTab(position);
+        selectLogType(position);
         updateTagsForModule(module);
         dispatchFilter();
     }
@@ -280,7 +282,7 @@ public class LogViewerActivity extends BaseActivity {
 
     // ===== 清空日志 =====
     private void clearCurrentLogs() {
-        new fan.appcompat.app.AlertDialog.Builder(this)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.log_clear_title)
             .setMessage(R.string.log_clear_all_message)
             .setPositiveButton(android.R.string.ok, (dialog, which) -> {
@@ -441,13 +443,11 @@ public class LogViewerActivity extends BaseActivity {
     }
 
     public void showFilterMenu(View view) {
-        HyperPopupMenu popupMenu = new HyperPopupMenu(this, view);
+        PopupMenu popupMenu = new PopupMenu(this, view);
         popupMenu.inflate(R.menu.log_sort_menu);
 
         injectDynamicSubMenu(popupMenu, R.id.log_level, Arrays.asList(LogLevelFilter.getTitles(this)));
         injectDynamicSubMenu(popupMenu, R.id.log_tag, mCurrentAvailableTags);
-        popupMenu.preCheckSecondaryItem(mPopupCheckedState);
-        popupMenu.notifyDataChanged();
 
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
@@ -464,12 +464,12 @@ public class LogViewerActivity extends BaseActivity {
                 updateSecondaryMapState(groupId, itemId);
                 dispatchFilter();
             }
-            popupMenu.saveSecondaryCheckedMap(mPopupCheckedState);
+            return true;
         });
         popupMenu.show();
     }
 
-    private void injectDynamicSubMenu(HyperPopupMenu popupMenu, int parentId, List<String> items) {
+    private void injectDynamicSubMenu(PopupMenu popupMenu, int parentId, List<String> items) {
         Menu menu = popupMenu.getMenu();
         MenuItem parentItem = menu.findItem(parentId);
         if (parentItem == null) return;

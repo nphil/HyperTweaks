@@ -10,7 +10,7 @@
 
     <Button
         android:id="@+id/cancel_button"
-        style="?attr/actionModeCancelButtonStyle"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="@dimen/custom_order_button_size"
         android:layout_height="@dimen/custom_order_button_size"
         android:background="@drawable/icon_cancel"
@@ -39,7 +39,7 @@
 
     <Button
         android:id="@+id/confirm_button"
-        style="?attr/actionModeConfirmButtonStyle"
+        style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="@dimen/custom_order_button_size"
         android:layout_height="@dimen/custom_order_button_size"
         android:background="@drawable/icon_confirm"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<fan.nestedheader.widget.NestedHeaderLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.sevtinge.hyperceiler.common.ui.HtHeaderLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nested_header_layout"
     android:layout_width="match_parent"
@@ -7,9 +7,9 @@
     android:orientation="vertical"
     app:headerView="@id/search_bar"
     app:scrollableView="@id/view_pager"
-    app:stickyView="@id/sticky_view">
+    app:stickyView="@+id/sticky_view">
 
-    <fan.viewpager.widget.ViewPager
+    <androidx.viewpager.widget.ViewPager
         android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
@@ -26,25 +26,32 @@
         android:orientation="vertical">
 
         <!-- 日志类型切换 -->
-        <fan.miuixbase.widget.FilterSortView2
+        <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/log_type"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/miuix_theme_padding_horizontal_common">
+            android:paddingHorizontal="@dimen/ht_page_margin"
+            android:paddingVertical="4dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
 
-            <fan.miuixbase.widget.FilterSortTabView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/log_type_app"
-                android:layout_width="wrap_content"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="@string/log_type_app" />
 
-            <fan.miuixbase.widget.FilterSortTabView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/log_type_xposed"
-                android:layout_width="wrap_content"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:text="@string/log_type_xposed" />
 
-        </fan.miuixbase.widget.FilterSortView2>
+        </com.google.android.material.button.MaterialButtonToggleGroup>
     </LinearLayout>
 
-</fan.nestedheader.widget.NestedHeaderLayout>
+</com.sevtinge.hyperceiler.common.ui.HtHeaderLayout>

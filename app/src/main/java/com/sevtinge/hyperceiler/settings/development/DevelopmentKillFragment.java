@@ -42,7 +42,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class DevelopmentKillFragment extends SettingsPreferenceFragment implements Preference.OnPreferenceClickListener {
     private static final int REQUEST_GET_INSTALLED_APPS = 1203;
@@ -211,7 +212,7 @@ public class DevelopmentKillFragment extends SettingsPreferenceFragment implemen
     private void showInDialog(EditDialogCallback callback) {
         View view = LayoutInflater.from(getActivity()).inflate(R.layout.edit_dialog, null);
         EditText input = view.findViewById(R.id.title);
-        new AlertDialog.Builder(getActivity())
+        new MaterialAlertDialogBuilder(getActivity())
             .setTitle(R.string.kill_1)
             .setView(view)
             .setCancelable(false)
@@ -230,7 +231,7 @@ public class DevelopmentKillFragment extends SettingsPreferenceFragment implemen
     }
 
     private void showOutDialog(String show) {
-        new AlertDialog.Builder(getActivity())
+        new MaterialAlertDialogBuilder(getActivity())
             .setCancelable(false)
             .setTitle(R.string.edit_out)
             .setMessage(show)

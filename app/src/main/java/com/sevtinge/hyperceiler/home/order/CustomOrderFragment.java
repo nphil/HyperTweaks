@@ -23,7 +23,7 @@ import com.sevtinge.hyperceiler.utils.ScopeManager;
 import java.util.List;
 import java.util.Set;
 
-import fan.bottomsheet.BottomSheetModal;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class CustomOrderFragment extends Fragment implements View.OnClickListener {
 
@@ -35,7 +35,7 @@ public class CustomOrderFragment extends Fragment implements View.OnClickListene
     public Button confirmButton;
     public RecyclerView recyclerView;
 
-    public BottomSheetModal mBottomSheetModal;
+    public BottomSheetDialog mBottomSheetModal;
 
     public OnCompleteCallBack mCompleteCallBack;
     public List<Header> mCustomOrderList;
@@ -168,7 +168,7 @@ public class CustomOrderFragment extends Fragment implements View.OnClickListene
         }
     }
 
-    public void setBottomSheetModal(BottomSheetModal bottomSheetModal) {
+    public void setBottomSheetModal(BottomSheetDialog bottomSheetModal) {
         mBottomSheetModal = bottomSheetModal;
         //bottomSheetModal.getBehavior().setOnModeChangeListener(new CustomOrderFragment$.ExternalSyntheticLambda0(this));
     }

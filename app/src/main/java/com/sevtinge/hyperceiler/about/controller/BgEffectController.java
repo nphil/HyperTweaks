@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 
 import com.sevtinge.hyperceiler.R;
 
-import fan.appcompat.app.ActionBar;
 import fan.os.Build;
 
 public class BgEffectController implements Runnable {
@@ -81,7 +80,7 @@ public class BgEffectController implements Runnable {
         return (context.getResources().getConfiguration().uiMode & 48) == 32;
     }
 
-    public void setType(Context context, View view, ActionBar actionBar) {
+    public void setType(Context context, View view, AboutBar actionBar) {
         resetTime();
         calcAnimationBound(context, view, actionBar);
         if (isDarkModeEnable(context)) {
@@ -100,7 +99,7 @@ public class BgEffectController implements Runnable {
         }
     }
 
-    private void calcAnimationBound(Context context, View view, ActionBar actionBar) {
+    private void calcAnimationBound(Context context, View view, AboutBar actionBar) {
         float height = (actionBar != null ? actionBar.getHeight() + 0.0f : 0.0f) + context.getResources().getDimensionPixelSize(R.dimen.app_logo_area_height);
         float height2 = height / ((ViewGroup) view.getParent()).getHeight();
         float width = ((ViewGroup) view.getParent()).getWidth();

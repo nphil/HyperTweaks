@@ -31,7 +31,8 @@ import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import java.util.Arrays;
 import java.util.HashSet;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class DevelopmentPrefsFragment extends SettingsPreferenceFragment {
     Preference mType;
@@ -130,7 +131,7 @@ public class DevelopmentPrefsFragment extends SettingsPreferenceFragment {
     private void showInDialog(EditDialogCallback callback) {
         View view = LayoutInflater.from(getActivity()).inflate(R.layout.edit_dialog, null);
         EditText input = view.findViewById(R.id.title);
-        new AlertDialog.Builder(getActivity())
+        new MaterialAlertDialogBuilder(getActivity())
             .setTitle(R.string.edit_key)
             .setView(view)
             .setCancelable(false)
@@ -149,7 +150,7 @@ public class DevelopmentPrefsFragment extends SettingsPreferenceFragment {
     }
 
     private void showOutDialog(String show) {
-        new AlertDialog.Builder(getActivity())
+        new MaterialAlertDialogBuilder(getActivity())
             .setCancelable(false)
             .setTitle(R.string.edit_out)
             .setMessage(show)

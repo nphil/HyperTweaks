@@ -15,15 +15,13 @@
         android:layout_marginTop="@dimen/bottom_sheet_dialog_title_margin_top"
         android:layout_marginBottom="@dimen/bottom_sheet_dialog_title_margin_bottom" />
 
-    <fan.springback.view.SpringBackLayout
+    <FrameLayout
         android:id="@+id/springBackLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        app:scrollOrientation="vertical"
-        app:scrollableView="@id/recycler_view">
+        android:clipToPadding="false">
 
-        <fan.recyclerview.widget.RecyclerView
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -31,5 +29,5 @@
             android:clipToPadding="false"
             android:nestedScrollingEnabled="false"
             android:overScrollMode="never" />
-    </fan.springback.view.SpringBackLayout>
+    </FrameLayout>
 </LinearLayout>

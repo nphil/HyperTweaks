@@ -4,11 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <fan.springback.view.SpringBackLayout
+    <FrameLayout
         android:id="@+id/springview"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:scrollableView="@id/scrollview">
+        android:layout_height="match_parent">
 
         <androidx.core.widget.NestedScrollView
             android:id="@+id/scrollview"
@@ -65,7 +64,7 @@
 
                 <!--<TextView
                     android:id="@+id/disclaimer"
-                    style="@style/Miuix.AppCompat.TextAppearance.List.Secondary.Preference"
+                    style="?attr/textAppearanceBodyMedium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/device_name_edit_usage_padding"
@@ -77,7 +76,7 @@
                     android:visibility="gone" />-->
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-    </fan.springback.view.SpringBackLayout>
+    </FrameLayout>
 
     <com.sevtinge.hyperceiler.about.widget.VersionCard
         android:id="@+id/version_card_view"

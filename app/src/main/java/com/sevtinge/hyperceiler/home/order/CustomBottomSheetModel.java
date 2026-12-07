@@ -8,10 +8,10 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.sevtinge.hyperceiler.R;
 
-import fan.bottomsheet.BottomSheetBehavior;
-import fan.bottomsheet.BottomSheetModal;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-public class CustomBottomSheetModel extends BottomSheetModal {
+public class CustomBottomSheetModel extends BottomSheetDialog {
 
     public Fragment mFragment = null;
     public FragmentActivity mActivity;
@@ -24,14 +24,11 @@ public class CustomBottomSheetModel extends BottomSheetModal {
 
     public final void init() {
         setContentView(R.layout.bottom_sheet_fragment_container);
-        setDragHandleViewEnabled(true);
         BottomSheetBehavior<FrameLayout> behavior = getBehavior();
-        behavior.setState(3);
-        behavior.setForceFullHeight(true);
-        behavior.setModeConfig(0);
+        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         behavior.setDraggable(true);
-        behavior.setSkipHalfExpanded(true);
         behavior.setSkipCollapsed(true);
+        behavior.setFitToContents(false);
         applyBottomSheetStyle(behavior);
     }
 

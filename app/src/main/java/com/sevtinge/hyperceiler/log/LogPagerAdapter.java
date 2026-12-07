@@ -24,7 +24,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.sevtinge.hyperceiler.home.adapter.FragmentStateAdapter;
 
-import fan.viewpager.widget.ViewPager;
+import androidx.viewpager.widget.ViewPager;
 
 public class LogPagerAdapter extends FragmentStateAdapter {
 

@@ -24,22 +24,19 @@
             android:enabled="true"
             android:icon="@drawable/ic_navigation_home"
             android:title="@string/navigation_home_title"
-            android:visible="true"
-            app:miuixNavigationId="1000" />
+            android:visible="true" />
         <item
             android:id="@+id/settings_page"
             android:enabled="true"
             android:icon="@drawable/ic_navigation_settings"
             android:title="@string/navigation_settings_title"
-            android:visible="true"
-            app:miuixNavigationId="1001" />
+            android:visible="true" />
 
         <item
             android:id="@+id/about_page"
             android:enabled="true"
             android:icon="@drawable/ic_navigation_about"
             android:title="@string/navigation_about_title"
-            android:visible="true"
-            app:miuixNavigationId="1002" />
+            android:visible="true" />
     </group>
 </menu>

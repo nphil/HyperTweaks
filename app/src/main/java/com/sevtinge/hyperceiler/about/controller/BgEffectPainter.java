@@ -3,6 +3,9 @@ package com.sevtinge.hyperceiler.about.controller;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.RenderEffect;
+import androidx.dynamicanimation.animation.FloatPropertyCompat;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 import android.graphics.RuntimeShader;
 import android.os.Handler;
 import android.os.Looper;
@@ -17,20 +20,32 @@ import org.intellij.lang.annotations.Language;
 import java.io.InputStream;
 import java.util.Scanner;
 
-import fan.animation.Folme;
-import fan.animation.FolmeEase;
-import fan.animation.IStateStyle;
-import fan.animation.base.AnimConfig;
 
 public class BgEffectPainter {
 
-    AnimConfig animConfig1;
-    AnimConfig animConfig2;
     BgEffectDataManager.BgEffectData mBgEffectData;
     BgEffectDataManager mBgEffectDataManager;
     RuntimeShader mBgRuntimeShader;
     Handler mHandler;
-    IStateStyle stateStyle;
+    private SpringAnimation colorSpring;
+    private SpringAnimation speedSpring;
+    private static final FloatPropertyCompat<BgEffectPainter> COLOR_PROP = new FloatPropertyCompat<>("colorInterpT") {
+        @Override public float getValue(BgEffectPainter o) { return o.colorInterpT; }
+        @Override public void setValue(BgEffectPainter o, float v) { o.colorInterpT = v; }
+    };
+    private static final FloatPropertyCompat<BgEffectPainter> SPEED_PROP = new FloatPropertyCompat<>("gradientSpeed") {
+        @Override public float getValue(BgEffectPainter o) { return o.gradientSpeed; }
+        @Override public void setValue(BgEffectPainter o, float v) { o.gradientSpeed = v; }
+    };
+
+    private static SpringAnimation spring(FloatPropertyCompat<BgEffectPainter> prop, BgEffectPainter target, float response) {
+        // damping 0.9, stiffness derived from the response time (period) the effect was tuned with
+        float stiffness = (float) Math.pow(2 * Math.PI / response, 2);
+        SpringAnimation a = new SpringAnimation(target, prop);
+        a.setSpring(new SpringForce().setDampingRatio(0.9f).setStiffness(stiffness));
+        a.setMinimumVisibleChange(0.001f);
+        return a;
+    }
 
 
     private float cycleCount = 0.0f;
@@ -67,9 +82,8 @@ public class BgEffectPainter {
         mBgRuntimeShader.setFloatUniform("uLightOffset", mBgEffectData.uLightOffset);
         mBgRuntimeShader.setFloatUniform("uAlphaOffset", mBgEffectData.uAlphaOffset);
         mBgRuntimeShader.setFloatUniform("uShadowNoiseScale", mBgEffectData.uShadowNoiseScale);
-        animConfig1 = new AnimConfig().setEase(FolmeEase.spring(0.9f, 1.3f));
-        animConfig2 = new AnimConfig().setEase(FolmeEase.spring(0.9f, 0.6f));
-        stateStyle = Folme.useValue(this);
+        colorSpring = spring(COLOR_PROP, this, 1.3f);
+        speedSpring = spring(SPEED_PROP, this, 1.3f);
         startColorValue = mBgEffectData.gradientColors2;
         endColorValue = mBgEffectData.gradientColors2;
     }
@@ -82,10 +96,11 @@ public class BgEffectPainter {
         if (mHandler != null) {
             mHandler.removeCallbacksAndMessages(null);
         }
-        if (stateStyle != null) {
-            stateStyle.cancel();
-            stateStyle.clean();
-            stateStyle = null;
+        if (colorSpring != null) {
+            colorSpring.cancel();
+            speedSpring.cancel();
+            colorSpring = null;
+            speedSpring = null;
         }
     }
 
@@ -149,13 +164,17 @@ public class BgEffectPainter {
     }
 
     private void executeAnim() {
-        if (stateStyle != null) {
+        if (colorSpring != null) {
             mHandler.removeCallbacksAndMessages(null);
-            stateStyle.setTo("colorInterpT", Float.valueOf(0.0f));
-            stateStyle.to("colorInterpT", Float.valueOf(1.0f), animConfig1);
-            stateStyle.to("gradientSpeed", Float.valueOf(mBgEffectData.gradientSpeedChange), animConfig1);
-            mHandler.postDelayed(() ->
-                stateStyle.to(new Object[]{"gradientSpeed", Float.valueOf(mBgEffectData.gradientSpeedRest), animConfig2}), 300L);
+            colorInterpT = 0.0f;
+            colorSpring.animateToFinalPosition(1.0f);
+            speedSpring.getSpring().setStiffness((float) Math.pow(2 * Math.PI / 1.3f, 2));
+            speedSpring.animateToFinalPosition(mBgEffectData.gradientSpeedChange);
+            mHandler.postDelayed(() -> {
+                if (speedSpring == null) return;
+                speedSpring.getSpring().setStiffness((float) Math.pow(2 * Math.PI / 0.6f, 2));
+                speedSpring.animateToFinalPosition(mBgEffectData.gradientSpeedRest);
+            }, 300L);
         }
     }
 
@@ -178,10 +197,9 @@ public class BgEffectPainter {
         startColorValue = mBgEffectData.gradientColors2;
         endColorValue = mBgEffectData.gradientColors2;
         linearInterpolate(uColors, startColorValue, endColorValue, colorInterpT);
-        if (stateStyle != null) {
-            stateStyle.cancel();
-            stateStyle.setTo("colorInterpT", colorInterpT);
-            stateStyle.setTo("gradientSpeed", gradientSpeed);
+        if (colorSpring != null) {
+            colorSpring.cancel();
+            speedSpring.cancel();
         }
         mBgRuntimeShader.setFloatUniform("uTranslateY", mBgEffectData.uTranslateY);
         mBgRuntimeShader.setFloatUniform("uPoints", mBgEffectData.uPoints);

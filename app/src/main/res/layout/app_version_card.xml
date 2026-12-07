@@ -38,7 +38,7 @@
 
         <TextView
             android:id="@+id/app_version_text"
-            style="@style/TextAppearance.PreferenceList.Secondary"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fadingEdge="none"
@@ -51,9 +51,8 @@
             android:textSize="14sp" />
     </LinearLayout>
 
-    <fan.cardview.HyperCardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/update_hint_text"
-        style="@style/AppUpdateCardStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignTop="@+id/version_layout"
@@ -78,5 +77,5 @@
             android:textColor="@color/app_update_text_color"
             android:textSize="17sp"
             android:textStyle="bold" />
-    </fan.cardview.HyperCardView>
+    </com.google.android.material.card.MaterialCardView>
 </RelativeLayout>

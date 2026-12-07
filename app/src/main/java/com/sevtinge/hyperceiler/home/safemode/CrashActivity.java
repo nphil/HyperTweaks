@@ -36,9 +36,9 @@ import com.sevtinge.hyperceiler.libhook.safecrash.CrashScope;
 import com.sevtinge.hyperceiler.utils.DialogHelper;
 import com.sevtinge.hyperceiler.utils.LanguageHelper;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 
-public class CrashActivity extends AppCompatActivity {
+public class CrashActivity extends HtActivity {
 
     private String longMsg;
     private String stackTrace;

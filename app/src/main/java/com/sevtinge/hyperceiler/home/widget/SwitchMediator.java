@@ -1,9 +1,8 @@
 package com.sevtinge.hyperceiler.home.widget;
 
 import androidx.annotation.NonNull;
-import androidx.viewpager.widget.ViewPagerCompat;
 
-import fan.viewpager.widget.ViewPager;
+import androidx.viewpager.widget.ViewPager;
 
 public class SwitchMediator {
 
@@ -28,23 +27,12 @@ public class SwitchMediator {
             mViewPager.setCurrentItem(position, mSmoothScroll);
             mIsInternalClick = false;
         });
-        mViewPager.addOnPageChangeListener(new ViewPagerCompat.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-
-            }
-
+        mViewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
             public void onPageSelected(int position) {
                 if (!mIsInternalClick) {
-                    // 调用我们之前写的选中方法，notify 传 false 避免反向触发
                     mManager.setSelectedPosition(position, false);
                 }
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-
             }
         });
     }

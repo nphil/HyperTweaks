@@ -37,7 +37,8 @@ import com.sevtinge.hyperceiler.provision.activity.DefaultActivity;
 import com.sevtinge.hyperceiler.utils.DialogHelper;
 import com.sevtinge.hyperceiler.utils.ScopeManager;
 
-import fan.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import fan.provision.OobeUtils;
 
 public class DevelopmentFragment extends SettingsPreferenceFragment implements Preference.OnPreferenceClickListener {
@@ -107,7 +108,7 @@ public class DevelopmentFragment extends SettingsPreferenceFragment implements P
         View view = LayoutInflater.from(getActivity()).inflate(R.layout.edit_dialog, null);
         EditText input = view.findViewById(R.id.title);
 
-        AlertDialog dialog = new AlertDialog.Builder(requireActivity())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireActivity())
                 .setTitle("# root@HyperTweaks > Input")
                 .setView(view)
                 .setCancelable(false)
@@ -130,7 +131,7 @@ public class DevelopmentFragment extends SettingsPreferenceFragment implements P
     }
 
     private void showOutDialog(String show) {
-        new AlertDialog.Builder(requireActivity())
+        new MaterialAlertDialogBuilder(requireActivity())
                 .setCancelable(false)
                 .setTitle("# root@HyperTweaks > Output")
                 .setMessage(show)

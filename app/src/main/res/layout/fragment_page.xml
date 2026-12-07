@@ -22,28 +22,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <fan.nestedheader.widget.NestedHeaderLayout
+    <com.sevtinge.hyperceiler.common.ui.HtHeaderLayout
         android:id="@+id/nested_header_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipChildren="false"
-        app:headerAutoClose="false"
         app:headerView="@id/search_bar"
-        app:rangeOffset="1px"
         app:scrollableView="@id/scrollable_view_group">
 
         <include
             android:id="@+id/search_bar"
-            layout="@layout/miuix_appcompat_search_stub"
+            layout="@layout/search_stub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <fan.springback.view.SpringBackLayout
+        <FrameLayout
             android:id="@+id/scrollable_view_group"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:scrollOrientation="vertical|angle"
-            app:scrollableView="@id/scrollview">
+            android:layout_height="match_parent">
 
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/scrollview"
@@ -74,7 +70,7 @@
 
             </androidx.core.widget.NestedScrollView>
 
-        </fan.springback.view.SpringBackLayout>
+        </FrameLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/search_result"
@@ -87,6 +83,6 @@
             android:overScrollMode="ifContentScrolls"
             android:visibility="gone" />
 
-    </fan.nestedheader.widget.NestedHeaderLayout>
+    </com.sevtinge.hyperceiler.common.ui.HtHeaderLayout>
 
 </FrameLayout>

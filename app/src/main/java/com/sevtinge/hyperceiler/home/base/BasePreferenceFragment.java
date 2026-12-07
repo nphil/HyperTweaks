@@ -22,10 +22,10 @@ import com.sevtinge.hyperceiler.ui.HomePageActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-import fan.appcompat.app.Fragment;
-import fan.recyclerview.widget.RecyclerView;
+import com.sevtinge.hyperceiler.common.ui.HtFragment;
+import androidx.recyclerview.widget.RecyclerView;
 
-public abstract class BasePreferenceFragment extends Fragment {
+public abstract class BasePreferenceFragment extends HtFragment {
 
     protected List<Header> mHeaders;
     private RecyclerView mList;

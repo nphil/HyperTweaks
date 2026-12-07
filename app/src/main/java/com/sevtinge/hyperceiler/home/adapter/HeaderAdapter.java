@@ -91,9 +91,9 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
         View view = null;
         switch (viewType) {
             case 0 ->
-                view = mInflater.inflate(fan.preference.R.layout.miuix_preference_category_layout, parent, false);
+                view = mInflater.inflate(com.sevtinge.hyperceiler.common.R.layout.ht_preference_category, parent, false);
             case 1 -> {
-                view = mInflater.inflate(R.layout.miuix_preference_settings_main_layout, parent, false);
+                view = mInflater.inflate(R.layout.ht_home_row, parent, false);
                 setExtraParams(parent, view);
             }
         }
@@ -115,13 +115,8 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
                 if (TextUtils.isEmpty(holder.title.getText())) {
                     holder.title.setVisibility(View.GONE);
                     itemView.setImportantForAccessibility(4);
-                    itemView.setBackgroundResource(R.drawable.settings_preference_category_bg_no_title);
                 } else {
                     holder.title.setVisibility(View.VISIBLE);
-                    itemView.setBackgroundResource(
-                        position == 0 ? R.drawable.settings_preference_category_bg_first :
-                            R.drawable.settings_preference_category_bg
-                    );
                 }
             }
             case 1 -> {
@@ -145,7 +140,6 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
         if (arrowRight != null) {
             arrowRight.setVisibility(View.VISIBLE);
         }
-        view.setForeground(view.getContext().getTheme().obtainStyledAttributes(new int[]{fan.appcompat.R.attr.cardGroupItemForegroundEffect}).getDrawable(0));
     }
 
     public void setIcon(HeaderViewHolder holder, Header header) {
@@ -261,7 +255,7 @@ public class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.HeaderView
                     icon = itemView.findViewById(android.R.id.icon);
                     title = itemView.findViewById(android.R.id.title);
                     summary = itemView.findViewById(android.R.id.summary);
-                    value = itemView.findViewById(fan.preference.R.id.text_right);
+                    value = itemView.findViewById(R.id.text_right);
                     if (icon != null && icon.getParent() != null) {
                         LinearLayout parent = (LinearLayout) icon.getParent();
                         icon.setMaxHeight(icon.getContext().getResources().getDimensionPixelSize(R.dimen.header_icon_size));

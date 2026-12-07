@@ -27,13 +27,4 @@
         <item>@string/logo_egg3</item>
     </string-array>
 
-    <declare-styleable name="SwitchView">
-        <attr name="menu" format="reference" />
-        <attr name="background" format="reference" />
-        <attr name="liteBackground" format="reference" />
-        <attr name="navigationStyle" format="enum">
-            <enum name="capsule" value="0" />
-            <enum name="bottom_nav" value="1" />
-        </attr>
-    </declare-styleable>
 </resources>

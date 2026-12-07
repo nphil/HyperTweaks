@@ -34,12 +34,12 @@ import androidx.core.content.ContextCompat;
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.log.db.LogEntry;
 
-import fan.bottomsheet.BottomSheetBehavior;
-import fan.bottomsheet.BottomSheetModal;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import fan.core.utils.HyperMaterialUtils;
 import fan.core.utils.RomUtils;
 
-public class LogDetailBottomSheet extends BottomSheetModal {
+public class LogDetailBottomSheet extends BottomSheetDialog {
 
     private final Activity mActivity;
 
@@ -50,20 +50,13 @@ public class LogDetailBottomSheet extends BottomSheetModal {
     }
 
     private void initBehavior(Activity activity) {
-        setDragHandleViewEnabled(true);
         BottomSheetBehavior<FrameLayout> behavior = getBehavior();
         behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         behavior.setDraggable(false);
-        behavior.setSkipHalfExpanded(true);
         behavior.setSkipCollapsed(false);
-        behavior.setForceFullHeight(false);
-        behavior.setPeekHeight(-1);
+        behavior.setPeekHeight(BottomSheetBehavior.PEEK_HEIGHT_AUTO);
 
         setCanceledOnTouchOutside(false);
-        if (HyperMaterialUtils.isFeatureEnable(activity) && RomUtils.getHyperOsVersion() >= 2) {
-            behavior.setModeConfig(0);
-            applyBlur(true);
-        }
     }
 
     public void showRecord(LogEntry entry) {

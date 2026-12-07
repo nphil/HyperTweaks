@@ -39,9 +39,9 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Date;
 
-import fan.appcompat.app.AppCompatActivity;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
 
-public class ExceptionCrashActivity extends AppCompatActivity implements View.OnLongClickListener {
+public class ExceptionCrashActivity extends HtActivity implements View.OnLongClickListener {
     private String buildMsg;
     private String fullMsg;
     private String stackMsg;

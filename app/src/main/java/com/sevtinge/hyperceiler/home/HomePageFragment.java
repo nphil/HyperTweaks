@@ -53,12 +53,11 @@ import java.util.Objects;
 
 import fan.core.utils.MiuiBlurUtils;
 import fan.internal.utils.ViewUtils;
-import fan.nestedheader.widget.NestedHeaderLayout;
-import fan.recyclerview.card.CardItemDecoration;
-import fan.recyclerview.widget.RecyclerView;
+import com.sevtinge.hyperceiler.common.ui.HtHeaderLayout;
+import com.sevtinge.hyperceiler.common.ui.HtCardDecoration;
+import androidx.recyclerview.widget.RecyclerView;
 import fan.theme.token.ContainerToken;
-import fan.view.ActionModeAnimationListener;
-import fan.view.SearchActionMode;
+import com.sevtinge.hyperceiler.common.ui.HtSearchMode;
 
 public class HomePageFragment extends BasePreferenceFragment implements OnCompleteCallBack {
 
@@ -76,7 +75,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
 
     private View mAnchorView;
 
-    private NestedHeaderLayout mNestedHeaderLayout;
+    private HtHeaderLayout mNestedHeaderLayout;
 
     private RecyclerView mListView;
 
@@ -141,7 +140,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         }
     };
 
-    private final SearchActionMode.Callback mSearchCallback = new SearchActionMode.Callback() {
+    private final HtSearchMode.Callback mSearchCallback = new HtSearchMode.Callback() {
         @Override
         public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
             return false;
@@ -150,7 +149,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         @Override
         public boolean onCreateActionMode(ActionMode mode, Menu menu) {
             getSwitchManager().hide();
-            SearchActionMode searchActionMode = getSearchActionMode((SearchActionMode) mode);
+            HtSearchMode searchActionMode = getSearchActionMode((HtSearchMode) mode);
             searchActionMode.setSearchMaskAlwaysHidden(true);
             searchActionMode.setAnchorView(mAnchorView);
             searchActionMode.setAnimateView(mListView);
@@ -211,8 +210,8 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
     };
 
     @NonNull
-    private SearchActionMode getSearchActionMode(SearchActionMode mode) {
-        mode.addAnimationListener(new ActionModeAnimationListener() {
+    private HtSearchMode getSearchActionMode(HtSearchMode mode) {
+        mode.addAnimationListener(new HtSearchMode.AnimationListener() {
 
             @Override
             public void onStart(boolean z) {
@@ -242,7 +241,6 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setThemeRes(R.style.HomeNavigatorContentTheme);
 
         mSearchHistorySPUtils = new SearchHistorySPUtils(requireContext(), "search_history");
         mSearchAdapter = new SearchResultAdapter();
@@ -400,9 +398,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
     public void onViewInflated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewInflated(view, savedInstanceState);
         getActionBar().setTitle(com.sevtinge.hyperceiler.core.R.string.app_name);
-        setExtraHorizontalPaddingEnable(true);
         mNestedHeaderLayout = view.findViewById(R.id.nestedheaderlayout);
-        registerCoordinateScrollView(mNestedHeaderLayout);
     }
 
     @Override
@@ -417,7 +413,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
             if (mListView != null) {
                 mListView.setVisibility(View.GONE);
             }
-            startActionMode(mSearchCallback);
+            ((com.sevtinge.hyperceiler.common.ui.HtActivity) requireActivity()).startSearchMode(mSearchCallback);
         });
         // HYPERTWEAKS: the Search row of the wide-screen pane opens this list straight in search.
         if (requireActivity().getIntent().getBooleanExtra(com.sevtinge.hyperceiler.hypertweaks.SectionPane.EXTRA_SEARCH, false)) {
@@ -430,8 +426,6 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         mNestedHeaderLayout = view.findViewById(R.id.nestedheaderlayout);
         Context context = getSafeContext();
         boolean effectEnabled = context != null && MiuiBlurUtils.isEffectEnable(context);
-        mNestedHeaderLayout.setOverlayMode(effectEnabled);
-        mNestedHeaderLayout.setEnableBlur(effectEnabled);
     }
 
     @Override
@@ -492,7 +486,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         mListView.setLayoutManager(manager);
         mListView.setAdapter(mProxyAdapter);
         if (mListView.getItemDecorationCount() == 0) {
-            CardItemDecoration decoration = new CardItemDecoration(getActivity());
+            HtCardDecoration decoration = new HtCardDecoration(getActivity());
             decoration.setCardMarginTop(context.getResources().getDimensionPixelSize(R.dimen.settings_banner_ly_padding_top_and_bottom));
             mListView.addItemDecoration(decoration);
         }
@@ -524,7 +518,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
             mSearchResultListView.setLayoutManager(layoutManager);
             mSearchResultListView.setAdapter(mSearchAdapter);
             if (mSearchResultListView.getItemDecorationCount() == 0) {
-                mSearchResultListView.addItemDecoration(new CardItemDecoration(getActivity()));
+                mSearchResultListView.addItemDecoration(new HtCardDecoration(getActivity()));
             }
             mSearchAdapter.updateGroupInfo();
         } else if (!TextUtils.isEmpty(mSearchText)) {
@@ -553,7 +547,7 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.home_menu, menu);
-        return super.onCreateOptionsMenu(menu);
+        return true;
     }
 
     @Override
@@ -621,48 +615,12 @@ public class HomePageFragment extends BasePreferenceFragment implements OnComple
         return locale.getLanguage().contains(new Locale("zh").getLanguage());
     }
 
-    @Override
-    public void onContentInsetChanged(Rect rect) {
-        super.onContentInsetChanged(rect);
-        if (mListView != null) {
-            ViewUtils.RelativePadding relativePadding = new ViewUtils.RelativePadding(mListView);
-            boolean isLayoutRtl = ViewUtils.isLayoutRtl(mListView);
-            relativePadding.start += isLayoutRtl ? rect.right : rect.left;
-            relativePadding.end += isLayoutRtl ? rect.left : rect.right;
-            relativePadding.bottom = rect.top;
-            relativePadding.applyToView(mListView);
-        }
-        mSearchResultLinearLayout.setPadding(
-            mSearchResultLinearLayout.getPaddingLeft(),
-            rect.top,
-            mSearchResultLinearLayout.getPaddingRight(),
-            mSearchResultLinearLayout.getPaddingBottom()
-        );
-    }
-
-    @Override
-    public void onExtraPaddingChanged(int extraHorizontalPadding) {
-        super.onExtraPaddingChanged(extraHorizontalPadding);
-        int margin = (int) (extraHorizontalPadding + (ContainerToken.PADDING_BASE_DP * 3 * getResources().getDisplayMetrics().density));
-        setExtraPadding(mListView, margin);
-        setExtraPadding(mSearchResultListView, margin);
-        if (mAnchorView != null) {
-            FrameLayout frameLayout = mAnchorView.findViewById(fan.appcompat.R.id.search_mode_stub);
-            if (frameLayout != null) {
-                frameLayout.setPaddingRelative(margin, frameLayout.getPaddingTop(), margin, frameLayout.getPaddingBottom());
-            }
-        }
-        if (mSearchListLayout != null) {
-            mSearchListLayout.setPaddingRelative(margin, mSearchListLayout.getPaddingTop(), margin, mSearchListLayout.getPaddingBottom());
-        }
-    }
-
     private void setExtraPadding(RecyclerView recyclerView, int margin) {
         if (recyclerView == null || recyclerView.getItemDecorationCount() == 0) {
             return;
         }
         RecyclerView.ItemDecoration itemDecoration = recyclerView.getItemDecorationAt(0);
-        if (itemDecoration instanceof CardItemDecoration cardItemDecoration) {
+        if (itemDecoration instanceof HtCardDecoration cardItemDecoration) {
             cardItemDecoration.setCardMarginStart(margin);
             cardItemDecoration.setCardMarginEnd(margin);
             if (recyclerView.getAdapter() != null) {

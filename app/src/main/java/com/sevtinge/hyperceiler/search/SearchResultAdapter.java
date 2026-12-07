@@ -31,9 +31,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import fan.recyclerview.card.CardGroupAdapter;
+import com.sevtinge.hyperceiler.common.ui.HtCardGroupAdapter;
 
-public class SearchResultAdapter extends CardGroupAdapter<SearchResultAdapter.ModSearchViewHolder> {
+public class SearchResultAdapter extends HtCardGroupAdapter<SearchResultAdapter.ModSearchViewHolder> {
 
     private final List<ModEntity> modsList = new ArrayList<>();
     private String filterString = "";

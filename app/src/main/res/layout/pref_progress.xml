@@ -7,6 +7,5 @@
     <fan.androidbase.widget.ProgressBar
         android:id="@+id/progress_bar"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        style="@style/Widget.ProgressBar.DayNight"/>
+        android:layout_height="wrap_content"/>
 </LinearLayout>

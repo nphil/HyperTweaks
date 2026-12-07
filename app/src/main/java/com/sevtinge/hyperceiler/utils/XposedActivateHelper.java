@@ -34,7 +34,7 @@ public final class XposedActivateHelper {
     private static WeakReference<Activity> activityRef = new WeakReference<>(null);
     private static WeakReference<Activity> warnedActivityRef = new WeakReference<>(null);
     private static Runnable pendingCheck;
-    private static fan.appcompat.app.AlertDialog activationDialog;
+    private static androidx.appcompat.app.AlertDialog activationDialog;
 
     private XposedActivateHelper() {}
 

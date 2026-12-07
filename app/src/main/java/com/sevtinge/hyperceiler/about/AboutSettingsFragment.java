@@ -30,6 +30,7 @@ import com.sevtinge.hyperceiler.about.widget.DeviceInfoCard;
 import com.sevtinge.hyperceiler.about.widget.DeviceNameCard;
 import com.sevtinge.hyperceiler.about.widget.VersionCard;
 import com.sevtinge.hyperceiler.about.widget.VersionNameCard;
+import com.sevtinge.hyperceiler.about.controller.AboutBar;
 import com.sevtinge.hyperceiler.common.base.BasePreferenceFragment;
 import com.sevtinge.hyperceiler.common.log.AndroidLog;
 import com.sevtinge.hyperceiler.home.widget.SwitchManager;
@@ -41,13 +42,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-import fan.animation.Folme;
-import fan.appcompat.app.ActionBar;
 import fan.device.DeviceUtils;
 import fan.internal.utils.ViewUtils;
 import fan.os.Build;
-import fan.preference.PreferenceFragment;
-import fan.springback.view.SpringBackLayout;
 
 public class AboutSettingsFragment extends BasePreferenceFragment
     implements View.OnScrollChangeListener {
@@ -73,7 +70,6 @@ public class AboutSettingsFragment extends BasePreferenceFragment
     private View mVersionCardClickView;
 
     private View mGridViewRoot;
-    private SpringBackLayout SpringBack;
     private NestedScrollView scrollView;
     private View scrollLayout;
 
@@ -96,7 +92,6 @@ public class AboutSettingsFragment extends BasePreferenceFragment
 
             ViewGroup prefsContainer = mRootView.findViewById(R.id.prefs_container);
             View onCreateView = super.onCreateView(inflater, container, savedInstanceState);
-            setOverlayMode();
             prefsContainer.addView(onCreateView);
 
             setRecyclerViewPadding();
@@ -117,12 +112,9 @@ public class AboutSettingsFragment extends BasePreferenceFragment
 
             //noteLyout = view.findViewById(R.id.disclaimer);
             scrollView = mRootView.findViewById(R.id.scrollview);
-            SpringBack = mRootView.findViewById(R.id.springview);
 
-            registerCoordinateScrollView(mRootView);
 
             scrollView.setOnScrollChangeListener(this);
-            SpringBack.setOnScrollChangeListener(this);
 
             setShaderBackGround();
         }
@@ -174,7 +166,7 @@ public class AboutSettingsFragment extends BasePreferenceFragment
                     }
                     int deviceHeight = mDeviceInfoCardView.getHeight();
 
-                    int nav = context.getResources().getDimensionPixelSize(fan.theme.R.dimen.miuix_theme_content_padding_end);
+                    int nav = context.getResources().getDimensionPixelSize(com.sevtinge.hyperceiler.common.R.dimen.ht_page_margin);
 
                     int h = h1 - nav - deviceHeight;
 
@@ -197,13 +189,8 @@ public class AboutSettingsFragment extends BasePreferenceFragment
     public void onStart() {
         super.onStart();
         initCardView();
-        ActionBar actionBar = getAppCompatActionBar();
+        AboutBar actionBar = getAppCompatActionBar();
         if (actionBar != null) {
-            actionBar.setTitle(R.string.navigation_about_title);
-            actionBar.getExpandTitle().setTitle("");
-            actionBar.setExpandState(0);
-            actionBar.setResizable(false);
-            actionBar.getActionBarView().requestFocus();
 
             if (isFirst && mVersionCardView != null) {
                 isFirst = false;
@@ -238,35 +225,11 @@ public class AboutSettingsFragment extends BasePreferenceFragment
         setRecyclerViewPadding();
     }
 
-    @Override
-    public void onContentInsetChanged(Rect rect) {
-        super.onContentInsetChanged(rect);
-        if (mRootView != null) {
-            ViewUtils.RelativePadding relativePadding = new ViewUtils.RelativePadding(mViewInitPadding);
-            boolean isLayoutRtl = ViewUtils.isLayoutRtl(mRootView);
-            relativePadding.start += isLayoutRtl ? rect.right : rect.left;
-            relativePadding.end += isLayoutRtl ? rect.left : rect.right;
-            relativePadding.bottom = rect.top;
-            relativePadding.applyToView(mRootView);
-            setRecyclerViewPadding();
-        }
-    }
+    private AboutBar mAboutBar;
 
-    @Override
-    public void onExtraPaddingChanged(int extra) {
-        super.onExtraPaddingChanged(extra);
-        if (mDeviceInfoCardView != null && Build.IS_TABLET) {
-            mDeviceInfoCardView.setPaddingRelative(extra, mDeviceInfoCardView.getPaddingTop(), extra, mDeviceInfoCardView.getPaddingBottom());
-        }
-    }
-
-    public ActionBar getAppCompatActionBar() {
-        Fragment parent = getParentFragment();
-        if (parent instanceof fan.appcompat.app.Fragment fragment) {
-            return fragment.getActionBar();
-        } else {
-            return null;
-        }
+    public AboutBar getAppCompatActionBar() {
+        if (mAboutBar == null) mAboutBar = new AboutBar(requireContext());
+        return mAboutBar;
     }
 
     public static void updateFragmentView(View view) {
@@ -276,32 +239,14 @@ public class AboutSettingsFragment extends BasePreferenceFragment
         }
     }
 
-    private void setOverlayMode() {
-        try {
-            Field declaredField = PreferenceFragment.class.getDeclaredField("mIsOverlayMode");
-            declaredField.setAccessible(true);
-            declaredField.set(this, Boolean.FALSE);
-        } catch (Exception e) {
-            AndroidLog.e("AboutSettingsFragment", "setOverlayMode failed", e);
-        }
-    }
-
     private void setActionBar() {
-        ActionBar actionBar = getAppCompatActionBar();
-        if (actionBar != null) {
-            postIfViewAlive(actionBar.getActionBarView(), () -> {
-                actionBar.getExpandTitle().setTitle("");
-                actionBar.setExpandState(0);
-                actionBar.setResizable(false);
-            });
-        }
     }
 
     public void setRecyclerViewPadding() {
         RecyclerView recyclerView = getListView();
         if (recyclerView != null) {
             View view = (View) recyclerView.getParent();
-            if (view instanceof SpringBackLayout) {
+            if (view != null) {
                 view.setEnabled(false);
                 postIfViewAlive(recyclerView, () -> setListViewPadding(recyclerView));
             }
@@ -336,12 +281,7 @@ public class AboutSettingsFragment extends BasePreferenceFragment
     }
 
     private void applyShadowEffect(View view, float leftTopRadius, float rightTopRadius, float leftBottomRadius, float rightBottomRadius) {
-        Folme.useAt(view)
-            .touch()
-            .setTintMode(3)
-            .setScale(1.0f)
-            .setTouchRadius(leftTopRadius, rightTopRadius, leftBottomRadius, rightBottomRadius)
-            .handleTouchOf(view);
+        // HYPERTWEAKS: the old touch-shadow effect is gone; rows use the standard ripple.
     }
 
     private void initCardView() {
@@ -414,7 +354,7 @@ public class AboutSettingsFragment extends BasePreferenceFragment
             if (!DeviceUtils.isMiuiLiteRom()) {
                 postIfViewAlive(mBgEffectView, () -> {
                     Context context = getSafeContext();
-                    ActionBar actionBar = getAppCompatActionBar();
+                    AboutBar actionBar = getAppCompatActionBar();
                     if (context == null || actionBar == null || mBgEffectController == null) {
                         return;
                     }
@@ -437,7 +377,6 @@ public class AboutSettingsFragment extends BasePreferenceFragment
         super.onDestroyView();
         mHandler.removeCallbacksAndMessages(null);
         if (mRootView != null) {
-            unregisterCoordinateScrollView(mRootView);
         }
         if (mBgEffectView != null) {
             ViewParent parent = mBgEffectView.getParent();

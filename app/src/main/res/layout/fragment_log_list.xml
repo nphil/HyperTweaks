@@ -6,19 +6,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <fan.springback.view.SpringBackLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/spring_back"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:scrollableView="@id/recyclerView">
+        android:layout_height="match_parent">
 
-        <fan.recyclerview.widget.RecyclerView
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false" />
-    </fan.springback.view.SpringBackLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 
     <LinearLayout
@@ -33,7 +32,6 @@
 
         <ProgressBar
             android:id="@+id/progressBar"
-            style="@style/Widget.ProgressBar.DayNight"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 

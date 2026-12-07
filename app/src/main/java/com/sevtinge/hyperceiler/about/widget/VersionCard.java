@@ -49,7 +49,7 @@ import com.sevtinge.hyperceiler.utils.SettingsFeatures;
 import java.security.SecureRandom;
 import java.util.Random;
 
-import fan.cardview.HyperCardView;
+import com.google.android.material.card.MaterialCardView;
 import fan.core.utils.MiuiBlurUtils;
 import fan.device.DeviceUtils;
 import fan.internal.utils.ViewUtils;
@@ -70,7 +70,7 @@ public class VersionCard extends FrameLayout implements View.OnClickListener {
     private boolean mNeedStartAnim = true;
     private boolean mNeedUpdate = true;
     ViewGroup mRootView;
-    private HyperCardView mUpdateText;
+    private MaterialCardView mUpdateText;
     private ViewGroup mVersionLayout;
     private TextView mVersionNameText;
     private int mModeValue = 0;

@@ -38,13 +38,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import fan.appcompat.app.AppCompatActivity;
-import fan.nestedheader.widget.NestedHeaderLayout;
-import fan.recyclerview.card.CardDefaultItemAnimator;
-import fan.recyclerview.card.CardItemDecoration;
-import fan.recyclerview.widget.RecyclerView;
+import com.sevtinge.hyperceiler.common.ui.HtActivity;
+import com.sevtinge.hyperceiler.common.ui.HtHeaderLayout;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import com.sevtinge.hyperceiler.common.ui.HtCardDecoration;
+import androidx.recyclerview.widget.RecyclerView;
 
-public class ScopePickerActivity extends AppCompatActivity
+public class ScopePickerActivity extends HtActivity
     implements SearchView.OnQueryTextListener, SearchCallback.OnSearchListener {
 
     private static final String TAG = "ScopePickerActivity";
@@ -57,7 +57,7 @@ public class ScopePickerActivity extends AppCompatActivity
     private View mSearchBar;
     private TextView mSearchInputView;
     private ProgressBar mProgressBar;
-    private NestedHeaderLayout mNestedHeaderLayout;
+    private HtHeaderLayout mNestedHeaderLayout;
     private RecyclerView mAppListRecyclerView;
     private AppDataAdapter mAppListAdapter;
     private SearchCallback mSearchCallback;
@@ -84,7 +84,6 @@ public class ScopePickerActivity extends AppCompatActivity
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(com.sevtinge.hyperceiler.core.R.layout.activity_app_picker);
-        setExtraHorizontalPaddingEnable(true);
 
         extractIntentData();
         if (getActionBar() != null) {
@@ -135,8 +134,8 @@ public class ScopePickerActivity extends AppCompatActivity
         mAppListRecyclerView.setAdapter(mAppListAdapter);
         mAppListRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         mAppListRecyclerView.setHasFixedSize(true);
-        mAppListRecyclerView.addItemDecoration(new CardItemDecoration(this));
-        mAppListRecyclerView.setItemAnimator(new CardDefaultItemAnimator());
+        mAppListRecyclerView.addItemDecoration(new HtCardDecoration(this));
+        mAppListRecyclerView.setItemAnimator(new DefaultItemAnimator());
 
         mSearchCallback = new SearchCallback(this, this);
         mSearchCallback.setup(mSearchBar, mNestedHeaderLayout.getScrollableView());
@@ -564,16 +563,4 @@ public class ScopePickerActivity extends AppCompatActivity
         mAppListRecyclerView.scrollToPosition(0);
     }
 
-    @Override
-    public void onContentInsetChanged(Rect rect) {
-        super.onContentInsetChanged(rect);
-        if (mAppListRecyclerView != null) {
-            mAppListRecyclerView.setPadding(
-                mAppListRecyclerView.getPaddingLeft(),
-                mAppListRecyclerView.getPaddingTop(),
-                mAppListRecyclerView.getPaddingRight(),
-                rect.bottom
-            );
-        }
-    }
 }

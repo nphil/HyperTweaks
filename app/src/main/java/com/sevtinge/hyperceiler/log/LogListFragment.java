@@ -36,13 +36,11 @@ import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.log.db.LogDao;
 import com.sevtinge.hyperceiler.log.db.LogEntry;
 import com.sevtinge.hyperceiler.log.db.LogRepository;
-import com.sevtinge.hyperceiler.widget.PullToRefreshListener;
-import com.sevtinge.hyperceiler.widget.PullViewHelper;
 
 import java.util.List;
 
-import fan.recyclerview.card.CardItemDecoration;
-import fan.springback.view.SpringBackLayout;
+import com.sevtinge.hyperceiler.common.ui.HtCardDecoration;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 public class LogListFragment extends Fragment {
 
@@ -57,7 +55,7 @@ public class LogListFragment extends Fragment {
 
     private View mLoadingLayout;
     private View mEmptyLayout;
-    private SpringBackLayout mSpringBackLayout;
+    private SwipeRefreshLayout mSpringBackLayout;
     private RecyclerView mRecyclerView;
     private TextView mEmptyText;
     private ImageView mEmptyIcon;
@@ -66,7 +64,6 @@ public class LogListFragment extends Fragment {
     private String mCurrentLevel = LogLevelFilter.ALL.getValue();
     private String mCurrentTag = ALL_TAG_VALUE;
 
-    private PullViewHelper mPullViewHelper;
     private boolean mHasRootPermission = false;
     private boolean mHasAnyModuleLogs = false;
 
@@ -93,25 +90,10 @@ public class LogListFragment extends Fragment {
 
         mAdapter = new LogAdapter(requireContext(), this::showLogDetail);
         mRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        mRecyclerView.addItemDecoration(new CardItemDecoration(requireContext()));
+        mRecyclerView.addItemDecoration(new HtCardDecoration(requireContext()));
         mRecyclerView.setAdapter(mAdapter);
 
-        mPullViewHelper = new PullViewHelper(requireContext(), new PullToRefreshListener() {
-            @Override
-            public void onRefresh() {
-                refreshData(false, true, true);
-            }
-
-            @Override
-            public void onLoadMore() {
-            }
-
-            @Override
-            public void onEnterPrivate() {
-            }
-        });
-        mPullViewHelper.attachSpringBackLayout(mSpringBackLayout);
-        mPullViewHelper.setEnablePullRefresh(true);
+        mSpringBackLayout.setOnRefreshListener(() -> refreshData(false, true, true));
 
         return view;
     }
@@ -200,7 +182,7 @@ public class LogListFragment extends Fragment {
                     mAdapter.updateData(logs, keyword);
                     showState(logs.isEmpty() ? STATE_EMPTY : STATE_CONTENT);
                     if (fromPullRefresh) {
-                        mPullViewHelper.onPullRefreshComplete();
+                        mSpringBackLayout.setRefreshing(false);
                     }
                 });
             }

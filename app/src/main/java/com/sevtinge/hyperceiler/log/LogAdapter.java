@@ -35,9 +35,9 @@ import com.sevtinge.hyperceiler.log.db.LogEntry;
 import java.util.ArrayList;
 import java.util.List;
 
-import fan.recyclerview.card.CardGroupAdapter;
+import com.sevtinge.hyperceiler.common.ui.HtCardGroupAdapter;
 
-public class LogAdapter extends CardGroupAdapter<LogAdapter.LogViewHolder> {
+public class LogAdapter extends HtCardGroupAdapter<LogAdapter.LogViewHolder> {
 
     private List<LogEntry> mData = new ArrayList<>();
     private String mKeyword = "";

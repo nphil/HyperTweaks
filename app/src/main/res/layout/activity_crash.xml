@@ -17,13 +17,11 @@
   ~ Copyright (C) 2023-2026 HyperCeiler Contributions
   -->
 
-<fan.springback.view.SpringBackLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scrollable_view_group"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    app:scrollOrientation="vertical|angle"
-    app:scrollableView="@id/scrollview">
+    android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollview"
@@ -65,7 +63,7 @@
 
             </FrameLayout>
 
-            <fan.cardview.HyperCardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CrashCardViewStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -100,9 +98,9 @@
 
                 </LinearLayout>
 
-            </fan.cardview.HyperCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <fan.cardview.HyperCardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CrashCardViewStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -160,9 +158,9 @@
                         android:title="@string/error_time" />
                 </LinearLayout>
 
-            </fan.cardview.HyperCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <fan.cardview.HyperCardView
+            <com.google.android.material.card.MaterialCardView
                 style="@style/CrashCardViewStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -192,11 +190,11 @@
                         android:typeface="monospace" />
                 </FrameLayout>
 
-            </fan.cardview.HyperCardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
 
-</fan.springback.view.SpringBackLayout>
+</FrameLayout>
 

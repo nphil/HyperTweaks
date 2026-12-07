@@ -145,7 +145,7 @@
 
     <Button
         android:id="@+id/log_copy"
-        style="@style/Widget.Button.Primary"
+        style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/miuix_theme_content_margin_horizontal_common"

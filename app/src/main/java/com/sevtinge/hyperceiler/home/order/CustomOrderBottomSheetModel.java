@@ -4,9 +4,7 @@ import android.widget.FrameLayout;
 
 import androidx.fragment.app.FragmentActivity;
 
-import fan.bottomsheet.BottomSheetBehavior;
-import fan.core.utils.HyperMaterialUtils;
-import fan.core.utils.RomUtils;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
 public class CustomOrderBottomSheetModel extends CustomBottomSheetModel {
 
@@ -20,12 +18,7 @@ public class CustomOrderBottomSheetModel extends CustomBottomSheetModel {
         setCanceledOnTouchOutside(false);
         //setDragHandleViewEnabled(false);
         behavior.setDraggable(false);
-        behavior.setFixedHeightRatioEnabled(false);
-        behavior.setState(3);
+        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
 
-        if (HyperMaterialUtils.isFeatureEnable(mActivity) && RomUtils.getHyperOsVersion() >= 2) {
-            behavior.setModeConfig(0);
-            applyBlur(true);
-        }
     }
 }

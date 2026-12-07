@@ -31,20 +31,17 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.sevtinge.hyperceiler.R;
 
-import fan.nestedheader.widget.NestedHeaderLayout;
-import fan.springback.view.SpringBackLayout;
+import com.sevtinge.hyperceiler.common.ui.HtHeaderLayout;
 
 public class ListContainerView extends FrameLayout {
 
     private ViewGroup mContentView;
     private View mHeaderView;
-    private NestedHeaderLayout mNestedHeader;
+    private HtHeaderLayout mNestedHeader;
     private ViewGroup mPrefsContainer;
     private NestedScrollView mNestedScrollView;
     private ViewGroup mContainerView;
     private RecyclerView mRecyclerView;
-    private SpringBackLayout mSpringBackLayout;
-    private PullViewHelper mViewHelper;
 
     public ListContainerView(@NonNull Context context) {
         this(context, null);
@@ -63,15 +60,12 @@ public class ListContainerView extends FrameLayout {
         View.inflate(getContext(), R.layout.view_list_container, this);
         mContentView = findViewById(R.id.content);
         mNestedHeader = findViewById(R.id.nested_header_layout);
-        mSpringBackLayout = findViewById(R.id.scrollable_view_group);
         mNestedScrollView = findViewById(R.id.scrollview);
         mContainerView = findViewById(R.id.container);
         mPrefsContainer = findViewById(R.id.prefs_container);
         mRecyclerView = findViewById(android.R.id.list);
         mHeaderView = findViewById(R.id.search_bar);
 
-        mViewHelper = new PullViewHelper(getContext(), null);
-        mViewHelper.attachSpringBackLayout(mSpringBackLayout);
         mHeaderView.setVisibility(View.GONE);
         mRecyclerView.setVisibility(View.GONE);
     }
@@ -84,16 +78,12 @@ public class ListContainerView extends FrameLayout {
         return mContainerView;
     }
 
-    public NestedHeaderLayout getNestedHeader() {
+    public HtHeaderLayout getNestedHeader() {
         return mNestedHeader;
     }
 
     public View getHeaderView() {
         return mHeaderView;
-    }
-
-    public SpringBackLayout getSpringBackLayout() {
-        return mSpringBackLayout;
     }
 
     public NestedScrollView getNestedScrollView() {
@@ -116,34 +106,8 @@ public class ListContainerView extends FrameLayout {
         mPrefsContainer.addView(view);
     }
 
-    public void setOnPullToRefreshListener(PullToRefreshListener pullToRefreshListener) {
-        if (mViewHelper != null) {
-            mViewHelper.setPullListener(pullToRefreshListener);
-        }
-    }
-
     public void setAdapter(RecyclerView.Adapter<?> adapter) {
         mRecyclerView.setAdapter(adapter);
-    }
-
-    public void setRefreshEnable(boolean enable) {
-        mViewHelper.setEnablePullRefresh(enable);
-    }
-
-    public void setLoadEnable(boolean enable) {
-        mViewHelper.setEnableLoadMore(enable);
-    }
-
-    public void setEnablePrivate(boolean enable) {
-        mViewHelper.setEnablePrivate(enable);
-    }
-
-    public void onLoadMoreComplete() {
-        mViewHelper.onLoadMoreComplete();
-    }
-
-    public void onRefreshComplete() {
-        mViewHelper.onPullRefreshComplete();
     }
 
     public void showHeaderView() {
@@ -152,19 +116,16 @@ public class ListContainerView extends FrameLayout {
 
     public void showLoading() {
         mNestedScrollView.setVisibility(View.VISIBLE);
-        //mSpringBackLayout.setTarget(mNestedScrollView);
         mRecyclerView.setVisibility(View.GONE);
     }
 
     public void showPrefsContainer() {
         mNestedScrollView.setVisibility(View.VISIBLE);
-        mSpringBackLayout.setTarget(mNestedScrollView);
         mRecyclerView.setVisibility(View.GONE);
     }
 
     public void showRecyclerView() {
         mNestedScrollView.setVisibility(View.GONE);
-        mSpringBackLayout.setTarget(mRecyclerView);
         mRecyclerView.setVisibility(View.VISIBLE);
     }
 

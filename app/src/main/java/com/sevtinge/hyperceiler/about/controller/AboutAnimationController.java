@@ -6,7 +6,7 @@ import android.view.View;
 import com.sevtinge.hyperceiler.R;
 import com.sevtinge.hyperceiler.utils.SettingsFeatures;
 
-import fan.cardview.HyperCardView;
+import com.google.android.material.card.MaterialCardView;
 import fan.core.utils.DisplayUtils;
 
 public class AboutAnimationController {
@@ -46,7 +46,7 @@ public class AboutAnimationController {
         view.setAlpha(0.0f);
     }
 
-    public void startAnimation(int i, View view, HyperCardView hyperCardView, View view2, View view3, View view4) {
+    public void startAnimation(int i, View view, MaterialCardView hyperCardView, View view2, View view3, View view4) {
         float min = Math.min(1.0f, Math.max(0.0f, (Math.abs(i) * 1.0f) / this.actionBarPadding));
         float f = 1.0f - (min * 0.1f);
         if (i == 0) {
@@ -112,7 +112,7 @@ public class AboutAnimationController {
         hyperCardView.setClickable(false);
     }
 
-    public void startButtonAnimation(int i, HyperCardView hyperCardView) {
+    public void startButtonAnimation(int i, MaterialCardView hyperCardView) {
         float min = Math.min(1.0f, Math.max(0.0f, (Math.abs(i) * 1.0f) / this.actionBarPadding));
         float f = 1.0f - (0.1f * min);
         if (i == 0) {

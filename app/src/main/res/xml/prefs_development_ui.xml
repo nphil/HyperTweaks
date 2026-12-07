@@ -29,13 +29,13 @@
             android:key="prefs_key_development_ui_test_edit_text"
             android:title="EditTextPreference" />
 
-        <DropDownPreference
+        <com.sevtinge.hyperceiler.common.prefs.DropDownPreference
             android:defaultValue="0"
             android:title="DropDownPreference"
             app:entries="@array/development_test"
             app:entryValues="@array/development_test_value" />
 
-        <ColorPickerPreference
+        <com.sevtinge.hyperceiler.common.prefs.ColorPickerPreference
             android:defaultValue="-1"
             android:key="prefs_key_development_ui_test_color_picker"
             android:persistent="false"
@@ -55,7 +55,7 @@
             app:maxValue="100"
             app:showSeekBarValue="true" />
 
-        <SeekBarPreferenceCompat
+        <com.sevtinge.hyperceiler.common.prefs.SeekBarPreferenceCompat
             android:title="SeekBarPreferenceCompat"
             android:key="prefs_key_development_ui_test_seekbar_compat"
             app:defaultValue="50"
@@ -66,17 +66,17 @@
 
     </PreferenceCategory>
 
-    <fan.preference.RadioButtonPreferenceCategory>
-        <fan.preference.RadioButtonPreference
+    <com.sevtinge.hyperceiler.common.prefs.RadioButtonPreferenceCategory>
+        <com.sevtinge.hyperceiler.common.prefs.RadioButtonPreference
             android:persistent="false"
             android:title="RadioButtonPreference" />
 
-        <fan.preference.RadioSetPreferenceCategory>
-            <fan.preference.RadioButtonPreference
+        <com.sevtinge.hyperceiler.common.prefs.RadioSetPreferenceCategory>
+            <com.sevtinge.hyperceiler.common.prefs.RadioButtonPreference
                 android:persistent="false"
                 android:title="RadioButtonPreference2" />
 
-        </fan.preference.RadioSetPreferenceCategory>
-    </fan.preference.RadioButtonPreferenceCategory>
+        </com.sevtinge.hyperceiler.common.prefs.RadioSetPreferenceCategory>
+    </com.sevtinge.hyperceiler.common.prefs.RadioButtonPreferenceCategory>
 
 </PreferenceScreen>

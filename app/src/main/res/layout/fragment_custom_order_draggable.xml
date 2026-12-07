@@ -39,6 +39,5 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:paddingEnd="16dp"
-        android:theme="@style/Widget.CompoundButton.CheckBox" />
+        android:paddingEnd="16dp" />
 </LinearLayout>

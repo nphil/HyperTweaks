@@ -41,7 +41,7 @@ import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
 
-import fan.preference.DropDownPreference;
+import com.sevtinge.hyperceiler.common.prefs.DropDownPreference;
 
 public class DevelopmentDebugModeFragment extends SettingsPreferenceFragment {
 
@@ -134,12 +134,12 @@ public class DevelopmentDebugModeFragment extends SettingsPreferenceFragment {
         if (getContext() == null) {
             return;
         }
-        int iconSize = getResources().getDimensionPixelSize(fan.preference.R.dimen.miuix_preference_icon_height);
+        int iconSize = getResources().getDimensionPixelSize(com.sevtinge.hyperceiler.common.R.dimen.ht_icon_slot);
         Resources resources = getResources();
         try (XmlResourceParser xml = resources.getXml(R.xml.prefs_development_debug_mode)) {
             int event = xml.getEventType();
             while (event != XmlPullParser.END_DOCUMENT) {
-                if (event == XmlPullParser.START_TAG && "fan.preference.DropDownPreference".equals(xml.getName())) {
+                if (event == XmlPullParser.START_TAG && "com.sevtinge.hyperceiler.common.prefs.DropDownPreference".equals(xml.getName())) {
                     String key = xml.getAttributeValue(ANDROID_NS, "key");
                     String summary = xml.getAttributeValue(ANDROID_NS, "summary");
                     if (key != null && summary != null) {
