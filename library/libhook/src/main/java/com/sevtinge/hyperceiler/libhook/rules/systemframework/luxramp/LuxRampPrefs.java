@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.os.Handler;
 import android.util.Log;
 
+import com.sevtinge.hyperceiler.common.utils.PrefsBridge;
 import com.sevtinge.hyperceiler.common.utils.prefs.PrefType;
 import com.sevtinge.hyperceiler.common.utils.prefs.PrefsChangeObserver.PrefToUri;
 import com.sevtinge.hyperceiler.features.luxramp.DimMap;
@@ -76,12 +77,12 @@ final class LuxRampPrefs {
     }
 
     private static void reload(Context context) {
-        Config c = config;
-        boolean on = bool(context, MASTER, c.on);
-        float offset = integer(context, OFFSET, Math.round(c.offset * 1000f)) / 1000f;
-        float floor = integer(context, FLOOR, Math.round(c.floorNits * 100f)) / 100f;
-        boolean tone = bool(context, TONE, c.tone);
-        int strength = integer(context, TONE_STRENGTH, c.toneStrength);
+        // the module's own snapshot (taken when system_server started) is the fallback when the app's provider cannot answer
+        boolean on = bool(context, MASTER, PrefsBridge.getBoolean("system_luxramp", false));
+        float offset = integer(context, OFFSET, PrefsBridge.getInt("system_luxramp_offset", 0)) / 1000f;
+        float floor = integer(context, FLOOR, PrefsBridge.getInt("system_luxramp_floor", 200)) / 100f;
+        boolean tone = bool(context, TONE, PrefsBridge.getBoolean("system_luxramp_tone", false));
+        int strength = integer(context, TONE_STRENGTH, PrefsBridge.getInt("system_luxramp_tone_strength", 50));
         config = new Config(on, offset, floor, tone, strength);
     }
 
