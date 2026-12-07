@@ -20,7 +20,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="64"
-        android:background="?attr/colorSurface">
+        android:background="?attr/colorSurfaceContainer">
 
         <com.sevtinge.hyperceiler.hypertweaks.MaxWidthFrameLayout
             android:id="@+id/frame_content"
