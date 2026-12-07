@@ -9,7 +9,7 @@
         style="?attr/appBarLayoutStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
+        android:background="?attr/colorSurfaceContainer"
         android:fitsSystemWindows="true"
         app:liftOnScroll="false">
 
@@ -18,9 +18,7 @@
             style="?attr/collapsingToolbarLayoutLargeStyle"
             android:layout_width="match_parent"
             android:layout_height="@dimen/ht_app_bar_expanded_height"
-            android:fitsSystemWindows="true"
             app:contentScrim="?attr/colorSurfaceContainer"
-            app:statusBarScrim="?attr/colorSurfaceContainer"
             app:expandedTitleMarginStart="@dimen/ht_title_margin"
             app:expandedTitleMarginEnd="@dimen/ht_title_margin"
             app:expandedTitleMarginBottom="@dimen/ht_title_margin_bottom"

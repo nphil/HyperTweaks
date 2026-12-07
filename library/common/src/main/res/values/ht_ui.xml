@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Pixel Settings large app bar (settings-ref section 1, top app bar) -->
-    <dimen name="ht_app_bar_expanded_height">179dp</dimen>
+    <dimen name="ht_app_bar_expanded_height">120dp</dimen>
     <dimen name="ht_title_margin">24dp</dimen>
     <dimen name="ht_title_margin_bottom">32dp</dimen>
 

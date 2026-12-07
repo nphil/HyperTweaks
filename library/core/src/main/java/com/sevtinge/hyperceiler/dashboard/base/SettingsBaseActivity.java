@@ -54,8 +54,16 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
     private static final String STATE_SECTION = "hypertweaks_selected_section";
     private String mSelectedSection;
 
+    /** HYPERTWEAKS: on wide screens only the right pane has the app bar (see layout-w840dp/settings_sub). */
+    @Override
+    protected boolean useScaffold() {
+        return getResources().getConfiguration().screenWidthDp < 840;
+    }
+
     protected void createUiFromIntent(Bundle savedInstanceState, Intent intent) {
         setContentView(R.layout.settings_sub);
+        com.sevtinge.hyperceiler.common.ui.HtScaffoldLayout pane = findViewById(R.id.pane_scaffold);
+        if (pane != null) attachScaffold(pane);
         String initialFragmentName = getInitialFragmentName(intent);
         if (!TextUtils.isEmpty(initialFragmentName)) {
             Fragment targetFragment = getTargetFragment(this, initialFragmentName, savedInstanceState);
