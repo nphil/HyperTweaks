@@ -16,8 +16,11 @@ final class Colors {
         return attr(c, android.R.attr.textColorPrimary, 0xFF202020);
     }
 
+    /** Supporting text at onSurfaceVariant contrast: the theme's own secondary colour resolves to a faint state-list default here. */
     static int secondary(Context c) {
-        return attr(c, android.R.attr.textColorSecondary, 0xFF808080);
+        boolean night = (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return night ? 0xFFCAC4D0 : 0xFF49454F;
     }
 
     private static int attr(Context c, int attr, int fallback) {
