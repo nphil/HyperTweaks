@@ -34,6 +34,7 @@ final class LuxRampEngine {
     private Object transformManager;
     private java.lang.reflect.Method setMatrix;
     private boolean transformTried;
+    private long retryAt;
 
     private volatile float wantScale = 1f;
     private float appliedScale = 1f;
@@ -245,10 +246,15 @@ final class LuxRampEngine {
             if (s == appliedScale && tone == appliedTone) {
                 return;
             }
+            if (SystemClock.uptimeMillis() < retryAt) {
+                return;
+            }
             if (!transformTried || transformManager == null) {
                 transformTried = true;
-                Class<?> dtm = Class.forName("com.android.server.display.color.DisplayTransformManager");
-                Class<?> ls = Class.forName("com.android.server.LocalServices");
+                // the display service classes live in services.jar: the system class loader sees them, the module's own loader does not
+                ClassLoader loader = ClassLoader.getSystemClassLoader();
+                Class<?> dtm = Class.forName("com.android.server.display.color.DisplayTransformManager", false, loader);
+                Class<?> ls = Class.forName("com.android.server.LocalServices", false, loader);
                 transformManager = ls.getMethod("getService", Class.class).invoke(null, dtm);
                 setMatrix = dtm.getMethod("setColorMatrix", int.class, float[].class);
             }
@@ -264,7 +270,8 @@ final class LuxRampEngine {
             appliedScale = s;
             appliedTone = tone;
         } catch (Throwable t) {
-            Log.w(TAG, "luxramp: darkening failed: " + t);
+            retryAt = SystemClock.uptimeMillis() + 5000;
+            Log.w(TAG, "luxramp: darkening failed (retry in 5 s): " + t);
         }
     }
 

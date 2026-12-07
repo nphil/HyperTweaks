@@ -16,8 +16,8 @@ public final class DimMap {
     public static final int RAW_MAX = 4095;
     /** The panel driver's lowest non-zero backlight level (devicetree bl-min-level). */
     public static final int RAW_MIN = 4;
-    /** Where inside a raw step the value sent to the display sits, so rounding either way gives the same level. */
-    public static final float RAW_BIAS = 0.25f;
+    /** Where relative to a raw step the value sent to the display sits. The composer rounds UP (measured on the tablet: 4.25 gives 5, 314.25 gives 315), so a quarter step below gives the wanted level, and plain rounding gives the same. */
+    public static final float RAW_BIAS = -0.25f;
     /** The dimmest floor the user may pick, in nits. */
     public static final float FLOOR_MIN_NITS = 0.05f;
 
