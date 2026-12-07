@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lr_title">LuxRamp</string>
+    <string name="lr_master_title">LuxRamp auto-brightness</string>
+    <string name="lr_master_desc">Your own lux-to-brightness curve, much dimmer lows, and Xiaomi\'s sunlight level when the curve asks for it. Off means exactly Xiaomi\'s curve. Needs a restart after switching on.</string>
+    <string name="lr_live_category">Live</string>
+    <string name="lr_live_idle">Waiting for the first reading…</string>
+    <string name="lr_live_format">%1$s lux  ·  %2$s nits  ·  backlight %3$s  ·  picture %4$s%%</string>
+    <string name="lr_curve_category">Curve</string>
+    <string name="lr_curve_hint">Drag the curve up or down to make auto-brightness brighter or dimmer. Dotted line: Xiaomi\'s stock curve. Top band: sunlight.</string>
+    <string name="lr_tune_category">Tune</string>
+    <string name="lr_offset_title">Brightness taste</string>
+    <string name="lr_offset_desc">Shifts the whole curve. 0 is Xiaomi\'s curve.</string>
+    <string name="lr_floor_title">Dimmest light</string>
+    <string name="lr_floor_desc">The lowest brightness, for the slider and for auto-brightness at night. Below 1.1 nits the picture itself is darkened. 2.0 is Xiaomi\'s minimum.</string>
+    <string name="lr_reset_title">Reset the curve</string>
+    <string name="lr_reset_desc">Back to Xiaomi\'s curve and minimum.</string>
+    <string name="lr_tone_category">Ambient colour</string>
+    <string name="lr_tone_title">Ambient colour temperature</string>
+    <string name="lr_tone_desc">Warms or cools the picture toward the room\'s light, slowly and smoothly, using the colour light sensor. Replaces Xiaomi\'s True Tone while on.</string>
+    <string name="lr_tone_strength_title">Strength</string>
+    <string name="lr_tone_strength_desc">How far the picture follows the room\'s light.</string>
+</resources>

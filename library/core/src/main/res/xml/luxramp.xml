@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:myLocation="@string/lr_title"
+    app:quick_restart="system">
+    <PreferenceCategory>
+        <SwitchPreference
+            android:defaultValue="false"
+            android:key="prefs_key_system_luxramp"
+            android:title="@string/lr_master_title"
+            android:summary="@string/lr_master_desc"/>
+    </PreferenceCategory>
+    <PreferenceCategory
+        android:key="prefs_key_system_luxramp_live_group"
+        android:title="@string/lr_live_category"/>
+    <PreferenceCategory
+        android:key="prefs_key_system_luxramp_curve_group"
+        android:title="@string/lr_curve_category"/>
+    <PreferenceCategory android:title="@string/lr_tune_category">
+        <SeekBarPreferenceCompat
+            android:dependency="prefs_key_system_luxramp"
+            android:key="prefs_key_system_luxramp_offset"
+            android:title="@string/lr_offset_title"
+            android:summary="@string/lr_offset_desc"
+            app:defaultValue="0"
+            app:defaultValueTitle="@string/array_default"
+            app:maxValue="1000"
+            app:minValue="-1000"
+            app:showSeekBarValue="true"
+            app:stepValue="10" />
+        <SeekBarPreferenceCompat
+            android:dependency="prefs_key_system_luxramp"
+            android:key="prefs_key_system_luxramp_floor"
+            android:title="@string/lr_floor_title"
+            android:summary="@string/lr_floor_desc"
+            app:defaultValue="200"
+            app:defaultValueTitle="@string/array_default"
+            app:maxValue="200"
+            app:minValue="5"
+            app:showSeekBarValue="true"
+            app:stepValue="5" />
+        <Preference
+            android:key="prefs_key_system_luxramp_reset"
+            android:title="@string/lr_reset_title"
+            android:summary="@string/lr_reset_desc"/>
+    </PreferenceCategory>
+    <PreferenceCategory android:title="@string/lr_tone_category">
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="prefs_key_system_luxramp"
+            android:key="prefs_key_system_luxramp_tone"
+            android:title="@string/lr_tone_title"
+            android:summary="@string/lr_tone_desc"/>
+        <SeekBarPreferenceCompat
+            android:dependency="prefs_key_system_luxramp_tone"
+            android:key="prefs_key_system_luxramp_tone_strength"
+            android:title="@string/lr_tone_strength_title"
+            android:summary="@string/lr_tone_strength_desc"
+            app:defaultValue="50"
+            app:defaultValueTitle="@string/array_default"
+            app:format="%s %%"
+            app:maxValue="100"
+            app:minValue="0"
+            app:showSeekBarValue="true"
+            app:stepValue="5" />
+    </PreferenceCategory>
+</PreferenceScreen>

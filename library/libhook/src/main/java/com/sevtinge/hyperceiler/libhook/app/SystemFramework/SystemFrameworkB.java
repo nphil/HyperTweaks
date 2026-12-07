@@ -151,6 +151,8 @@ public class SystemFrameworkB extends BaseLoad {
         initHook(new Dynamic144Hz(), PrefsBridge.getBoolean("system_framework_dynamic_144hz"));
         // HYPERTWEAKS: RGB notification light
         initHook(new com.sevtinge.hyperceiler.libhook.rules.systemframework.lights.NotificationLight(), PrefsBridge.getBoolean("system_notification_light"));
+        // HYPERTWEAKS: LuxRamp auto-brightness curve, super-dim and sunlight band
+        initHook(new com.sevtinge.hyperceiler.libhook.rules.systemframework.luxramp.LuxRamp(), PrefsBridge.getBoolean("system_luxramp"));
 
         // 其它-显示与通知
         initHook(new ScreenRotation(), PrefsBridge.getBoolean("system_framework_screen_all_rotations"));

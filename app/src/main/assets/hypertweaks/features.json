@@ -885,6 +885,28 @@
    "note": "Lights the LED next to the front camera for notifications, charging and a low battery. Design each effect (blink, breathe, fades, cross-fades, rainbow, strobe), colours, speed and brightness, with a live preview, and give single apps, contacts and group chats their own. Needs a restart after switching on."
   },
   {
+   "id": "system_luxramp",
+   "section": "system",
+   "target": "system",
+   "keys": [
+    "system_luxramp",
+    "system_luxramp_offset",
+    "system_luxramp_floor",
+    "system_luxramp_tone",
+    "system_luxramp_tone_strength"
+   ],
+   "screen": {
+    "xml": "luxramp",
+    "fragment": "com.sevtinge.hyperceiler.hooker.framework.LuxRampSettings"
+   },
+   "hooks": [
+    "com.sevtinge.hyperceiler.libhook.rules.systemframework.luxramp.LuxRamp"
+   ],
+   "status": "untested",
+   "title": "LuxRamp",
+   "note": "Your own auto-brightness curve (drag it), a much dimmer lowest brightness, and Xiaomi's sunlight level when the curve asks for it. Xiaomi's thermal limit stays in force. Off is exactly Xiaomi's behaviour. Needs a restart after switching on."
+  },
+  {
    "id": "look_master",
    "section": "look",
    "target": "com.android.settings",

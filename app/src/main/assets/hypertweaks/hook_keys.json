@@ -454,6 +454,7 @@
   "system_framework_use_android_package_installer",
   "system_framework_volume_first_press",
   "system_framework_volume_media_steps_enable",
+  "system_luxramp",
   "system_notification_light",
   "system_notification_light_ambient",
   "system_notification_light_charging",
