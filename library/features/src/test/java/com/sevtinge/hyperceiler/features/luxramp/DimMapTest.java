@@ -44,15 +44,14 @@ public class DimMapTest {
         float floor = 0.1f;
         for (float b = DimMap.B_MIN; b < DimMap.KNEE; b += 0.0003f) {
             float backlight = DimMap.backlight(b, floor);
-            int raw = (int) Math.ceil(backlight * DimMap.RAW_MAX);
+            int raw = (int) Math.floor(backlight * DimMap.RAW_MAX + 1.25);
             assertTrue(raw >= DimMap.RAW_MIN && raw <= DimMap.RAW_MAX);
-            assertEquals(raw, Math.round(backlight * DimMap.RAW_MAX - 0.0f), 0);
-            float s = DimMap.scale(b, floor);
+                        float s = DimMap.scale(b, floor);
             assertTrue(s > 0f && s <= 1f);
             float shown = DimMap.stockNits(raw / (float) DimMap.RAW_MAX) * s;
             assertEquals(DimMap.nits(b, floor), shown, DimMap.nits(b, floor) * 0.01f);
         }
-        assertEquals(DimMap.RAW_MIN, (int) Math.ceil(DimMap.backlight(DimMap.B_MIN, 0.1f) * DimMap.RAW_MAX));
+        assertEquals(DimMap.RAW_MIN, (int) Math.floor(DimMap.backlight(DimMap.B_MIN, 0.1f) * DimMap.RAW_MAX + 1.25));
     }
 
     @Test

@@ -22,6 +22,8 @@ public class LuxRamp extends BaseHook {
 
     @Override
     public void init() {
+        // the display service classes (DisplayTransformManager, LocalServices) are only visible through the loader that hooks use
+        LuxRampEngine.setServerLoader(getClassLoader());
         // H1: the curve. Result is the system brightness (0..1) for this ambient light.
         findAndHookMethod(ABC_IMPL, "getCustomBrightness", float.class, String.class, int.class, float.class, float.class,
             boolean.class, new IMethodHook() {
