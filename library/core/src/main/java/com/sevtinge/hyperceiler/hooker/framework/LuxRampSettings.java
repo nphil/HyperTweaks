@@ -49,13 +49,23 @@ public class LuxRampSettings extends DashboardFragment {
     }
 
     private void syncSeekBars() {
-        SeekBarPreferenceCompat offset = findPreference(PREFIX + "offset");
-        if (offset != null) {
-            offset.setValue(PrefsBridge.getInt("system_luxramp_offset", 0));
+        setSeek("offset", PrefsBridge.getInt("system_luxramp_offset", 0));
+        setSeek("floor", PrefsBridge.getInt("system_luxramp_floor", 200));
+    }
+
+    /** The preference library's slider has no stable public setter name across builds, so the one that exists is looked up. */
+    private void setSeek(String key, int value) {
+        SeekBarPreferenceCompat p = findPreference(PREFIX + key);
+        if (p == null) {
+            return;
         }
-        SeekBarPreferenceCompat floor = findPreference(PREFIX + "floor");
-        if (floor != null) {
-            floor.setValue(PrefsBridge.getInt("system_luxramp_floor", 200));
+        for (String name : new String[] {"setValue", "setProgress"}) {
+            try {
+                p.getClass().getMethod(name, int.class).invoke(p, value);
+                return;
+            } catch (ReflectiveOperationException ignored) {
+                // try the next name
+            }
         }
     }
 
