@@ -68,7 +68,7 @@ public final class SectionPane {
         TextView view = new TextView(context);
         view.setText(title);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        view.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimary, 0));
+        view.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, 0));
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setMinHeight(Math.round(48 * dp));
         view.setGravity(Gravity.CENTER_VERTICAL);
