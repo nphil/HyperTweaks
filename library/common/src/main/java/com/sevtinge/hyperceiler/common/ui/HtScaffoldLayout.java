@@ -34,6 +34,7 @@ public class HtScaffoldLayout extends CoordinatorLayout {
     private final MaterialToolbar mToolbar;
     private final FrameLayout mContent;
     private boolean mInflated;
+    private boolean mEmbedded;
 
     public HtScaffoldLayout(@NonNull Context context) {
         this(context, null);
@@ -56,7 +57,8 @@ public class HtScaffoldLayout extends CoordinatorLayout {
         ViewCompat.setOnApplyWindowInsetsListener(mContent, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars()
                 | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, 0, bars.right, bars.bottom);
+            int top = mEmbedded ? insets.getInsets(WindowInsetsCompat.Type.statusBars()).top : 0;
+            v.setPadding(bars.left, top, bars.right, bars.bottom);
             return insets;
         });
     }
@@ -104,6 +106,13 @@ public class HtScaffoldLayout extends CoordinatorLayout {
     public void setTitle(@Nullable CharSequence title) {
         mCollapsing.setTitle(title);
         mToolbar.setTitle(title);
+    }
+
+    /** Embedded in another app's pane (Xiaomi Settings): no app bar of our own, only the page content below the status bar. */
+    public void setEmbedded(boolean embedded) {
+        mAppBar.setVisibility(embedded ? GONE : VISIBLE);
+        mEmbedded = embedded;
+        ViewCompat.requestApplyInsets(mContent);
     }
 
     /** Pages without a large title keep the bar at toolbar height. */

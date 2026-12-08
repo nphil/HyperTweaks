@@ -60,10 +60,22 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
         return getResources().getConfiguration().screenWidthDp < 840;
     }
 
+    /** True when this activity sits in a pane next to Xiaomi Settings (activity embedding): its window is narrower than the screen. */
+    private boolean isEmbedded() {
+        if (isInPictureInPictureMode()) return false;
+        android.graphics.Rect now = getWindowManager().getCurrentWindowMetrics().getBounds();
+        android.graphics.Rect max = getWindowManager().getMaximumWindowMetrics().getBounds();
+        return now.width() < 0.9f * max.width() && now.height() >= 0.9f * max.height();
+    }
+
     protected void createUiFromIntent(Bundle savedInstanceState, Intent intent) {
         setContentView(R.layout.settings_sub);
         com.sevtinge.hyperceiler.common.ui.HtScaffoldLayout pane = findViewById(R.id.pane_scaffold);
         if (pane != null) attachScaffold(pane);
+        if (isEmbedded() && getScaffold() != null) {
+            // Embedded in Xiaomi Settings: it supplies the list and the title; show only the page.
+            getScaffold().setEmbedded(true);
+        }
         String initialFragmentName = getInitialFragmentName(intent);
         if (!TextUtils.isEmpty(initialFragmentName)) {
             Fragment targetFragment = getTargetFragment(this, initialFragmentName, savedInstanceState);
@@ -73,7 +85,16 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
                 // HYPERTWEAKS: on wide screens a section page gets the section list beside it.
                 ViewGroup sections = findViewById(R.id.frame_sections);
                 String sectionId = args == null ? null : args.getString(SectionPane.ARG_SECTION);
+                if (sections != null && sectionId == null) {
+                    // A sub-page: the detail fills the whole width.
+                    sections.setVisibility(android.view.View.GONE);
+                }
                 if (sections != null && sectionId != null) {
+                    // List pane: 360 dp, or 30% of the width when that is smaller.
+                    ViewGroup.LayoutParams slp = sections.getLayoutParams();
+                    slp.width = Math.min(Math.round(360 * getResources().getDisplayMetrics().density),
+                        Math.round(0.3f * getResources().getDisplayMetrics().widthPixels));
+                    sections.setLayoutParams(slp);
                     mSelectedSection = savedInstanceState != null
                         ? savedInstanceState.getString(STATE_SECTION, sectionId) : sectionId;
                     SectionPane.remember(this, mSelectedSection);

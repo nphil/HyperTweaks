@@ -15,8 +15,10 @@
     <dimen name="ht_corner_inner">4dp</dimen>
     <dimen name="ht_icon_slot">40dp</dimen>
 
+    <dimen name="ht_large_title_size">36sp</dimen>
+
     <style name="TextAppearance.Ht.LargeTitle" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="android:textSize">36sp</item>
+        <item name="android:textSize">@dimen/ht_large_title_size</item>
         <item name="android:textFontWeight">500</item>
     </style>
     <style name="TextAppearance.Ht.CollapsedTitle" parent="TextAppearance.Material3.TitleLarge">

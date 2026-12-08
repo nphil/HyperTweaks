@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: expanded width: medium app bar (112 dp, 28 sp title) so the detail pane has no tall empty top. -->
+<resources>
+    <dimen name="ht_app_bar_expanded_height">112dp</dimen>
+    <dimen name="ht_title_margin_bottom">20dp</dimen>
+    <dimen name="ht_large_title_size">28sp</dimen>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HYPERTWEAKS: medium and expanded widths: 24 dp page margins. -->
+<resources>
+    <dimen name="ht_page_margin">24dp</dimen>
+</resources>
