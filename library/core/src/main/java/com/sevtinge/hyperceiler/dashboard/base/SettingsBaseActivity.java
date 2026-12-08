@@ -100,6 +100,23 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
                     SectionPane.remember(this, mSelectedSection);
                     SectionPane.attach(sections, mSelectedSection, this::showSection);
                     if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+                    // HYPERTWEAKS: BACK on any other section goes to the first one; only there it leaves the app.
+                    final ViewGroup sectionList = sections;
+                    getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+                        @Override
+                        public void handleOnBackPressed() {
+                            String first = SectionPane.firstSection(SettingsBaseActivity.this);
+                            Object select = sectionList.getTag();
+                            if (first != null && !first.equals(mSelectedSection) && select instanceof java.util.function.Consumer) {
+                                @SuppressWarnings("unchecked")
+                                java.util.function.Consumer<String> c = (java.util.function.Consumer<String>) select;
+                                c.accept(first);
+                            } else {
+                                setEnabled(false);
+                                getOnBackPressedDispatcher().onBackPressed();
+                            }
+                        }
+                    });
                     if (!sectionId.equals(mSelectedSection)) {
                         showSection(mSelectedSection);
                         return;

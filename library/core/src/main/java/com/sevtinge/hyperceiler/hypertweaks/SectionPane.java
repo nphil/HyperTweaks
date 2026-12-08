@@ -56,6 +56,14 @@ public final class SectionPane {
         return sections.get(0).id();
     }
 
+    /** The first section (the one BACK returns to). */
+    public static String firstSection(Context context) {
+        List<Section> sections = new ArrayList<>(FeatureRuntime.get(context).registry().sections());
+        if (sections.isEmpty()) return null;
+        sections.sort((a, b) -> Integer.compare(a.order(), b.order()));
+        return sections.get(0).id();
+    }
+
     public static void remember(Context context, String sectionId) {
         context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAST, sectionId).apply();
     }
@@ -211,6 +219,11 @@ public final class SectionPane {
             });
         }
         paint[0].run();
+        // HYPERTWEAKS: lets BACK select a section by id (see SettingsBaseActivity).
+        container.setTag((java.util.function.Consumer<String>) id -> {
+            int i = ids.indexOf(id);
+            if (i >= 0) rows.get(i).performClick();
+        });
 
         ScrollView scroll = new ScrollView(context);
         scroll.setClipToPadding(false);
