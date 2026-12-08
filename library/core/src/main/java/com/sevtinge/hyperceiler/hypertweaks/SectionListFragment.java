@@ -46,8 +46,8 @@ public class SectionListFragment extends Fragment {
 
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
-        // 16 dp here plus the pane's 8 dp makes the 24 dp page margin.
-        list.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(16 * dp), Math.round(24 * dp));
+        // 24 dp page margin, as the section pages have.
+        list.setPadding(Math.round(24 * dp), Math.round(8 * dp), Math.round(24 * dp), Math.round(24 * dp));
 
         List<Section> tweaks = new ArrayList<>(sections);
         List<Section> module = new ArrayList<>();

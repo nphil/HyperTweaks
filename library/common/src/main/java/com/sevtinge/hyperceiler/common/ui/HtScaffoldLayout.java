@@ -57,9 +57,7 @@ public class HtScaffoldLayout extends CoordinatorLayout {
         ViewCompat.setOnApplyWindowInsetsListener(mContent, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars()
                 | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            // Compact pages (a pane of Xiaomi Settings) use 24 dp side margins: the rows bring 16 dp themselves.
-            int side = mCompact ? Math.round(8 * getResources().getDisplayMetrics().density) : 0;
-            v.setPadding(bars.left + side, 0, bars.right + side, bars.bottom);
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
             return insets;
         });
     }
