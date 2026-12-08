@@ -33,6 +33,20 @@ public class HtActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        // M3 dialogs: surface-container-high panel, 28 dp corners, 32% scrim, for every DialogFragment (preference pickers included).
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+            new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                @Override
+                public void onFragmentStarted(androidx.fragment.app.FragmentManager fm, androidx.fragment.app.Fragment f) {
+                    if (!(f instanceof androidx.fragment.app.DialogFragment)) return;
+                    android.app.Dialog d = ((androidx.fragment.app.DialogFragment) f).getDialog();
+                    if (d == null || d.getWindow() == null) return;
+                    android.view.Window w = d.getWindow();
+                    w.setBackgroundDrawable(d.getContext().getDrawable(com.sevtinge.hyperceiler.common.R.drawable.ht_dialog_bg));
+                    w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                    w.setDimAmount(0.32f);
+                }
+            }, true);
     }
 
     @Override
