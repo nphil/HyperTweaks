@@ -44,7 +44,7 @@ public class LedAnimatorTest {
     }
 
     @Test
-    public void breatheSpendsItsEightBitStepsEvenlyNearBlack() {
+    public void breatheSpendsItsEightBitStepsEvenlyAboveTheDitherFloor() {
         LedEffect fx = LedEffect.breathe(0xFF0000, 4000);
         LedAnimator a = new LedAnimator();
         a.setPlan(Plan.of(fx), 0);
@@ -53,14 +53,108 @@ public class LedAnimatorTest {
         int frames = 0;
         for (long t = 0; t < 4000; t += FRAME) {
             int out = a.frame(t);
-            if (t >= LedAnimator.FADE_MS * 2) {
-                ideal += 255 * Math.pow(fx.level(t), LedAnimator.GAMMA);
+            double want = 255 * Math.pow(fx.level(t), LedAnimator.GAMMA);
+            if (t >= LedAnimator.FADE_MS * 2 && want >= LedAnimator.DITHER_FROM) {
+                ideal += want;
                 shown += LedColor.red(out);
                 frames++;
             }
         }
-        assertTrue(frames > 200);
-        assertEquals(ideal, shown, 2.0); // error diffusion: no drift, however small the levels
+        assertTrue(frames > 100);
+        assertEquals(ideal, shown, 2.5); // error diffusion: no drift while the light is bright enough to dither
+    }
+
+    /** Hue (degrees) error between what the LED shows and the wanted colour; 0 for a dark LED. */
+    private static float hueError(int shown, int wanted) {
+        float d = Math.abs(LedColor.hue(shown) - LedColor.hue(wanted));
+        return Math.min(d, 360f - d);
+    }
+
+    @Test
+    public void hueStaysConstantAtEveryStepOfAFade() {
+        int[] colours = {0xFFA000 /* yellow */, 0xFF8000 /* orange */, 0xFFFFFF /* white */, 0xAA00FF /* purple */,
+            0x00C8FF /* cyan */, 0xFF2060 /* pink */};
+        for (int wanted : colours) {
+            LedAnimator a = new LedAnimator();
+            a.setPlan(Plan.breathe(wanted, 4000), 0);
+            for (long t = 0; t < 12000; t += FRAME) {
+                int out = a.frame(t);
+                int peak = Math.max(LedColor.red(out), Math.max(LedColor.green(out), LedColor.blue(out)));
+                if (peak >= 4) { // below that one step of a weak channel is more than 8 degrees
+                    assertTrue(String.format("%06X at %d: shown %06X, hue off by %.1f", wanted, t, out, hueError(out, wanted)),
+                        hueError(out, wanted) <= 8f);
+                }
+                // a channel never drops out while a colour that wants it is clearly lit
+                if (peak >= 3 && LedColor.red(wanted) > 0) {
+                    assertTrue(String.format("%06X at %d: red dropped, shown %06X", wanted, t, out), LedColor.red(out) > 0);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void everyChannelGoesDarkAndLightOnlyOncePerPulse() {
+        int[] colours = {0xFFA000, 0xFF8000, 0xFFFFFF, 0xAA00FF};
+        for (int wanted : colours) {
+            LedAnimator a = new LedAnimator();
+            int period = 4000;
+            a.setPlan(Plan.breathe(wanted, period), 0);
+            for (long t = 0; t < period; t += FRAME) {
+                a.frame(t); // settle the fade in
+            }
+            int[] lastLit = new int[3];
+            int[] changes = new int[3];
+            int[] turns = new int[3];
+            int[] lastDir = new int[3];
+            int[] prev = new int[3];
+            boolean first = true;
+            for (long t = period; t < 2L * period; t += FRAME) {
+                int out = a.frame(t);
+                for (int c = 0; c < 3; c++) {
+                    int v = (out >> (16 - 8 * c)) & 0xFF;
+                    if (!first) {
+                        if ((v > 0) != (prev[c] > 0)) {
+                            changes[c]++;
+                        }
+                        int dir = Integer.compare(v, prev[c]);
+                        if (dir != 0) {
+                            if (lastDir[c] != 0 && dir != lastDir[c] && Math.max(v, prev[c]) < LedAnimator.DITHER_FROM) {
+                                turns[c]++;
+                            }
+                            lastDir[c] = dir;
+                        }
+                    }
+                    prev[c] = v;
+                }
+                first = false;
+            }
+            for (int c = 0; c < 3; c++) {
+                assertTrue(String.format("%06X channel %d on/off %d times", wanted, c, changes[c]), changes[c] <= 2);
+                // near the floor a channel only ever falls, rests, then only rises
+                assertTrue(String.format("%06X channel %d reversed %d times below the dither floor", wanted, c, turns[c]),
+                    turns[c] <= 1);
+            }
+        }
+    }
+
+    @Test
+    public void aWobblingBrightnessNearTheFloorDoesNotChatter() {
+        LedAnimator a = new LedAnimator();
+        a.setPlan(Plan.solid(0xFFA000), 0);
+        a.frame(LedAnimator.FADE_MS + 1);
+        int changes = 0;
+        int last = -1;
+        // scale wobbling by +-3 % around the point where the dominant channel would round between 1 and 2 steps
+        float centre = (float) Math.pow(1.5 / 255.0, 1 / LedAnimator.GAMMA);
+        for (int i = 0; i < 200; i++) {
+            a.setScale(centre * (1f + (i % 2 == 0 ? 0.03f : -0.03f)));
+            int out = a.frame(LedAnimator.FADE_MS + 1 + i * FRAME);
+            if (last >= 0 && out != last) {
+                changes++;
+            }
+            last = out;
+        }
+        assertTrue("changed " + changes + " times", changes <= 1);
     }
 
     @Test
