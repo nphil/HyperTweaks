@@ -30,6 +30,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.sevtinge.hyperceiler.common.ui.HtEmbedding;
 import com.sevtinge.hyperceiler.common.utils.AppLanguageHelper;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.hypertweaks.SectionPane;
@@ -60,27 +61,43 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
         return getResources().getConfiguration().screenWidthDp < 840;
     }
 
-    /** True when this activity sits in a pane next to Xiaomi Settings (activity embedding): its window is narrower than the screen. */
-    private boolean isEmbedded() {
-        if (isInPictureInPictureMode()) return false;
-        android.graphics.Rect now = getWindowManager().getCurrentWindowMetrics().getBounds();
-        android.graphics.Rect max = getWindowManager().getMaximumWindowMetrics().getBounds();
-        return now.width() < 0.9f * max.width() && now.height() >= 0.9f * max.height();
-    }
-
     protected void createUiFromIntent(Bundle savedInstanceState, Intent intent) {
         setContentView(R.layout.settings_sub);
         com.sevtinge.hyperceiler.common.ui.HtScaffoldLayout pane = findViewById(R.id.pane_scaffold);
         if (pane != null) attachScaffold(pane);
-        if (isEmbedded() && getScaffold() != null) {
-            // Embedded in Xiaomi Settings: it supplies the list and the title; show only the page.
-            getScaffold().setEmbedded(true);
-        }
         String initialFragmentName = getInitialFragmentName(intent);
+        if (TextUtils.isEmpty(initialFragmentName)) return;
+        Bundle args = getArguments(intent);
+        boolean list = SectionPane.LIST_FRAGMENT.equals(initialFragmentName);
+        boolean embedded = HtEmbedding.isEmbedded(this);
+        ViewGroup sectionsPane = findViewById(R.id.frame_sections);
+        if (embedded && getScaffold() != null) {
+            // A pane of Xiaomi Settings: its list is the navigation. No sidebar, no large title: a small bar and 24 dp margins.
+            getScaffold().setCompact(true);
+            if (getSupportActionBar() != null) getSupportActionBar().setDisplayShowTitleEnabled(true);
+            if (sectionsPane != null) sectionsPane.setVisibility(android.view.View.GONE);
+        }
+        String sectionArg = args == null ? null : args.getString(SectionPane.ARG_SECTION);
+        if (list || (embedded && sectionArg != null)) {
+            if (embedded || sectionsPane == null) {
+                // One pane: the section list, a section opens full width on top of it with a back arrow.
+                startSinglePane(savedInstanceState, sectionArg);
+                return;
+            }
+            // The list page reached full width again (the split closed): back to the two-pane view on a section.
+            String start = sectionArg != null ? sectionArg : SectionPane.startSection(this);
+            initialFragmentName = SectionPane.SECTION_FRAGMENT;
+            args = new Bundle();
+            args.putString(SectionPane.ARG_SECTION, start);
+            args.putString(":fragment:show_title", SectionPane.titleOf(this, start));
+        }
+        if (savedInstanceState != null) {
+            // Pages pushed while this was a pane of Settings do not belong to the two-pane view.
+            getSupportFragmentManager().popBackStackImmediate(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
         if (!TextUtils.isEmpty(initialFragmentName)) {
             Fragment targetFragment = getTargetFragment(this, initialFragmentName, savedInstanceState);
             if (targetFragment != null) {
-                Bundle args = getArguments(intent);
                 targetFragment.setArguments(args);
                 // HYPERTWEAKS: on wide screens a section page gets the section list beside it.
                 ViewGroup sections = findViewById(R.id.frame_sections);
@@ -125,6 +142,43 @@ public class SettingsBaseActivity extends HtActivity implements ActivityCallback
                 setFragment(targetFragment);
             }
         }
+    }
+
+    /** The section list as the pane's first page; sections are pushed on top of it. */
+    private void startSinglePane(Bundle savedInstanceState, String sectionId) {
+        androidx.fragment.app.FragmentManager fm = getSupportFragmentManager();
+        String open = sectionId != null ? sectionId
+            : savedInstanceState != null ? savedInstanceState.getString(STATE_SECTION) : null;
+        fm.popBackStackImmediate(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.beginTransaction().setReorderingAllowed(true)
+            .replace(R.id.frame_content, new com.sevtinge.hyperceiler.hypertweaks.SectionListFragment()).commitNow();
+        fm.addOnBackStackChangedListener(this::updateSinglePaneBar);
+        mSelectedSection = null;
+        updateSinglePaneBar();
+        if (open != null) openSection(open);
+    }
+
+    /** Opens a section full width on top of the section list (single-pane mode); BACK or the arrow returns to the list. */
+    public void openSection(String sectionId) {
+        mSelectedSection = sectionId;
+        SectionPane.remember(this, sectionId);
+        Fragment fragment = Fragment.instantiate(this, SectionPane.SECTION_FRAGMENT);
+        Bundle args = new Bundle();
+        args.putString(SectionPane.ARG_SECTION, sectionId);
+        args.putString(":fragment:show_title", SectionPane.titleOf(this, sectionId));
+        fragment.setArguments(args);
+        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+            .replace(R.id.frame_content, fragment).addToBackStack(null).commit();
+        setTitle(SectionPane.titleOf(this, sectionId));
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    }
+
+    private void updateSinglePaneBar() {
+        boolean onSection = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        if (!onSection) mSelectedSection = null;
+        setTitle(onSection && mSelectedSection != null ? SectionPane.titleOf(this, mSelectedSection)
+            : getApplicationInfo().loadLabel(getPackageManager()));
+        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(onSection);
     }
 
     private void showSection(String sectionId) {

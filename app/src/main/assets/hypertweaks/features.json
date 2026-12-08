@@ -902,9 +902,9 @@
    "hooks": [
     "com.sevtinge.hyperceiler.libhook.rules.systemframework.luxramp.LuxRamp"
    ],
-   "status": "untested",
+   "status": "verified",
    "title": "LuxRamp",
-   "note": "Your own auto-brightness curve (drag it), a much dimmer lowest brightness, and Xiaomi's sunlight level when the curve asks for it. Xiaomi's thermal limit stays in force. Off is exactly Xiaomi's behaviour. Needs a restart after switching on."
+   "note": "Your own auto-brightness curve (drag it), a much dimmer lowest brightness, and Xiaomi's sunlight level when the curve asks for it. Xiaomi's thermal limit stays in force. Off is exactly Xiaomi's behaviour. Needs a restart after switching on. Checked on the tablet: the curve and the dim floor; the sunlight level in real sun is not checked yet."
   },
   {
    "id": "look_master",

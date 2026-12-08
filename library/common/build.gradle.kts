@@ -55,6 +55,8 @@ java {
 dependencies {
     // HYPERTWEAKS: Material 3 Expressive UI on stock AndroidX. Only the Miuix helpers that are not UI stay (core/theme).
     api(libs.material)
+    // HYPERTWEAKS: ActivityEmbeddingController (is this activity a pane of Xiaomi Settings?)
+    implementation(libs.androidx.window)
     api(libs.appcompat)
     api(libs.preference)
     api(libs.recyclerview)

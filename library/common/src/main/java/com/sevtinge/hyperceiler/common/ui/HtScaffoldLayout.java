@@ -34,7 +34,7 @@ public class HtScaffoldLayout extends CoordinatorLayout {
     private final MaterialToolbar mToolbar;
     private final FrameLayout mContent;
     private boolean mInflated;
-    private boolean mEmbedded;
+    private boolean mCompact;
 
     public HtScaffoldLayout(@NonNull Context context) {
         this(context, null);
@@ -57,8 +57,9 @@ public class HtScaffoldLayout extends CoordinatorLayout {
         ViewCompat.setOnApplyWindowInsetsListener(mContent, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars()
                 | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            int top = mEmbedded ? insets.getInsets(WindowInsetsCompat.Type.statusBars()).top : 0;
-            v.setPadding(bars.left, top, bars.right, bars.bottom);
+            // Compact pages (a pane of Xiaomi Settings) use 24 dp side margins: the rows bring 16 dp themselves.
+            int side = mCompact ? Math.round(8 * getResources().getDisplayMetrics().density) : 0;
+            v.setPadding(bars.left + side, 0, bars.right + side, bars.bottom);
             return insets;
         });
     }
@@ -108,11 +109,24 @@ public class HtScaffoldLayout extends CoordinatorLayout {
         mToolbar.setTitle(title);
     }
 
-    /** Embedded in another app's pane (Xiaomi Settings): no app bar of our own, only the page content below the status bar. */
-    public void setEmbedded(boolean embedded) {
-        mAppBar.setVisibility(embedded ? GONE : VISIBLE);
-        mEmbedded = embedded;
+    /**
+     * Embedded in another app's pane (Xiaomi Settings): no large title, only a standard small bar with the page title
+     * (the caller adds the back arrow where the page is not the pane's first), and 24 dp side margins.
+     */
+    public void setCompact(boolean compact) {
+        mCompact = compact;
+        mCollapsing.setTitleEnabled(!compact);
+        AppBarLayout.LayoutParams clp = (AppBarLayout.LayoutParams) mCollapsing.getLayoutParams();
+        clp.height = compact ? ViewGroup.LayoutParams.WRAP_CONTENT
+            : getResources().getDimensionPixelSize(R.dimen.ht_app_bar_expanded_height);
+        clp.setScrollFlags(compact ? 0 : AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+            | AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP);
+        mCollapsing.setLayoutParams(clp);
         ViewCompat.requestApplyInsets(mContent);
+    }
+
+    public boolean isCompact() {
+        return mCompact;
     }
 
     /** Pages without a large title keep the bar at toolbar height. */

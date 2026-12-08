@@ -38,6 +38,7 @@ import com.sevtinge.hyperceiler.utils.XposedActivateHelper;
 
 
 import com.sevtinge.hyperceiler.common.ui.HtActivity;
+import com.sevtinge.hyperceiler.common.ui.HtEmbedding;
 import fan.provider.Settings;
 import fan.provision.OobeUtils;
 import androidx.viewpager.widget.ViewPager;
@@ -79,9 +80,12 @@ public class HomePageActivity extends HtActivity
         LogManager.init(this, null, () -> XposedLogLoader.syncLogsToDatabaseSync(this));
         // Activity 启动阶段，绑定 UI 任务（如签名校验弹窗、公告展示）
         AppInitializer.initOnActivityCreate(this, this);
-        // HYPERTWEAKS: on wide screens the app opens as the two-pane view (section list left, section right),
-        // on the last section used. The list screen below stays for narrow screens and for search.
-        if (getResources().getConfiguration().screenWidthDp >= 840
+        // HYPERTWEAKS: the app opens on a section page in the two-pane view on wide screens, on the section list
+        // pane (single pane, Settings' own list is the navigation) when it is a pane of Xiaomi Settings, and on this
+        // tabbed list on narrow screens and for search. The check runs on every creation, so a split that opens or
+        // closes (the activity is recreated) switches the view.
+        boolean embedded = HtEmbedding.isEmbedded(this);
+        if ((embedded || getResources().getConfiguration().screenWidthDp >= 840)
             && !getIntent().getBooleanExtra(SectionPane.EXTRA_SEARCH, false)
             && !getIntent().hasExtra(SectionPane.EXTRA_PAGE)) {
             String section = SectionPane.startSection(this);
@@ -89,9 +93,9 @@ public class HomePageActivity extends HtActivity
                 Bundle args = new Bundle();
                 args.putString(SectionPane.ARG_SECTION, section);
                 new SubSettingLauncher(this)
-                    .setDestination(SectionPane.SECTION_FRAGMENT)
-                    .setTitleText(SectionPane.titleOf(this, section))
-                    .setArguments(args)
+                    .setDestination(embedded ? SectionPane.LIST_FRAGMENT : SectionPane.SECTION_FRAGMENT)
+                    .setTitleText(embedded ? getString(com.sevtinge.hyperceiler.core.R.string.app_name) : SectionPane.titleOf(this, section))
+                    .setArguments(embedded ? new Bundle() : args)
                     .setIsSecondLayerPage(true)
                     .launch();
                 overridePendingTransition(0, 0);
@@ -101,6 +105,8 @@ public class HomePageActivity extends HtActivity
         }
         setContentView(R.layout.activity_home);
         setupNavigation();
+        // A pane of Settings: the page (search, App settings or About) stands alone, Settings' list is the navigation.
+        if (embedded) mSwitchManager.hide();
         restoreCurrentPage(savedInstanceState);
         if (savedInstanceState == null && getIntent().hasExtra(SectionPane.EXTRA_PAGE)) {
             int page = getIntent().getIntExtra(SectionPane.EXTRA_PAGE, 0);

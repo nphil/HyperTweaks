@@ -29,6 +29,9 @@ public final class SectionPane {
     /** The page class for one section (lives in the app module). */
     public static final String SECTION_FRAGMENT = "com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment";
 
+    /** The single-pane list of sections shown when HyperTweaks is a pane of Xiaomi Settings (lives in this module). */
+    public static final String LIST_FRAGMENT = "com.sevtinge.hyperceiler.hypertweaks.SectionListFragment";
+
     /** Extra on the home activity: open straight into search (used by the Search row of the pane). */
     public static final String EXTRA_SEARCH = "hypertweaks_open_search";
     /** Extra on the home activity: the page to open (0 sections list, 1 app settings, 2 about). */

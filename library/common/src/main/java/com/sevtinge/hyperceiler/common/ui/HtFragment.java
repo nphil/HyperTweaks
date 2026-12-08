@@ -11,6 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.sevtinge.hyperceiler.common.R;
+
 /**
  * Base for the home pages. A page builds its content in {@link #onInflateView}; this class puts it
  * under a Material large top app bar (unless {@link #useScaffold()} says no), hosts the page's
@@ -34,6 +36,12 @@ public abstract class HtFragment extends Fragment {
         View content = onInflateView(inflater, container, savedInstanceState);
         if (content == null || !useScaffold()) return content;
         mScaffold = new HtScaffoldLayout(inflater.getContext());
+        if (HtEmbedding.isEmbedded(requireActivity())) {
+            // A pane of Xiaomi Settings: small bar with a back arrow, no large title.
+            mScaffold.setCompact(true);
+            mScaffold.getToolbar().setNavigationIcon(R.drawable.ht_ic_back);
+            mScaffold.getToolbar().setNavigationOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        }
         mScaffold.addView(content, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         return mScaffold;
     }
