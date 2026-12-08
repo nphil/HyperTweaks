@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.sevtinge.hyperceiler.common.ui.HtRows;
 import com.sevtinge.hyperceiler.core.R;
 import com.sevtinge.hyperceiler.features.Section;
 
@@ -67,7 +68,7 @@ public final class SectionPane {
         TextView view = new TextView(context);
         view.setText(title);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        view.setTextColor(context.getColor(R.color.ht_pane_heading));
+        view.setTextColor(com.google.android.material.color.MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimary, 0));
         view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         view.setMinHeight(Math.round(48 * dp));
         view.setGravity(Gravity.CENTER_VERTICAL);
@@ -92,6 +93,7 @@ public final class SectionPane {
         icon.setBounds(0, 0, size, size);
         row.setCompoundDrawablesRelative(icon, null, null, null);
         row.setCompoundDrawablePadding(Math.round(16 * dp));
+        row.setBackground(HtRows.card(context, 28, 0));
         row.setClickable(true);
         row.setFocusable(true);
         row.setOnClickListener(click);
@@ -100,6 +102,17 @@ public final class SectionPane {
         lp.bottomMargin = Math.round(4 * dp);
         row.setLayoutParams(lp);
         return row;
+    }
+
+    private static int textColor0(View v) {
+        return com.google.android.material.color.MaterialColors.getColor(v, com.google.android.material.R.attr.colorOnSurface);
+    }
+
+    private static Drawable mask(float dp) {
+        GradientDrawable m = new GradientDrawable();
+        m.setColor(android.graphics.Color.BLACK);
+        m.setCornerRadius(28 * dp);
+        return m;
     }
 
     public static void attach(ViewGroup container, String selectedId, OnSelect listener) {
@@ -171,7 +184,10 @@ public final class SectionPane {
                 GradientDrawable bg = new GradientDrawable();
                 bg.setCornerRadius(28 * dp);
                 bg.setColor(on ? com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorSecondaryContainer) : 0);
-                row.setBackground(bg);
+                row.setBackground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(
+                        com.google.android.material.color.MaterialColors.compositeARGBWithAlpha(textColor0(container), 31)),
+                    bg, mask(dp)));
                 int textColor = (on ? com.google.android.material.color.MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSecondaryContainer) : context.getColor(R.color.ht_pane_text));
                 row.setTextColor(textColor);
                 int iconRes = (Integer) row.getTag();
