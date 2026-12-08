@@ -58,6 +58,12 @@ public class HomePageActivity extends HtActivity
         super.attachBaseContext(com.sevtinge.hyperceiler.utils.LanguageHelper.wrapContext(newBase));
     }
 
+    /** HYPERTWEAKS: every tab page brings its own app bar; the activity adds none (it would stack a second title above it). */
+    @Override
+    protected boolean useScaffold() {
+        return false;
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
