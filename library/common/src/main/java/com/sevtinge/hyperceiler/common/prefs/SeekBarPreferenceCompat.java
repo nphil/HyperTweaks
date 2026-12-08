@@ -113,6 +113,7 @@ public class SeekBarPreferenceCompat extends DialogPreference {
         mSlider.setValueFrom(0f);
         mSlider.setValueTo(getMaxProgress());
         mSlider.setStepSize(1f);
+        mSlider.setTickVisible(getMaxProgress() <= 10);
         mSlider.setValue(getProgressFromValue(mCurrentValue));
         mSlider.setEnabled(isEnabled());
         mSlider.setLabelFormatter(progress -> displayText(getValueFromProgress(Math.round(progress))));
