@@ -18,8 +18,12 @@
         <item name="android:enforceStatusBarContrast">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.Ht</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.Material3Expressive.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Ht.AlertDialog</item>
         <item name="android:listDivider">@null</item>
+    </style>
+
+    <style name="ThemeOverlay.Ht.AlertDialog" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+        <item name="android:windowBackground">@drawable/ht_dialog_bg</item>
     </style>
 
     <style name="Preference.Ht" parent="Preference.Material">

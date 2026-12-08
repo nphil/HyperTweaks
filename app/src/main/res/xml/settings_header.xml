@@ -4,7 +4,7 @@
 <preference-headers xmlns:android="http://schemas.android.com/apk/res/android">
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_home"
         android:id="@+id/hypertweaks_section_home"
         android:title="@string/hypertweaks_section_home"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -12,7 +12,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_statusbar"
         android:id="@+id/hypertweaks_section_statusbar"
         android:title="@string/hypertweaks_section_statusbar"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -20,7 +20,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_look"
         android:id="@+id/hypertweaks_section_look"
         android:title="@string/hypertweaks_section_look"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -28,7 +28,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_display"
         android:id="@+id/hypertweaks_section_display"
         android:title="@string/hypertweaks_section_display"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -36,7 +36,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_apps"
         android:id="@+id/hypertweaks_section_apps"
         android:title="@string/hypertweaks_section_apps"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -44,7 +44,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_system"
         android:id="@+id/hypertweaks_section_system"
         android:title="@string/hypertweaks_section_system"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
@@ -52,7 +52,7 @@
     </header>
 
     <header
-        android:icon="@drawable/ic_default"
+        android:icon="@drawable/ht_ic_section_status"
         android:id="@+id/hypertweaks_section_status"
         android:title="@string/hypertweaks_section_status"
         android:fragment="com.sevtinge.hyperceiler.hypertweaks.FeatureSectionFragment">
